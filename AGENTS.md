@@ -7,16 +7,20 @@ any claim about deployment or infrastructure state.**
 > SSH targets, private keys, or deployment paths here.** Put private operational
 > details in `docs/OPS.md` (already gitignored) or in `~/.config/devin/`.
 
-## Canton is LIVE — do not re-diagnose it as broken
+## Canton infrastructure is PAUSED — do not assume a ledger is attached
 
-Cognivern's sealed-bid auctions run on a Canton ledger — currently the
-HackCanton S3 DevNet tenant (live since Oct 6 2026; the Hetzner sandbox is the
-documented fallback). Before touching anything Canton-related, READ:
+Cognivern's sealed-bid Canton rail remains in the codebase, but its ledger
+infrastructure is paused as of Nov 28 2026: the shared HackCanton DevNet health
+endpoints return `503 no healthy upstream`, the backend no longer registers the
+Canton backend in the paused configuration, and the legacy Hetzner sandbox was
+retired rather than preserved as a stale fallback. Before touching anything
+Canton-related, READ:
 
-- `docs/CANTON.md` — endpoints, auth, allocated parties, Daml user id, architecture, cutover config, and current ledger state
+- `docs/CANTON.md` — endpoints, auth, allocated parties, Daml user id, architecture, cutover config, current pause state, and rebuild guidance
 
 Do **not** ask the Canton team (or the user) for the JSON Ledger API URL, OIDC auth,
-or the onboarded user id — they are all in those docs.
+or the onboarded user id — the historical values are in those docs. Do not use
+them to create probe rounds while infrastructure is paused or being rebuilt.
 
 ## Verifying runtime state (don't trust the misleading signals)
 
@@ -29,10 +33,11 @@ or the onboarded user id — they are all in those docs.
   decoy** — do not judge config from it.
 - `/proc/<pid>/environ` does **not** show dotenv-loaded vars (loaded at runtime), so
   CANTON_* looks absent even when it's fully present. Do not rely on it.
-- To check whether Canton is live, hit the API:
-  `curl -s http://localhost:3087/api/vendor/sealed-bid/rounds` — rounds return with
-  `"backend":"canton"` when connected to a Canton ledger.
-- **Do not create probe/test rounds against the live Canton ledger** — they
+- To check whether Canton is registered, hit the API:
+  `curl -s http://localhost:3087/api/vendor/sealed-bid/capabilities` — while
+  paused it should report Canton unconfigured/unavailable. If re-enabled, rounds
+  return with `"backend":"canton"` only after successful ledger hydration.
+- **Do not create probe/test rounds against a live Canton ledger** — they
   persist in the demo list. `daml-0.0.3` adds a `Cancel` choice, but until that
   DAR is uploaded to the participant and `CANTON_TEMPLATE_CANCELLED` is set, the
   deployed package has no way to archive a round without bids.

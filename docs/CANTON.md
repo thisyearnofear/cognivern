@@ -1,8 +1,22 @@
 # Canton Backend
 
-> **Status:** HackCanton S3 has **concluded** (not shortlisted — retro in `history/HACKATHON_SUBMISSION_HACKCANTON_S3.md`); HackCanton S4 has been postponed to 2027 — dates to be announced. The Canton sealed-bid path is a permanent product rail, not tied to a live event. Production is on the S3 DevNet tenant (proof round Oct 6) — see [Production state](#production-state--devnet-s3-tenant-live-oct-6-2026). For current hackathon/program status see [`README.md`](./README.md#program-status).
+> **Status:** HackCanton S3 has **concluded** (not shortlisted — retro in `history/HACKATHON_SUBMISSION_HACKCANTON_S3.md`); HackCanton S4 has been postponed to 2027 — dates to be announced. The Canton sealed-bid path remains a permanent product rail, but its ledger infrastructure is **paused** as of Nov 28 2026 — see [Current operational status](#current-operational-status--paused-nov-28-2026). For current hackathon/program status see [`README.md`](./README.md#program-status).
 
 > **History (Aug 25 2026, superseded Oct 6):** the shared HackCanton S2 DevNet node was **unreachable** since Aug 21, so the **Hetzner sandbox served** as the live fallback ledger. Details preserved below as the revert path.
+
+## Current operational status — paused (Nov 28 2026)
+
+The ledger-backed Canton path is paused. Verification on Nov 28 found:
+
+- the shared HackCanton DevNet JSON Ledger API and validator health endpoints return `503 no healthy upstream` from both the backend host and an external client;
+- the public rounds endpoint returns an empty list;
+- the backend was still configured for the remote DevNet, so `backendConfigured: true` meant only that env config existed — not that the ledger was healthy;
+- the legacy Hetzner sandbox was process-live and healthy on localhost, but the backend did not point at it and no active consumer was found;
+- that legacy sandbox was a stale v0.0.1/SDK 2.10.4 deployment, so it was retired rather than preserved as a misleading fallback.
+
+While paused, the deployed backend intentionally leaves `CANTON_JSON_API_URL` blank so the Canton backend is not registered. The Canton codepath, Daml model, static sandbox replay, visibility evidence, and historical DevNet proof artifacts remain in the repo. Live ledger queries/writes, party-scoped live demos, and settlement flows are unavailable until the rail is rebuilt.
+
+Do not recreate the retired shape. Before re-enabling Canton, choose whether the replacement is a durable PostgreSQL-backed participant or a disposable demo sandbox, build it from the current repo with the pinned SDK and non-interactive `dpm` commands, verify hydration in a private environment, then restore the backend env and update this section.
 
 Cognivern's sealed-bid vendor selection runs on a pluggable backend interface. The **Canton** backend uses Daml contracts for party-scoped bid visibility and atomic reveal.
 
@@ -85,7 +99,7 @@ The read-only `GET /api/vendor/sealed-bid/capabilities` endpoint reports the eff
 
 **Local (Mac)** — Daml SDK at `~/.daml/`, `daml start --start-navigator=no` from `/Users/…/Dev/cognivern/daml/`. Binds `:7575` (JSON API) and `:6865` (gRPC). Auto-runs `Main:setup` — allocates Auctioneer, Alice, Bob, Charlie parties.
 
-**Hetzner** — Daml SDK at `/home/deploy/.daml/`, `daml/` project synced to `/opt/cognivern/daml/`, launched via `pm2 start /opt/cognivern/daml/start-sandbox.sh --name cognivern-canton --interpreter bash`. Localhost-bound.
+**Hetzner (retired Nov 28 2026)** — the legacy pm2 sandbox previously ran from `/opt/cognivern/daml/start-sandbox.sh` as `cognivern-canton`, localhost-bound. That service and its SDK/project copies have been retired; do not assume they exist. Any replacement should be deployed from the current repo as a clean, non-interactive artifact rather than by resurrecting this layout.
 
 **Canton DevNet** — the required final-submission target. S3 runs on a new
 participant, `hackcanton-devnet-3` (same `hackcanton-01` JSON/gRPC hostnames,
@@ -126,13 +140,15 @@ The `SealedBidService` dispatcher's `resolveBackend(roundId)` falls back to prob
 
 Startup log to confirm: `SealedBid[canton]: hydrated N open + M revealed round(s) from ledger`.
 
-## Production state — DevNet S3 tenant live (Oct 6 2026)
+## Historical production state — DevNet S3 tenant live (Oct 6 2026, paused Nov 28)
 
-Production points at the S3 DevNet tenant (`hackcanton-devnet-3`, v2 + OIDC).
+Production previously pointed at the S3 DevNet tenant (`hackcanton-devnet-3`, v2 + OIDC).
 Proof round `0x1cb3282e…` (Oct 6): create → 3 bids → close → atomic reveal,
 winner `e6c5f9fc-alice`, value settled atomically — artifact
-`.artifacts/canton-devnet-proof-2026-10-06T15-48-38-758Z.json`, visible on
-the public rounds endpoint. Sandbox remains the fallback if DevNet drops.
+`.artifacts/canton-devnet-proof-2026-10-06T15-48-38-758Z.json`. This state is
+historical: the shared DevNet health endpoints returned `503 no healthy upstream`
+on Nov 28, the public rounds endpoint no longer shows the proof round, and the
+backend is intentionally paused with Canton unregistered.
 
 > **dotenv gotcha (bit us Oct 6):** dotenv parses `KEY=#…` as an empty
 > string — `#daml:Main:*` template refs MUST be quoted in env files
@@ -343,7 +359,9 @@ This uploads the DAR, records the new package ID, allocates the demo parties, an
 
 ---
 
-## Runbook — Daml model change
+## Runbook — Daml model change (paused; needs rebuild-first revision)
+
+> The Hetzner deployment path referenced below was retired on Nov 28 2026. Do not rsync into it or restart `cognivern-canton` until a replacement deployment has been deliberately rebuilt and this runbook revised.
 
 1. Edit `daml/daml/Main.daml`
 2. `cd daml && daml build` — verifies compilation
@@ -358,9 +376,9 @@ This uploads the DAR, records the new package ID, allocates the demo parties, an
 7. Restart both processes: `ssh snel-bot 'pm2 restart cognivern-canton && pm2 restart cognivern-backend --update-env'`
 8. Health check: `curl -sf http://api.cognivern.persidian.com/api/vendor/sealed-bid/rounds -H "x-api-key: ..."`
 
-## Runbook — sandbox restart
+## Runbook — sandbox restart (historical; service retired)
 
-The sandbox uses an in-memory ledger, so restarting `cognivern-canton` wipes on-chain state. `Main:setup` re-populates the four demo parties plus the three seeded auctions on each boot, so the demo state is always fresh — but any prod-created rounds' contract IDs become stale.
+The retired sandbox used an in-memory ledger, so restarting `cognivern-canton` wiped on-chain state. `Main:setup` re-populated the four demo parties plus the three seeded auctions on each boot, so the demo state was always fresh — but any prod-created rounds' contract IDs became stale.
 
 For a longer-lived deployment, swap `daml start` for a Canton participant configured with PostgreSQL persistence. See the Daml Canton docs on production configuration.
 
