@@ -24,7 +24,7 @@ const { publicKey: otherPublicKey } = generateKeyPairSync('ed25519');
 function step(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     step: 1,
-    screenMinerId: '731002',
+    screenMinerId: '7310099',
     verdict: 'clear',
     status: 'approved',
     blocked: false,
@@ -87,10 +87,10 @@ function validReport(): Record<string, unknown> {
       casesFile: {
         policy: 'declared policy',
         specialists: {
-          screenA: { minerId: '731002', intent: 'SANCTIONS_SCREENING_MATCH', params: {} },
+          screenA: { minerId: '7310099', intent: 'SANCTIONS_SCREENING_MATCH', params: {} },
           screenB: { minerId: '710637', intent: 'SANCTIONS_SCREENING_MATCH', params: {} },
           registry: { minerId: '7393', intent: 'CORPORATE_REGISTRY_LOOKUP', params: {} },
-          vendorVerify: { minerId: '7396', intent: 'VENDOR_VERIFY', params: {} },
+          vendorVerify: { minerId: '7310099', intent: 'VENDOR_VERIFY', params: {} },
         },
       },
       models: [

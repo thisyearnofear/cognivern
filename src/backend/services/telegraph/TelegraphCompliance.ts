@@ -31,7 +31,11 @@ import type { TelegraphMinerIntegration, TelegraphMinerResponse } from "./types.
 const logger = new Logger("TelegraphCompliance");
 
 export type ComplianceVerdict = "clear" | "hit" | "review" | "unknown";
-export type ComplianceVerdictSource = "counterproof-adapter" | "generic-scan" | "none";
+export type ComplianceVerdictSource =
+  | "counterproof-adapter"
+  | "vulnrank-adapter"
+  | "generic-scan"
+  | "none";
 
 export interface ComplianceScreenRequest {
   /** Explicit screening miner id. Takes precedence over intent lookup. */
@@ -70,6 +74,8 @@ export interface ComplianceScreenResult {
 }
 
 const DEFAULT_COMPLIANCE_INTENT = "SANCTIONS_SCREENING_MATCH";
+const VULNRANK_MAX_LIST_LOAD_AGE_MS = 36 * 60 * 60 * 1000;
+const VULNRANK_MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
 
 // Keys already normalized via normKey. Boolean semantics are explicit:
 // a key in HIT_WHEN_TRUE means true=hit/false=clear; CLEAR_WHEN_TRUE is the
@@ -117,6 +123,8 @@ const REVIEW_STRINGS = [
   "needs review",
   "manual_review",
   "manual review",
+  "potential_match",
+  "potential match",
   "inconclusive",
   "ambiguous",
 ];
@@ -187,7 +195,7 @@ function mapProviderVerdict(value: string): ComplianceVerdict | null {
   if (["clear", "pass", "passed", "no match", "nomatch", "clean"].includes(normalized))
     return "clear";
   if (
-    ["review", "needs review", "manual review", "inconclusive", "ambiguous"].includes(normalized)
+    ["review", "needs review", "manual review", "potential match", "inconclusive", "ambiguous"].includes(normalized)
   ) {
     return "review";
   }
@@ -216,6 +224,107 @@ function isCounterproofMiner(context?: { minerId?: string; minerName?: string })
   const id = context?.minerId?.toLowerCase() ?? "";
   const name = context?.minerName?.toLowerCase() ?? "";
   return id === "731002" || name.includes("counterproof");
+}
+
+function isVulnRankMiner(context?: { minerId?: string; minerName?: string }): boolean {
+  const id = context?.minerId?.toLowerCase() ?? "";
+  const name = context?.minerName?.toLowerCase() ?? "";
+  return id === "7310099" || name.includes("vulnrank");
+}
+
+function vulnRankRequiredListFresh(
+  rows: Record<string, unknown>[],
+  required: string,
+  now: number,
+): boolean {
+  const matches = rows.filter(
+    (row) => typeof row.list === "string" && row.list.toLowerCase() === required,
+  );
+  if (matches.length !== 1) return false;
+  const row = matches[0];
+  if (
+    row.status !== "available" ||
+    typeof row.entries !== "number" ||
+    !Number.isFinite(row.entries) ||
+    row.entries <= 0 ||
+    typeof row.loaded_at !== "string"
+  ) {
+    return false;
+  }
+  const loadedMs = Date.parse(row.loaded_at);
+  return (
+    Number.isFinite(loadedMs) &&
+    loadedMs <= now + VULNRANK_MAX_CLOCK_SKEW_MS &&
+    now - loadedMs <= VULNRANK_MAX_LIST_LOAD_AGE_MS
+  );
+}
+
+function vulnRankListsAvailable(data: Record<string, unknown>, now = Date.now()): boolean {
+  if (!Array.isArray(data.lists_checked)) return false;
+  const rows = data.lists_checked
+    .map(asRecord)
+    .filter((row): row is Record<string, unknown> => row !== undefined);
+  return ["ofac sdn", "un security council"].every((required) =>
+    vulnRankRequiredListFresh(rows, required, now),
+  );
+}
+
+function vulnRankUnknown(detail: string): VerdictInterpretation {
+  return { verdict: "unknown", verdictSource: "vulnrank-adapter", detail };
+}
+
+/**
+ * VulnRank exposes a compact screening schema. A `no_match` is evidence only
+ * when the payload is internally consistent and both declared upstream lists
+ * were available; anything malformed or partial is unknown, never a pass.
+ */
+function interpretVulnRankVerdict(data: unknown): VerdictInterpretation {
+  const record = asRecord(data);
+  if (!record) return vulnRankUnknown("malformed VulnRank screening response");
+
+  const providerVerdict = typeof record.verdict === "string" ? record.verdict : "";
+  const normalized = normalizeVerdictString(providerVerdict);
+  const matches = Array.isArray(record.matches) ? record.matches : null;
+  const matchCount = record.match_count;
+  const internallyConsistent =
+    record.outcome === "ok" &&
+    typeof record.matched === "boolean" &&
+    matches !== null &&
+    typeof matchCount === "number" &&
+    matchCount === matches.length &&
+    typeof record.as_of === "string" &&
+    Number.isFinite(Date.parse(record.as_of)) &&
+    Date.parse(record.as_of) <= Date.now() + VULNRANK_MAX_CLOCK_SKEW_MS &&
+    vulnRankListsAvailable(record);
+  if (!internallyConsistent) {
+    return vulnRankUnknown("VulnRank screening response missing consistent list/evidence metadata");
+  }
+
+  if (normalized === "no match" && record.matched === false && matches.length === 0) {
+    return {
+      verdict: "clear",
+      providerVerdict,
+      verdictSource: "vulnrank-adapter",
+      detail: `verdict=${providerVerdict}`,
+    };
+  }
+  if (normalized === "potential match" && record.matched === true && matches.length > 0) {
+    return {
+      verdict: "review",
+      providerVerdict,
+      verdictSource: "vulnrank-adapter",
+      detail: `verdict=${providerVerdict}`,
+    };
+  }
+  if (normalized === "match" && record.matched === true && matches.length > 0) {
+    return {
+      verdict: "hit",
+      providerVerdict,
+      verdictSource: "vulnrank-adapter",
+      detail: `verdict=${providerVerdict}`,
+    };
+  }
+  return vulnRankUnknown(`unrecognized or contradictory VulnRank verdict: ${providerVerdict || "missing"}`);
 }
 
 function providerVerdictCandidates(data: unknown): Array<{ key: string; value: string }> {
@@ -317,6 +426,9 @@ export function evaluateComplianceVerdict(
   if (isCounterproofMiner(providerContext)) {
     const provider = interpretCounterproofVerdict(data);
     if (provider) return { ...provider, source, listVersion };
+  }
+  if (isVulnRankMiner(providerContext)) {
+    return { ...interpretVulnRankVerdict(data), source, listVersion };
   }
 
   const explicit = interpretProviderVerdict(data, "generic-scan");

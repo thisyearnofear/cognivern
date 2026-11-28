@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, afterAll, describe, expect, it, vi } from 'vites
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { generateKeyPairSync } from 'node:crypto';
 import type {
   SupplierPaymentExecutorDeps,
@@ -21,9 +22,12 @@ const { sha256CanonicalJson } = await import('@backend/services/telegraph/stable
 const { DEVNET_SCHEMA, REHEARSAL_SCHEMA } = await import(
   '@backend/services/telegraph/SupplierPaymentAuthorization.js'
 );
-const { DEVNET_GENESIS_HASH, executeSupplierPayment, reconcileSupplierPayment } = await import(
-  '@backend/services/telegraph/SupplierPaymentExecutor.js'
-);
+const {
+  DEVNET_GENESIS_HASH,
+  EXPECTED_LINEAGE,
+  executeSupplierPayment,
+  reconcileSupplierPayment,
+} = await import('@backend/services/telegraph/SupplierPaymentExecutor.js');
 const { initSupplierPaymentClaims, SupplierPaymentStore } = await import(
   '@backend/services/telegraph/SupplierPaymentStore.js'
 );
@@ -200,6 +204,40 @@ afterAll(() => {
   fs.rmSync(`${dbPath}-wal`, { force: true });
   fs.rmSync(`${dbPath}-shm`, { force: true });
   fs.rmSync(reportRoot, { recursive: true, force: true });
+});
+
+describe('collector lineage pins', () => {
+  it('match the checked-in diligence cases fixture exactly', () => {
+    const casesPath = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      '../../tooling/scripts/agents/telegraph-diligence-cases.json',
+    );
+    const casesFile = JSON.parse(fs.readFileSync(casesPath, 'utf8')) as Record<string, any>;
+    const specialists = casesFile.specialists as Record<
+      string,
+      { minerId: string; intent: string; params: Record<string, string> }
+    >;
+    expect(EXPECTED_LINEAGE).toEqual([
+      {
+        step: 1,
+        screenMinerId: specialists.screenA.minerId,
+        screenIntent: specialists.screenA.intent,
+        screenParams: specialists.screenA.params,
+        parentMinerId: specialists.registry.minerId,
+        parentIntent: specialists.registry.intent,
+        parentParams: specialists.registry.params,
+      },
+      {
+        step: 2,
+        screenMinerId: specialists.screenB.minerId,
+        screenIntent: specialists.screenB.intent,
+        screenParams: specialists.screenB.params,
+        parentMinerId: specialists.vendorVerify.minerId,
+        parentIntent: specialists.vendorVerify.intent,
+        parentParams: specialists.vendorVerify.params,
+      },
+    ]);
+  });
 });
 
 describe('executeSupplierPayment', () => {

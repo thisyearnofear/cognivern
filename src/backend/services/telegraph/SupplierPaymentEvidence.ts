@@ -66,15 +66,69 @@ function clearSource(v: unknown): boolean {
   );
 }
 
+function checkRows(payload: unknown): Record<string, unknown>[] {
+  return record(payload) && Array.isArray(payload.checks)
+    ? payload.checks.filter(record)
+    : [];
+}
+
+function findUniqueCheck(rows: Record<string, unknown>[], needle: string) {
+  const lowered = needle.toLowerCase();
+  const matches = rows.filter(
+    (row) => typeof row.check === 'string' && row.check.toLowerCase().includes(lowered),
+  );
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 /**
- * Parent-step evidence sufficiency for the two pinned supplier-diligence
- * miners, on top of the generic scanner. Conservative: a parent payload only
+ * Miner 7310099 vendor-verify uses a check-row schema rather than the older
+ * 7396 scalar/source-object schema. Treat it as sufficient only when it
+ * positively verifies the exact registered legal name, reports an ACTIVE
+ * GLEIF identity, and reports no OFAC SDN/UN sanctions match. The `as_of`
+ * field is required as payload freshness metadata, but it is not a
+ * production-grade immutable source revision; that limitation is disclosed
+ * in the Telegraph Season II evidence package.
+ */
+function vulnRankVendorEvidenceSufficient(payload: unknown, subjectName: unknown): boolean {
+  if (!record(payload)) return false;
+  if (payload.outcome !== 'ok' || normal(payload.verdict) !== 'verified') return false;
+  if (normal(subjectName) === '' || normal(payload.registered_name) !== normal(subjectName)) {
+    return false;
+  }
+  if (
+    typeof payload.as_of !== 'string' ||
+    payload.as_of.trim() === '' ||
+    !Number.isFinite(Date.parse(payload.as_of))
+  ) {
+    return false;
+  }
+  if (!Array.isArray(payload.flags) || payload.flags.length !== 0) return false;
+
+  const rows = checkRows(payload);
+  const gleif = findUniqueCheck(rows, 'gleif');
+  const sanctions = findUniqueCheck(rows, 'sanctions');
+  return (
+    record(gleif) &&
+    normal(gleif.status) === 'found' &&
+    typeof gleif.detail === 'string' &&
+    /(?:^|,\s*)status\s+active(?:,|$)/i.test(gleif.detail) &&
+    record(sanctions) &&
+    normal(sanctions.status) === 'no_match' &&
+    typeof sanctions.detail === 'string' &&
+    sanctions.detail.toLowerCase().startsWith('no match in the ofac sdn or un')
+  );
+}
+
+/**
+ * Parent-step evidence sufficiency for the pinned supplier-diligence miners,
+ * on top of the generic scanner. Conservative: a parent payload only
  * supports clearance when it positively identifies the subject AND reports
- * the expected verified outcome — for `7396` that includes BOTH SDN and
- * non-SDN sources being available, non-matching, and within their own
- * maximum ages. An absent or `null` source field is never read as clear;
- * this is a shape check, not a live dataset-provenance guarantee. Unknown
- * miner ids never qualify.
+ * the expected verified outcome. For legacy miner `7396` that includes BOTH
+ * SDN and non-SDN sources being available, non-matching, and within their
+ * own maximum ages; for replacement miner `7310099` it requires the stricter
+ * check-row shape above. An absent or `null` source/check field is never
+ * read as clear; this is a shape check, not a live dataset-provenance
+ * guarantee. Unknown miner ids never qualify.
  */
 export function supplierParentRiskSignals(
   minerId: string,
@@ -88,16 +142,17 @@ export function supplierParentRiskSignals(
     normal(payload.legal_name) === normal(subjectName) &&
     normal(payload.entity_status) === 'active';
   const sufficient =
-    identity &&
-    (minerId === '7393'
-      ? payload.found === true
-      : minerId === '7396' &&
-        payload.verified === true &&
-        normal(payload.verdict) === 'verified' &&
-        payload.review_required === false &&
-        record(payload.sanctions) &&
-        clearSource(payload.sanctions) &&
-        clearSource(payload.sanctions.non_sdn));
+    minerId === '7393'
+      ? identity && payload.found === true
+      : minerId === '7396'
+        ? identity &&
+          payload.verified === true &&
+          normal(payload.verdict) === 'verified' &&
+          payload.review_required === false &&
+          record(payload.sanctions) &&
+          clearSource(payload.sanctions) &&
+          clearSource(payload.sanctions.non_sdn)
+        : minerId === '7310099' && vulnRankVendorEvidenceSufficient(payload, subjectName);
   if (!sufficient) reasons.add('incomplete_evidence');
   return [...reasons].sort();
 }

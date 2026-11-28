@@ -814,11 +814,16 @@ the existing `GATEWAY_STATIC_PRICES` mechanism — no code change.
 
 **Two-step compliant-call flow.** Per case, specialist evidence is bought
 once and reused for every model: step 1 screens the supplier name with miner
-`731002` (`SANCTIONS_SCREENING_MATCH`) gating a `CORPORATE_REGISTRY_LOOKUP`
+`7310099` (`SANCTIONS_SCREENING_MATCH`) gating a `CORPORATE_REGISTRY_LOOKUP`
 purchase from miner `7393`; step 2 — only when step 1 is `clear` — screens
 with miner `710637` (same intent) with `disputeHit: true` so a disagreeing
 hit routes to the approval inbox, gating a `VENDOR_VERIFY` purchase from
-miner `7396`.
+miner `7310099`. This is the Season II substituted fixture: `710637` is
+supplemental EU/UK/non-SDN evidence only and must not be cited for current
+OFAC SDN freshness. Because `7310099` is both the current OFAC/UN screen and
+the vendor verifier, those two evidence roles are correlated rather than
+independent defense-in-depth; the preflighted behavior is hackathon evidence,
+not production sanctions clearance.
 
 **Gate-then-model policy.** An undisputed sanctions `hit` rejects; any
 review/unknown verdict, held step, error, spend-guard block, missing second

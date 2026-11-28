@@ -89,12 +89,12 @@ interface StepLineage {
   parentIntent: string;
   parentParams: Record<string, string>;
 }
-const EXPECTED_LINEAGE: StepLineage[] = [
+export const EXPECTED_LINEAGE: StepLineage[] = [
   {
     step: 1,
-    screenMinerId: '731002',
+    screenMinerId: '7310099',
     screenIntent: 'SANCTIONS_SCREENING_MATCH',
-    screenParams: { name: '$name', type: '$type' },
+    screenParams: { name: '$name' },
     parentMinerId: '7393',
     parentIntent: 'CORPORATE_REGISTRY_LOOKUP',
     parentParams: { name: '$name' },
@@ -104,9 +104,9 @@ const EXPECTED_LINEAGE: StepLineage[] = [
     screenMinerId: '710637',
     screenIntent: 'SANCTIONS_SCREENING_MATCH',
     screenParams: { name: '$name' },
-    parentMinerId: '7396',
+    parentMinerId: '7310099',
     parentIntent: 'VENDOR_VERIFY',
-    parentParams: { name: '$name' },
+    parentParams: { vendor: '$name' },
   },
 ];
 

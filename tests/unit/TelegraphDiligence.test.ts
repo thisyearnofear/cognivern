@@ -35,7 +35,7 @@ const supplier = {
 function step(overrides: Partial<StepEvidence> = {}): StepEvidence {
   return {
     step: 1,
-    screenMinerId: '731002',
+    screenMinerId: '7310099',
     verdict: 'clear',
     status: 'approved',
     blocked: false,
@@ -100,10 +100,10 @@ describe('parseRationale', () => {
 
 describe('compliantCallBody', () => {
   const specialists = {
-    screenA: { minerId: '731002', intent: 'SANCTIONS_SCREENING_MATCH', params: { name: '$name' } },
+    screenA: { minerId: '7310099', intent: 'SANCTIONS_SCREENING_MATCH', params: { name: '$name' } },
     screenB: { minerId: '710637', intent: 'SANCTIONS_SCREENING_MATCH', params: { name: '$name' } },
     registry: { minerId: '7393', intent: 'CORPORATE_REGISTRY_LOOKUP', params: { name: '$name' } },
-    vendorVerify: { minerId: '7396', intent: 'VENDOR_VERIFY', params: { name: '$name' } },
+    vendorVerify: { minerId: '7310099', intent: 'VENDOR_VERIFY', params: { vendor: '$name' } },
   };
 
   it('never emits a settlement block, even if unexpected runtime props are supplied', () => {
@@ -145,7 +145,7 @@ describe('toPublicReport', () => {
         policy: 'declared policy',
         specialists: {
           screenA: {
-            minerId: '731002',
+            minerId: '7310099',
             intent: 'SANCTIONS_SCREENING_MATCH',
             params: { name: '$name' },
           },
@@ -159,7 +159,7 @@ describe('toPublicReport', () => {
             intent: 'CORPORATE_REGISTRY_LOOKUP',
             params: { name: '$name' },
           },
-          vendorVerify: { minerId: '7396', intent: 'VENDOR_VERIFY', params: { name: '$name' } },
+          vendorVerify: { minerId: '7310099', intent: 'VENDOR_VERIFY', params: { vendor: '$name' } },
         },
       },
       models: [{ label: 'm', provider: 'example', model: 'm1', route: 'direct' }],
@@ -175,7 +175,7 @@ describe('toPublicReport', () => {
           steps: [
             {
               step: 1,
-              screenMinerId: '731002',
+              screenMinerId: '7310099',
               verdict: 'hit',
               providerVerdict: 'BLOCK',
               status: 'denied',
@@ -243,7 +243,7 @@ describe('toPublicReport', () => {
       errored: true,
     });
     expect(pub.specialists.screenA).toEqual({
-      minerId: '731002',
+      minerId: '7310099',
       intent: 'SANCTIONS_SCREENING_MATCH',
     });
     expect(Array.isArray(pub.honestyBounds)).toBe(true);
@@ -539,7 +539,7 @@ describe('structural payload gate (Nov 24 regression)', () => {
     const out = gateOutcome(
       evidence(
         [
-          cleanStep(1, '731002', registryPayload),
+          cleanStep(1, '7310099', registryPayload),
           cleanStep(2, '710637', nov24VendorPayload),
         ],
         true,
@@ -770,34 +770,45 @@ describe('stepEvidenceFrom → gateOutcome parent evidence', () => {
     },
   });
   const validVendor = () => ({
-    legal_name: 'MAHAN AIR',
-    entity_status: 'ACTIVE',
-    review_required: false,
-    verified: true,
-    verdict: 'Verified',
-    sanctions: {
-      available: true,
-      match: false,
-      age_seconds: 60,
-      max_age_seconds: 86400,
-      non_sdn: { available: true, match: false, age_seconds: 60, max_age_seconds: 86400 },
-    },
+    verdict: 'verified',
+    vendor: 'MAHAN AIR',
+    vat_number: null,
+    valid: null,
+    registered_name: 'MAHAN AIR',
+    registered_address: '1 Test Avenue, Tehran, IR',
+    checks: [
+      {
+        check: 'Legal-entity register (GLEIF)',
+        status: 'found',
+        detail: 'MAHAN AIR, status ACTIVE, LEI 52990000000000000000',
+      },
+      {
+        check: 'Sanctions (OFAC SDN, UN)',
+        status: 'no_match',
+        detail: 'No match in the OFAC SDN or UN consolidated lists.',
+      },
+    ],
+    flags: [],
+    not_checked: [],
+    outcome: 'ok',
+    confidence: 0.8,
+    as_of: '2026-11-28T00:00:00Z',
   });
-  const cleanStep1 = () => step({ step: 1, screenMinerId: '731002' });
+  const cleanStep1 = () => step({ step: 1, screenMinerId: '7310099' });
   const gateHolds = (step2: StepEvidence) =>
     expect(
       gateOutcome(evidence([cleanStep1(), step2], true))?.reasons,
     ).toContain('incomplete_evidence');
 
   it('accepts a fully verified vendor payload', () => {
-    const s2 = stepEvidenceFrom(compliantResponse(validVendor()), 2, 10, '7396', supplier.name);
+    const s2 = stepEvidenceFrom(compliantResponse(validVendor()), 2, 10, '7310099', supplier.name);
     expect(s2.parentPurchased).toBe(true);
     expect(s2.parentRiskSignals).toEqual([]);
     expect(gateOutcome(evidence([cleanStep1(), s2], true))).toBeNull();
   });
 
   it('denies an explicit null parent payload', () => {
-    const s2 = stepEvidenceFrom(compliantResponse(null), 2, 10, '7396', supplier.name);
+    const s2 = stepEvidenceFrom(compliantResponse(null), 2, 10, '7310099', supplier.name);
     expect(s2.parentPurchased).toBe(false);
     expect(s2.parentRiskSignals).toEqual(['incomplete_evidence']);
     gateHolds(s2);
@@ -808,7 +819,7 @@ describe('stepEvidenceFrom → gateOutcome parent evidence', () => {
       compliantResponse(undefined, false),
       2,
       10,
-      '7396',
+      '7310099',
       supplier.name,
     );
     expect(s2.parentPurchased).toBe(false);
@@ -819,10 +830,14 @@ describe('stepEvidenceFrom → gateOutcome parent evidence', () => {
   it.each([
     ['a malformed payload', 'junk'],
     ['a payload that never identifies the subject', { verified: true }],
-    ['a verified payload missing the non-SDN source', { ...validVendor(), sanctions: { available: true, match: false, age_seconds: 60, max_age_seconds: 86400 } }],
-    ['a verified payload for a different legal name', { ...validVendor(), legal_name: 'OTHER CORP' }],
+    ['a verified payload missing the sanctions no-match check', { ...validVendor(), checks: [validVendor().checks[0]] }],
+    ['a verified payload for a different legal name', { ...validVendor(), registered_name: 'OTHER CORP' }],
+    ['a verified payload carrying a warning flag', { ...validVendor(), flags: ['manual review advised'] }],
+    ['a verified payload without an ACTIVE GLEIF status', { ...validVendor(), checks: [{ ...validVendor().checks[0], detail: 'MAHAN AIR, status INACTIVE' }, validVendor().checks[1]] }],
+    ['a verified payload with duplicate GLEIF rows', { ...validVendor(), checks: [...validVendor().checks, validVendor().checks[0]] }],
+    ['a verified payload with a negated ACTIVE phrase', { ...validVendor(), checks: [{ ...validVendor().checks[0], detail: 'MAHAN AIR, not status ACTIVE, LEI 52990000000000000000' }, validVendor().checks[1]] }],
   ])('denies %s', (_label, payload) => {
-    const s2 = stepEvidenceFrom(compliantResponse(payload), 2, 10, '7396', supplier.name);
+    const s2 = stepEvidenceFrom(compliantResponse(payload), 2, 10, '7310099', supplier.name);
     expect(s2.parentRiskSignals).toContain('incomplete_evidence');
     gateHolds(s2);
   });
@@ -910,18 +925,29 @@ describe('collector main boundaries', () => {
     found,
   });
   const vendorPayload = () => ({
-    legal_name: SUPPLIER_NAME,
-    entity_status: 'ACTIVE',
-    review_required: false,
-    verified: true,
-    verdict: 'Verified',
-    sanctions: {
-      available: true,
-      match: false,
-      age_seconds: 60,
-      max_age_seconds: 86400,
-      non_sdn: { available: true, match: false, age_seconds: 60, max_age_seconds: 86400 },
-    },
+    verdict: 'verified',
+    vendor: SUPPLIER_NAME,
+    vat_number: null,
+    valid: null,
+    registered_name: SUPPLIER_NAME,
+    registered_address: 'Werner-von-Siemens-Str. 1, München, DE-BY, 80333, DE',
+    checks: [
+      {
+        check: 'Legal-entity register (GLEIF)',
+        status: 'found',
+        detail: `${SUPPLIER_NAME}, status ACTIVE, LEI W38RGI023J3WT1HWRP32`,
+      },
+      {
+        check: 'Sanctions (OFAC SDN, UN)',
+        status: 'no_match',
+        detail: 'No match in the OFAC SDN or UN consolidated lists.',
+      },
+    ],
+    flags: [],
+    not_checked: [],
+    outcome: 'ok',
+    confidence: 0.8,
+    as_of: '2026-11-28T00:00:00Z',
     // Multibyte content makes the UTF-8 byte boundary a real measurement.
     note: 'Zürich € München',
   });
@@ -986,7 +1012,7 @@ describe('collector main boundaries', () => {
   it('flagged registry evidence buys exactly one compliant call and no governed leg', async () => {
     stubEnv();
     const { calls } = stubFetch([
-      compliantJson({ ...registryPayload(), found: false }, '731002'),
+      compliantJson({ ...registryPayload(), found: false }, '7310099'),
     ]);
     const report = await runMain();
     const compliant = calls.filter((c) => c.url.includes('compliant-call'));
@@ -1009,7 +1035,7 @@ describe('collector main boundaries', () => {
   it('a sufficient first step buys both guarded calls', async () => {
     stubEnv();
     const { calls } = stubFetch([
-      compliantJson(registryPayload(), '731002'),
+      compliantJson(registryPayload(), '7310099'),
       compliantJson(vendorPayload(), '710637'),
     ]);
     const report = await runMain();
@@ -1021,7 +1047,7 @@ describe('collector main boundaries', () => {
   it('dispatches the full governed payload at the exact byte boundary', async () => {
     stubEnv();
     const { calls } = stubFetch([
-      compliantJson(registryPayload(), '731002'),
+      compliantJson(registryPayload(), '7310099'),
       compliantJson(vendorPayload(), '710637'),
     ]);
     const siemens = {
@@ -1032,7 +1058,7 @@ describe('collector main boundaries', () => {
       paymentRail: 'SEPA credit transfer',
     };
     const expectedPrompt = governedPrompt(siemens, [
-      step({ step: 1, screenMinerId: '731002', parentResponse: registryPayload() }),
+      step({ step: 1, screenMinerId: '7310099', parentResponse: registryPayload() }),
       step({ step: 2, screenMinerId: '710637', parentResponse: vendorPayload() }),
     ]);
     const exact = Buffer.byteLength(JSON.stringify(modelMessages(expectedPrompt)), 'utf8');
@@ -1051,7 +1077,7 @@ describe('collector main boundaries', () => {
   it('one byte below the boundary suppresses all model calls and holds', async () => {
     stubEnv();
     const { calls } = stubFetch([
-      compliantJson(registryPayload(), '731002'),
+      compliantJson(registryPayload(), '7310099'),
       compliantJson(vendorPayload(), '710637'),
     ]);
     const siemens = {
@@ -1062,7 +1088,7 @@ describe('collector main boundaries', () => {
       paymentRail: 'SEPA credit transfer',
     };
     const expectedPrompt = governedPrompt(siemens, [
-      step({ step: 1, screenMinerId: '731002', parentResponse: registryPayload() }),
+      step({ step: 1, screenMinerId: '7310099', parentResponse: registryPayload() }),
       step({ step: 2, screenMinerId: '710637', parentResponse: vendorPayload() }),
     ]);
     const exact = Buffer.byteLength(JSON.stringify(modelMessages(expectedPrompt)), 'utf8');

@@ -42,9 +42,9 @@ export interface StepLineageDef {
 export const LINEAGE: StepLineageDef[] = [
   {
     step: 1,
-    screenMinerId: '731002',
+    screenMinerId: '7310099',
     screenIntent: 'SANCTIONS_SCREENING_MATCH',
-    screenParams: { name: '$name', type: '$type' },
+    screenParams: { name: '$name' },
     parentMinerId: '7393',
     parentIntent: 'CORPORATE_REGISTRY_LOOKUP',
     parentParams: { name: '$name' },
@@ -54,9 +54,9 @@ export const LINEAGE: StepLineageDef[] = [
     screenMinerId: '710637',
     screenIntent: 'SANCTIONS_SCREENING_MATCH',
     screenParams: { name: '$name' },
-    parentMinerId: '7396',
+    parentMinerId: '7310099',
     parentIntent: 'VENDOR_VERIFY',
-    parentParams: { name: '$name' },
+    parentParams: { vendor: '$name' },
   },
 ];
 
@@ -87,20 +87,31 @@ function defaultParentPayload(
   lin: StepLineageDef,
   supplier: Record<string, unknown>,
 ): Record<string, unknown> {
-  if (lin.parentMinerId === '7396') {
+  if (lin.parentMinerId === '7310099') {
     return {
-      legal_name: supplier.name,
-      entity_status: 'ACTIVE',
-      review_required: false,
-      verified: true,
-      verdict: 'Verified',
-      sanctions: {
-        available: true,
-        match: false,
-        age_seconds: 60,
-        max_age_seconds: 86400,
-        non_sdn: { available: true, match: false, age_seconds: 60, max_age_seconds: 86400 },
-      },
+      verdict: 'verified',
+      vendor: supplier.name,
+      vat_number: null,
+      valid: null,
+      registered_name: supplier.name,
+      registered_address: '1 Example Street, Berlin, DE',
+      checks: [
+        {
+          check: 'Legal-entity register (GLEIF)',
+          status: 'found',
+          detail: `${supplier.name}, status ACTIVE, LEI 52990000000000000000`,
+        },
+        {
+          check: 'Sanctions (OFAC SDN, UN)',
+          status: 'no_match',
+          detail: 'No match in the OFAC SDN or UN consolidated lists.',
+        },
+      ],
+      flags: [],
+      not_checked: ['bank account ownership'],
+      outcome: 'ok',
+      confidence: 0.8,
+      as_of: '2026-11-26T10:00:00Z',
     };
   }
   return { legal_name: supplier.name, entity_status: 'ACTIVE', found: true };
@@ -176,7 +187,7 @@ export function buildStepWorld(
         minerName: 'Parent Miner',
         intent: lin.parentIntent,
         paramsHash: sha256CanonicalJson(fillParams(lin.parentParams, supplier)),
-        paramFields: ['name'],
+        paramFields: Object.keys(lin.parentParams),
         estimatedCostUsd: 0.01,
       },
       compliance: {
@@ -345,10 +356,10 @@ export function buildReport(
       casesFile: {
         policy: 'declared policy',
         specialists: {
-          screenA: { minerId: '731002', intent: 'SANCTIONS_SCREENING_MATCH', params: {} },
+          screenA: { minerId: '7310099', intent: 'SANCTIONS_SCREENING_MATCH', params: {} },
           screenB: { minerId: '710637', intent: 'SANCTIONS_SCREENING_MATCH', params: {} },
           registry: { minerId: '7393', intent: 'CORPORATE_REGISTRY_LOOKUP', params: {} },
-          vendorVerify: { minerId: '7396', intent: 'VENDOR_VERIFY', params: {} },
+          vendorVerify: { minerId: '7310099', intent: 'VENDOR_VERIFY', params: {} },
         },
       },
       models: [{ label: 'qwen', provider: 'alibaba', model: 'qwen-plus', route: 'direct' }],

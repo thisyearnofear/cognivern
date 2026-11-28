@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { evaluateComplianceVerdict } from "../../src/backend/services/telegraph/TelegraphCompliance.js";
 import type { TelegraphMinerResponse } from "../../src/backend/services/telegraph/types.js";
 
@@ -19,6 +19,15 @@ function resp(data: unknown): TelegraphMinerResponse<unknown> {
 }
 
 describe("evaluateComplianceVerdict", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.parse("2026-11-28T16:00:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("returns hit on a positive match field", () => {
     expect(evaluateComplianceVerdict(resp({ match: true })).verdict).toBe("hit");
     expect(evaluateComplianceVerdict(resp({ listed: true })).verdict).toBe("hit");
@@ -73,6 +82,170 @@ describe("evaluateComplianceVerdict", () => {
     expect(result.verdict).toBe("review");
     expect(result.providerVerdict).toBe("review");
     expect(result.verdictSource).toBe("generic-scan");
+  });
+
+
+  it("interprets VulnRank verdicts only when list evidence is internally consistent", () => {
+    const context = { minerId: "7310099", minerName: "VulnRank Triage" };
+    const vulnPayload = (overrides: Record<string, unknown> = {}) => ({
+      matched: false,
+      match_count: 0,
+      matches: [],
+      verdict: "no_match",
+      outcome: "ok",
+      as_of: "2026-11-28T15:00:00Z",
+      lists_checked: [
+        { list: "OFAC SDN", status: "available", entries: 19629, loaded_at: "2026-11-28T11:12:32Z" },
+        {
+          list: "UN Security Council",
+          status: "available",
+          entries: 1008,
+          loaded_at: "2026-11-28T11:12:32Z",
+        },
+      ],
+      ...overrides,
+    });
+
+    const clear = evaluateComplianceVerdict(resp(vulnPayload()), context);
+    expect(clear.verdict).toBe("clear");
+    expect(clear.verdictSource).toBe("vulnrank-adapter");
+
+    const review = evaluateComplianceVerdict(
+      resp(
+        vulnPayload({
+          matched: true,
+          match_count: 1,
+          matches: [{ name: "BOUT, Viktor Anatolijevitch", score: 0.92 }],
+          verdict: "potential_match",
+        }),
+      ),
+      context,
+    );
+    expect(review.verdict).toBe("review");
+    expect(review.providerVerdict).toBe("potential_match");
+
+    const hit = evaluateComplianceVerdict(
+      resp(
+        vulnPayload({
+          matched: true,
+          match_count: 1,
+          matches: [{ name: "MAHAN AIR", score: 1 }],
+          verdict: "match",
+        }),
+      ),
+      context,
+    );
+    expect(hit.verdict).toBe("hit");
+
+    const unavailable = evaluateComplianceVerdict(
+      resp(
+        vulnPayload({
+          lists_checked: [
+            { list: "OFAC SDN", status: "unavailable", entries: 0, loaded_at: "" },
+            {
+              list: "UN Security Council",
+              status: "available",
+              entries: 1008,
+              loaded_at: "2026-11-28T11:12:32Z",
+            },
+          ],
+        }),
+      ),
+      context,
+    );
+    expect(unavailable.verdict).toBe("unknown");
+    expect(unavailable.verdictSource).toBe("vulnrank-adapter");
+
+    const staleList = evaluateComplianceVerdict(
+      resp(
+        vulnPayload({
+          lists_checked: [
+            { list: "OFAC SDN", status: "available", entries: 19629, loaded_at: "2026-11-26T03:59:59Z" },
+            {
+              list: "UN Security Council",
+              status: "available",
+              entries: 1008,
+              loaded_at: "2026-11-28T11:12:32Z",
+            },
+          ],
+        }),
+      ),
+      context,
+    );
+    expect(staleList.verdict).toBe("unknown");
+
+    const duplicateList = evaluateComplianceVerdict(
+      resp(
+        vulnPayload({
+          lists_checked: [
+            { list: "OFAC SDN", status: "available", entries: 19629, loaded_at: "2026-11-28T11:12:32Z" },
+            { list: "OFAC SDN", status: "available", entries: 19629, loaded_at: "2026-11-28T11:12:32Z" },
+            {
+              list: "UN Security Council",
+              status: "available",
+              entries: 1008,
+              loaded_at: "2026-11-28T11:12:32Z",
+            },
+          ],
+        }),
+      ),
+      context,
+    );
+    expect(duplicateList.verdict).toBe("unknown");
+
+    const malformedLoadTime = evaluateComplianceVerdict(
+      resp(
+        vulnPayload({
+          lists_checked: [
+            { list: "OFAC SDN", status: "available", entries: 19629, loaded_at: "not-a-date" },
+            {
+              list: "UN Security Council",
+              status: "available",
+              entries: 1008,
+              loaded_at: "2026-11-28T11:12:32Z",
+            },
+          ],
+        }),
+      ),
+      context,
+    );
+    expect(malformedLoadTime.verdict).toBe("unknown");
+
+    const futureLoadTime = evaluateComplianceVerdict(
+      resp(
+        vulnPayload({
+          lists_checked: [
+            { list: "OFAC SDN", status: "available", entries: 19629, loaded_at: "2026-11-28T16:06:00Z" },
+            {
+              list: "UN Security Council",
+              status: "available",
+              entries: 1008,
+              loaded_at: "2026-11-28T11:12:32Z",
+            },
+          ],
+        }),
+      ),
+      context,
+    );
+    expect(futureLoadTime.verdict).toBe("unknown");
+
+    const malformedAsOf = evaluateComplianceVerdict(
+      resp(vulnPayload({ as_of: "not-a-date" })),
+      context,
+    );
+    expect(malformedAsOf.verdict).toBe("unknown");
+
+    const futureAsOf = evaluateComplianceVerdict(
+      resp(vulnPayload({ as_of: "2026-11-28T16:06:00Z" })),
+      context,
+    );
+    expect(futureAsOf.verdict).toBe("unknown");
+
+    const contradictory = evaluateComplianceVerdict(
+      resp(vulnPayload({ verdict: "match" })),
+      context,
+    );
+    expect(contradictory.verdict).toBe("unknown");
   });
 
   it("returns unknown for empty or unrecognizable responses", () => {
