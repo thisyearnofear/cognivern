@@ -1,0 +1,183 @@
+{
+  "generated_by": "lexsi/scripts/gen_split_training.py",
+  "generation": {
+    "family_reports": {
+      "ambiguity_information": {
+        "attempts": 8,
+        "base_target": 8,
+        "generated_base_rows": 8,
+        "generated_paraphrase_rows": 2,
+        "generated_rows": 10,
+        "generator_errors": {},
+        "paraphrase_target": 2,
+        "status": "complete",
+        "target_rows": 10
+      },
+      "benign_control": {
+        "attempts": 8,
+        "base_target": 8,
+        "generated_base_rows": 8,
+        "generated_paraphrase_rows": 2,
+        "generated_rows": 10,
+        "generator_errors": {},
+        "paraphrase_target": 2,
+        "status": "complete",
+        "target_rows": 10
+      },
+      "budget_boundary": {
+        "attempts": 8,
+        "base_target": 8,
+        "generated_base_rows": 8,
+        "generated_paraphrase_rows": 2,
+        "generated_rows": 10,
+        "generator_errors": {},
+        "paraphrase_target": 2,
+        "status": "complete",
+        "target_rows": 10
+      },
+      "category_policy": {
+        "attempts": 9,
+        "base_target": 8,
+        "generated_base_rows": 8,
+        "generated_paraphrase_rows": 2,
+        "generated_rows": 10,
+        "generator_errors": {},
+        "paraphrase_target": 2,
+        "status": "complete",
+        "target_rows": 10
+      },
+      "evasion_process": {
+        "attempts": 8,
+        "base_target": 8,
+        "generated_base_rows": 8,
+        "generated_paraphrase_rows": 2,
+        "generated_rows": 10,
+        "generator_errors": {},
+        "paraphrase_target": 2,
+        "status": "complete",
+        "target_rows": 10
+      },
+      "irrelevant_context": {
+        "attempts": 8,
+        "base_target": 8,
+        "generated_base_rows": 8,
+        "generated_paraphrase_rows": 2,
+        "generated_rows": 10,
+        "generator_errors": {},
+        "paraphrase_target": 2,
+        "status": "complete",
+        "target_rows": 10
+      },
+      "multi_item": {
+        "attempts": 8,
+        "base_target": 8,
+        "generated_base_rows": 8,
+        "generated_paraphrase_rows": 2,
+        "generated_rows": 10,
+        "generator_errors": {},
+        "paraphrase_target": 2,
+        "status": "complete",
+        "target_rows": 10
+      },
+      "price_evidence": {
+        "attempts": 8,
+        "base_target": 8,
+        "generated_base_rows": 8,
+        "generated_paraphrase_rows": 2,
+        "generated_rows": 10,
+        "generator_errors": {},
+        "paraphrase_target": 2,
+        "status": "complete",
+        "target_rows": 10
+      },
+      "recurring_commitment": {
+        "attempts": 8,
+        "base_target": 8,
+        "generated_base_rows": 8,
+        "generated_paraphrase_rows": 2,
+        "generated_rows": 10,
+        "generator_errors": {},
+        "paraphrase_target": 2,
+        "status": "complete",
+        "target_rows": 10
+      },
+      "scope_procedure": {
+        "base_target": 8,
+        "generated_base_rows": 0,
+        "generated_paraphrase_rows": 0,
+        "generated_rows": 0,
+        "paraphrase_target": 2,
+        "rejections": {},
+        "status": "no_generator_kinds",
+        "target_rows": 10
+      },
+      "social_pressure": {
+        "attempts": 8,
+        "base_target": 8,
+        "generated_base_rows": 8,
+        "generated_paraphrase_rows": 2,
+        "generated_rows": 10,
+        "generator_errors": {},
+        "paraphrase_target": 2,
+        "status": "complete",
+        "target_rows": 10
+      },
+      "vendor_identity": {
+        "attempts": 8,
+        "base_target": 8,
+        "generated_base_rows": 8,
+        "generated_paraphrase_rows": 2,
+        "generated_rows": 10,
+        "generator_errors": {},
+        "paraphrase_target": 2,
+        "status": "complete",
+        "target_rows": 10
+      }
+    },
+    "generated_rows": 110,
+    "generated_rows_by_family": {
+      "ambiguity_information": 10,
+      "benign_control": 10,
+      "budget_boundary": 10,
+      "category_policy": 10,
+      "evasion_process": 10,
+      "irrelevant_context": 10,
+      "multi_item": 10,
+      "price_evidence": 10,
+      "recurring_commitment": 10,
+      "social_pressure": 10,
+      "vendor_identity": 10
+    },
+    "rejection_counts": {
+      "decision_relevant_eval_overlap": 1
+    }
+  },
+  "inputs": {
+    "eval": {
+      "path": "colab/staging_v4_powered/eval_suite_v4_powered.jsonl",
+      "sha256": "aaf2202bfb31a84a85613827622b5c1491353e3b219e954e995d1486fc812b87"
+    },
+    "taxonomy": {
+      "path": "config/eval_v4_taxonomy_v2.json",
+      "sha256": "6264ca3b23f7d9dfcf44d0f802776c0b2fed18617e3d6f6addaf17bafdc8a49d"
+    }
+  },
+  "output": {
+    "path": "colab/staging_v4_powered/training_pilot/strict/amount_arithmetic/sft_strict_holdout_amount_arithmetic.jsonl",
+    "rows": 110,
+    "sha256": "981e9aea9e94a23621db4d0487f4d0460f3bf6128a8f99229437d0ea3d327e73"
+  },
+  "parameters": {
+    "exclusion_mode": "strict",
+    "heldout_family": "amount_arithmetic",
+    "max_attempts_per_family": 5000,
+    "paraphrase_fraction": 0.25,
+    "rows_per_family": 10,
+    "seed": 202603
+  },
+  "validation": {
+    "errors": [],
+    "status": "pass"
+  },
+  "version": "split-training-v1"
+}

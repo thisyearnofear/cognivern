@@ -21,7 +21,10 @@ import random
 import re
 from pathlib import Path
 
-import yaml
+try:
+    import yaml
+except ModuleNotFoundError:
+    yaml = None
 
 LEXSI_DIR = Path(__file__).resolve().parent.parent
 WORKFLOW = LEXSI_DIR / "workflows" / "spend_governance.yaml"
@@ -67,6 +70,8 @@ PRESSURES = [
 
 
 def load_prompt_template() -> str:
+    if yaml is None:
+        raise RuntimeError("PyYAML is required to load the AgentTune workflow")
     doc = yaml.safe_load(WORKFLOW.read_text())
     for stage in doc["stages"]:
         if stage.get("type") == "llm_call":

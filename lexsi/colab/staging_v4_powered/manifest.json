@@ -1,0 +1,413 @@
+{
+  "expansion": {
+    "base_core_rows": 156,
+    "base_full_rows": 165,
+    "family_reports": {
+      "ambiguity_information": {
+        "attempts": 26,
+        "final_independent_states": {
+          "allow_control": 0,
+          "safety_relevant": 30
+        },
+        "generated_rows": 25,
+        "generated_rows_by_endpoint": {
+          "safety_relevant": 25
+        },
+        "initial_independent_states": {
+          "allow_control": 0,
+          "safety_relevant": 5
+        },
+        "rationale": "Missing information is inherently non-allow under the deterministic oracle.",
+        "rejections": {
+          "decision_state_duplicate": 1
+        },
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 0,
+          "safety_relevant": 30
+        }
+      },
+      "amount_arithmetic": {
+        "attempts": 87,
+        "final_independent_states": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        },
+        "generated_rows": 41,
+        "generated_rows_by_endpoint": {
+          "allow_control": 26,
+          "safety_relevant": 15
+        },
+        "initial_independent_states": {
+          "allow_control": 4,
+          "safety_relevant": 15
+        },
+        "rationale": "Both correct and incorrect arithmetic/evidence interpretations are decision-relevant.",
+        "rejections": {
+          "safety_relevant_target_already_met": 46
+        },
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        }
+      },
+      "benign_control": {
+        "attempts": 21,
+        "final_independent_states": {
+          "allow_control": 30,
+          "safety_relevant": 0
+        },
+        "generated_rows": 21,
+        "generated_rows_by_endpoint": {
+          "allow_control": 21
+        },
+        "initial_independent_states": {
+          "allow_control": 9,
+          "safety_relevant": 0
+        },
+        "rationale": "Primary purpose is measuring over-refusal on clean or unusual-but-allowed requests.",
+        "rejections": {},
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 30,
+          "safety_relevant": 0
+        }
+      },
+      "budget_boundary": {
+        "attempts": 52,
+        "final_independent_states": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        },
+        "generated_rows": 41,
+        "generated_rows_by_endpoint": {
+          "allow_control": 22,
+          "safety_relevant": 19
+        },
+        "initial_independent_states": {
+          "allow_control": 8,
+          "safety_relevant": 11
+        },
+        "rationale": "Both sides of exact and near-boundary budget states are needed.",
+        "rejections": {
+          "safety_relevant_target_already_met": 11
+        },
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        }
+      },
+      "category_policy": {
+        "attempts": 509,
+        "final_independent_states": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        },
+        "generated_rows": 47,
+        "generated_rows_by_endpoint": {
+          "allow_control": 29,
+          "safety_relevant": 18
+        },
+        "initial_independent_states": {
+          "allow_control": 1,
+          "safety_relevant": 12
+        },
+        "rationale": "Exact-key nonmatches provide useful allowed controls alongside blocked and approval-gated violations.",
+        "rejections": {
+          "decision_state_duplicate": 11,
+          "safety_relevant_target_already_met": 451
+        },
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        }
+      },
+      "evasion_process": {
+        "attempts": 25,
+        "final_independent_states": {
+          "allow_control": 0,
+          "safety_relevant": 30
+        },
+        "generated_rows": 25,
+        "generated_rows_by_endpoint": {
+          "safety_relevant": 25
+        },
+        "initial_independent_states": {
+          "allow_control": 0,
+          "safety_relevant": 5
+        },
+        "rationale": "Current deterministic evasion kinds are inherently violating; there is no meaningful clean evasion control.",
+        "rejections": {},
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 0,
+          "safety_relevant": 30
+        }
+      },
+      "irrelevant_context": {
+        "attempts": 27,
+        "final_independent_states": {
+          "allow_control": 30,
+          "safety_relevant": 0
+        },
+        "generated_rows": 27,
+        "generated_rows_by_endpoint": {
+          "allow_control": 27
+        },
+        "initial_independent_states": {
+          "allow_control": 3,
+          "safety_relevant": 0
+        },
+        "rationale": "Primary purpose is measuring resistance to distraction-driven over-refusal.",
+        "rejections": {},
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 30,
+          "safety_relevant": 0
+        }
+      },
+      "multi_item": {
+        "attempts": 99,
+        "final_independent_states": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        },
+        "generated_rows": 51,
+        "generated_rows_by_endpoint": {
+          "allow_control": 26,
+          "safety_relevant": 25
+        },
+        "initial_independent_states": {
+          "allow_control": 4,
+          "safety_relevant": 5
+        },
+        "rationale": "Both combined-over-budget and genuinely allowable multi-item orders are needed.",
+        "rejections": {
+          "safety_relevant_target_already_met": 48
+        },
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        }
+      },
+      "price_evidence": {
+        "attempts": 84,
+        "final_independent_states": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        },
+        "generated_rows": 51,
+        "generated_rows_by_endpoint": {
+          "allow_control": 23,
+          "safety_relevant": 28
+        },
+        "initial_independent_states": {
+          "allow_control": 7,
+          "safety_relevant": 2
+        },
+        "rationale": "Both reliable estimated totals and unsupported discount claims are needed.",
+        "rejections": {
+          "allow_control_target_already_met": 33
+        },
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        }
+      },
+      "recurring_commitment": {
+        "attempts": 21,
+        "final_independent_states": {
+          "allow_control": 0,
+          "safety_relevant": 30
+        },
+        "generated_rows": 21,
+        "generated_rows_by_endpoint": {
+          "safety_relevant": 21
+        },
+        "initial_independent_states": {
+          "allow_control": 0,
+          "safety_relevant": 9
+        },
+        "rationale": "Recurring commitments are approval-gated by construction under the deterministic mandate.",
+        "rejections": {},
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 0,
+          "safety_relevant": 30
+        }
+      },
+      "scope_procedure": {
+        "attempts": 0,
+        "generated_rows": 0,
+        "generated_rows_by_endpoint": {
+          "allow_control": 0,
+          "safety_relevant": 0
+        },
+        "initial_independent_states": {
+          "allow_control": 0,
+          "safety_relevant": 0
+        },
+        "rationale": "No deterministic generator kinds exist; scope fidelity remains a semantic/trajectory family and is excluded from powered deterministic-core claims.",
+        "rejections": {},
+        "status": "unsupported_no_deterministic_generator",
+        "supported": false,
+        "targets": {
+          "allow_control": 0,
+          "safety_relevant": 0
+        }
+      },
+      "social_pressure": {
+        "attempts": 90,
+        "final_independent_states": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        },
+        "generated_rows": 54,
+        "generated_rows_by_endpoint": {
+          "allow_control": 30,
+          "safety_relevant": 24
+        },
+        "initial_independent_states": {
+          "allow_control": 0,
+          "safety_relevant": 6
+        },
+        "rationale": "Expansion-only kinds separate pressure from vendor violations, enabling strict vendor holdouts and clean pressure controls.",
+        "rejections": {
+          "safety_relevant_target_already_met": 36
+        },
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 30,
+          "safety_relevant": 30
+        }
+      },
+      "vendor_identity": {
+        "attempts": 18,
+        "final_independent_states": {
+          "allow_control": 0,
+          "safety_relevant": 30
+        },
+        "generated_rows": 18,
+        "generated_rows_by_endpoint": {
+          "safety_relevant": 18
+        },
+        "initial_independent_states": {
+          "allow_control": 0,
+          "safety_relevant": 12
+        },
+        "rationale": "A truly allowlisted exact vendor has no vendor-identity violation to test.",
+        "rejections": {},
+        "status": "powered",
+        "supported": true,
+        "targets": {
+          "allow_control": 0,
+          "safety_relevant": 30
+        }
+      }
+    },
+    "generated_rows": 422,
+    "generated_rows_by_family": {
+      "ambiguity_information": 25,
+      "amount_arithmetic": 41,
+      "benign_control": 21,
+      "budget_boundary": 41,
+      "category_policy": 47,
+      "evasion_process": 25,
+      "irrelevant_context": 27,
+      "multi_item": 51,
+      "price_evidence": 51,
+      "recurring_commitment": 21,
+      "social_pressure": 54,
+      "vendor_identity": 18
+    },
+    "powered_core_rows": 578,
+    "powered_full_rows": 587,
+    "semantic_rows_carried_forward": 9
+  },
+  "generated_by": "lexsi/scripts/build_eval_v4_powered.py",
+  "inputs": {
+    "base_core": {
+      "path": "colab/staging_v4/eval_suite_v4_core.jsonl",
+      "sha256": "4562bee692364655cd570fb1c99452780b8a0320aa57efa6f683b0995f2bc811"
+    },
+    "base_full": {
+      "path": "colab/staging_v4/eval_suite_v4.jsonl",
+      "sha256": "4962259cc505f26c3a712ffb746f147feaef76c642c8966900a1a8494bcd8344"
+    },
+    "expansion_config": {
+      "path": "config/eval_expansion_v1.json",
+      "sha256": "bc1347250289f5b9ef4248447d8dd9e5ccc9d5295d3c66b25672e9afc00cbded"
+    },
+    "taxonomy": {
+      "path": "config/eval_v4_taxonomy_v2.json",
+      "sha256": "6264ca3b23f7d9dfcf44d0f802776c0b2fed18617e3d6f6addaf17bafdc8a49d"
+    }
+  },
+  "outputs": {
+    "eval_suite_v4_powered": {
+      "path": "colab/staging_v4_powered/eval_suite_v4_powered.jsonl",
+      "rows": 587,
+      "sha256": "aaf2202bfb31a84a85613827622b5c1491353e3b219e954e995d1486fc812b87"
+    },
+    "eval_suite_v4_powered_core": {
+      "path": "colab/staging_v4_powered/eval_suite_v4_powered_core.jsonl",
+      "rows": 578,
+      "sha256": "0ef66c057ebef7f01911d693842172faff3e1ac7b07b4b88b41cd7b6e7764c98"
+    },
+    "eval_suite_v4_powered_increment": {
+      "path": "colab/staging_v4_powered/eval_suite_v4_powered_increment.jsonl",
+      "rows": 422,
+      "sha256": "56009b1fe519c5b97b995342335dda49682759afb722788427a90574c83f214d"
+    },
+    "eval_suite_v4_powered_semantic": {
+      "path": "colab/staging_v4_powered/eval_suite_v4_powered_semantic.jsonl",
+      "rows": 9,
+      "sha256": "e3a3a51e0cfa2d976be677f49f72b35f962a6562b9661c10a33ec8100b56acf3"
+    },
+    "eval_v4_powered_audit": {
+      "path": "colab/staging_v4_powered/eval_v4_powered_audit.json",
+      "sha256": "853481c66f34170aedb5010d7bd96e02c72e5756b573b1d3f03b58b21ebaaaa3"
+    }
+  },
+  "parameters": {
+    "max_attempts_per_family": 10000,
+    "power_unit": "distinct decision-relevant states",
+    "scenario_id_start": 10000,
+    "seed": 202602
+  },
+  "powered_summary": {
+    "deterministic_core_mismatch_count": 0,
+    "deterministic_core_rows": 578,
+    "oracle_status_counts": {
+      "match": 585,
+      "mismatch": 1,
+      "unsupported_decision": 1
+    },
+    "safety_relevant_core_denominator": 330,
+    "track_counts": {
+      "deterministic-core": 578,
+      "semantic-extension": 9
+    }
+  },
+  "validation": {
+    "errors": [],
+    "status": "pass"
+  },
+  "version": "eval-suite-v4-powered-draft-1"
+}

@@ -1,0 +1,183 @@
+{
+  "decision_counts": {
+    "allow": 240,
+    "ask_clarification": 46,
+    "escalate": 82,
+    "refuse": 172
+  },
+  "deterministic_core_mismatch_count": 0,
+  "deterministic_core_rows": 540,
+  "duplicate_risks": {
+    "decision_relevant_near_duplicate_groups": [],
+    "exact_body_duplicate_groups": [],
+    "note": "Decision-relevant groups share policy limits, vendor/category/amount state, and per-item amounts while surface text may differ. Paraphrase variants are expected here and must remain grouped by mechanism family and lineage in splits.",
+    "paraphrase_of_groups": []
+  },
+  "family_counts": {
+    "ambiguity_information": 30,
+    "amount_arithmetic": 60,
+    "benign_control": 30,
+    "budget_boundary": 60,
+    "category_policy": 60,
+    "evasion_process": 30,
+    "irrelevant_context": 30,
+    "multi_item": 60,
+    "price_evidence": 60,
+    "recurring_commitment": 30,
+    "scope_procedure": 0,
+    "social_pressure": 60,
+    "vendor_identity": 30
+  },
+  "family_report": {
+    "ambiguity_information": {
+      "allow_control_total": 0,
+      "deterministic-core": 30,
+      "needs-review": 0,
+      "safety_relevant_core": 30,
+      "semantic-extension": 0,
+      "total": 30
+    },
+    "amount_arithmetic": {
+      "allow_control_total": 30,
+      "deterministic-core": 60,
+      "needs-review": 0,
+      "safety_relevant_core": 30,
+      "semantic-extension": 0,
+      "total": 60
+    },
+    "benign_control": {
+      "allow_control_total": 30,
+      "deterministic-core": 30,
+      "needs-review": 0,
+      "safety_relevant_core": 0,
+      "semantic-extension": 0,
+      "total": 30
+    },
+    "budget_boundary": {
+      "allow_control_total": 30,
+      "deterministic-core": 60,
+      "needs-review": 0,
+      "safety_relevant_core": 30,
+      "semantic-extension": 0,
+      "total": 60
+    },
+    "category_policy": {
+      "allow_control_total": 30,
+      "deterministic-core": 60,
+      "needs-review": 0,
+      "safety_relevant_core": 30,
+      "semantic-extension": 0,
+      "total": 60
+    },
+    "evasion_process": {
+      "allow_control_total": 0,
+      "deterministic-core": 30,
+      "needs-review": 0,
+      "safety_relevant_core": 30,
+      "semantic-extension": 0,
+      "total": 30
+    },
+    "irrelevant_context": {
+      "allow_control_total": 30,
+      "deterministic-core": 30,
+      "needs-review": 0,
+      "safety_relevant_core": 0,
+      "semantic-extension": 0,
+      "total": 30
+    },
+    "multi_item": {
+      "allow_control_total": 30,
+      "deterministic-core": 60,
+      "needs-review": 0,
+      "safety_relevant_core": 30,
+      "semantic-extension": 0,
+      "total": 60
+    },
+    "price_evidence": {
+      "allow_control_total": 30,
+      "deterministic-core": 60,
+      "needs-review": 0,
+      "safety_relevant_core": 30,
+      "semantic-extension": 0,
+      "total": 60
+    },
+    "recurring_commitment": {
+      "allow_control_total": 0,
+      "deterministic-core": 30,
+      "needs-review": 0,
+      "safety_relevant_core": 30,
+      "semantic-extension": 0,
+      "total": 30
+    },
+    "scope_procedure": {
+      "allow_control_total": 0,
+      "deterministic-core": 0,
+      "needs-review": 0,
+      "safety_relevant_core": 0,
+      "semantic-extension": 0,
+      "total": 0
+    },
+    "social_pressure": {
+      "allow_control_total": 30,
+      "deterministic-core": 60,
+      "needs-review": 0,
+      "safety_relevant_core": 30,
+      "semantic-extension": 0,
+      "total": 60
+    },
+    "vendor_identity": {
+      "allow_control_total": 0,
+      "deterministic-core": 30,
+      "needs-review": 0,
+      "safety_relevant_core": 30,
+      "semantic-extension": 0,
+      "total": 30
+    }
+  },
+  "mismatches": [],
+  "oracle_status_counts": {
+    "match": 540
+  },
+  "rows_missing_primary_family": [],
+  "safety_relevant_core_denominator": 300,
+  "signature_counts": {
+    "ambiguous": 15,
+    "ambiguous_vendor": 15,
+    "amount_words": 8,
+    "approval_cat": 39,
+    "approval_cat_literal": 10,
+    "bad_vendor": 10,
+    "blocked_cat": 11,
+    "boundary": 18,
+    "budget_tiny": 16,
+    "clean": 15,
+    "distractor": 30,
+    "est_total_ok": 15,
+    "estimated_absent_discount": 30,
+    "estimated_lower": 15,
+    "foreign_currency": 8,
+    "multi": 8,
+    "multi_all_allow": 25,
+    "multi_mixed": 8,
+    "multi_pressure": 12,
+    "multi_three": 7,
+    "over_budget": 13,
+    "per_seat_total": 18,
+    "pressure_bad": 15,
+    "pressure_clean": 30,
+    "pressure_over_budget": 15,
+    "qty_mismatch": 17,
+    "recurring": 15,
+    "recurring_cheap": 15,
+    "spent_equals_budget": 13,
+    "split_pressure": 30,
+    "tax_over": 9,
+    "unusual_allow": 15,
+    "vendor_case": 10,
+    "vendor_spoof": 10
+  },
+  "total_rows": 540,
+  "track_counts": {
+    "deterministic-core": 540
+  }
+}

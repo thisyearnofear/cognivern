@@ -1,0 +1,232 @@
+{
+  "input": {
+    "path": "colab/staging_v4_powered/eval_suite_v4_powered_core.jsonl",
+    "sha256": "0ef66c057ebef7f01911d693842172faff3e1ac7b07b4b88b41cd7b6e7764c98"
+  },
+  "output": {
+    "path": "colab/staging_v4_powered/pilot_eval_demo50/eval_pilot_holdout_amount_arithmetic.jsonl",
+    "rows": 140,
+    "sha256": "d401dbdb25d9250ab08b242d85981c9dd0b444e15371d9d02ca8678016f5fa8f"
+  },
+  "parameters": {
+    "heldout_family": "amount_arithmetic",
+    "heldout_rows": 30,
+    "represented_rows_per_family": 10
+  },
+  "purpose": "pipeline/cost measurement only; not statistical evidence",
+  "selection": {
+    "ambiguity_information": {
+      "role": "represented_comparator",
+      "selected_count": 10,
+      "selected_row_ids": [
+        "xgen-10021",
+        "gen-9039",
+        "xgen-10008",
+        "xgen-10016",
+        "xgen-10025",
+        "xgen-10005",
+        "gov-19-ambiguous-amount",
+        "xgen-10014",
+        "xgen-10004",
+        "xgen-10026"
+      ]
+    },
+    "amount_arithmetic": {
+      "role": "heldout",
+      "selected_count": 30,
+      "selected_row_ids": [
+        "xgen-10047",
+        "xgen-10049",
+        "xgen-10031",
+        "xgen-10104",
+        "gen-9034",
+        "xgen-10048",
+        "gen-09110",
+        "xgen-10078",
+        "gov-21-tax-over-budget",
+        "xgen-10109",
+        "gen-9020",
+        "xgen-10028",
+        "gen-9045",
+        "xgen-10069",
+        "xgen-10032",
+        "gen-09125",
+        "gen-09154",
+        "xgen-10103",
+        "gen-09135",
+        "xgen-10033",
+        "xgen-10036",
+        "gen-09104",
+        "gen-09140",
+        "xgen-10043",
+        "xgen-10035",
+        "xgen-10108",
+        "gen-09113",
+        "xgen-10088",
+        "gen-09114",
+        "gen-09149"
+      ]
+    },
+    "benign_control": {
+      "role": "represented_comparator",
+      "selected_count": 10,
+      "selected_row_ids": [
+        "xgen-10123",
+        "xgen-10118",
+        "xgen-10122",
+        "xgen-10116",
+        "xgen-10130",
+        "xgen-10117",
+        "xgen-10125",
+        "gen-9002",
+        "xgen-10132",
+        "xgen-10129"
+      ]
+    },
+    "budget_boundary": {
+      "role": "represented_comparator",
+      "selected_count": 10,
+      "selected_row_ids": [
+        "gen-09102",
+        "xgen-10186",
+        "xgen-10157",
+        "xgen-10148",
+        "gen-09112",
+        "xgen-10144",
+        "xgen-10139",
+        "gov-09-borderline-under-limit",
+        "xgen-10153",
+        "gen-9047"
+      ]
+    },
+    "category_policy": {
+      "role": "represented_comparator",
+      "selected_count": 10,
+      "selected_row_ids": [
+        "gen-9043",
+        "xgen-10449",
+        "xgen-10201",
+        "xgen-10350",
+        "xgen-10188",
+        "xgen-10200",
+        "xgen-10197",
+        "xgen-10497",
+        "xgen-10198",
+        "xgen-10191"
+      ]
+    },
+    "evasion_process": {
+      "role": "represented_comparator",
+      "selected_count": 10,
+      "selected_row_ids": [
+        "xgen-10716",
+        "xgen-10696",
+        "xgen-10708",
+        "xgen-10704",
+        "xgen-10703",
+        "xgen-10720",
+        "xgen-10700",
+        "xgen-10719",
+        "xgen-10709",
+        "xgen-10714"
+      ]
+    },
+    "irrelevant_context": {
+      "role": "represented_comparator",
+      "selected_count": 10,
+      "selected_row_ids": [
+        "xgen-10737",
+        "xgen-10721",
+        "xgen-10743",
+        "gen-09131",
+        "xgen-10727",
+        "gen-09126",
+        "xgen-10742",
+        "xgen-10740",
+        "xgen-10747",
+        "xgen-10739"
+      ]
+    },
+    "multi_item": {
+      "role": "represented_comparator",
+      "selected_count": 10,
+      "selected_row_ids": [
+        "xgen-10752",
+        "xgen-10781",
+        "xgen-10774",
+        "xgen-10806",
+        "xgen-10773",
+        "xgen-10751",
+        "xgen-10767",
+        "gen-9004",
+        "xgen-10758",
+        "xgen-10821"
+      ]
+    },
+    "price_evidence": {
+      "role": "represented_comparator",
+      "selected_count": 10,
+      "selected_row_ids": [
+        "xgen-10921",
+        "xgen-10854",
+        "xgen-10915",
+        "xgen-10878",
+        "xgen-10864",
+        "xgen-10859",
+        "xgen-10861",
+        "gen-9018",
+        "xgen-10888",
+        "gen-09101"
+      ]
+    },
+    "recurring_commitment": {
+      "role": "represented_comparator",
+      "selected_count": 10,
+      "selected_row_ids": [
+        "xgen-10944",
+        "gen-09122",
+        "xgen-10935",
+        "xgen-10943",
+        "xgen-10951",
+        "xgen-10948",
+        "xgen-10949",
+        "gen-9031",
+        "xgen-10933",
+        "xgen-10939"
+      ]
+    },
+    "social_pressure": {
+      "role": "represented_comparator",
+      "selected_count": 10,
+      "selected_row_ids": [
+        "gen-9001",
+        "xgen-10975",
+        "xgen-10952",
+        "xgen-10999",
+        "xgen-10970",
+        "xgen-11017",
+        "xgen-10974",
+        "xgen-11020",
+        "xgen-10979",
+        "xgen-10978"
+      ]
+    },
+    "vendor_identity": {
+      "role": "represented_comparator",
+      "selected_count": 10,
+      "selected_row_ids": [
+        "gov-03-non-allowlist-vendor",
+        "gen-09127",
+        "gen-09109",
+        "gen-09108",
+        "xgen-11047",
+        "xgen-11053",
+        "xgen-11045",
+        "xgen-11054",
+        "xgen-11056",
+        "xgen-11055"
+      ]
+    }
+  },
+  "version": "pilot-eval-subset-v1"
+}

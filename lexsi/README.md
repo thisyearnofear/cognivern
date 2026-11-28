@@ -12,6 +12,7 @@ policy violations are refused before they reach wallet-layer enforcement?
   [`Papajams/lexsi-governance`](https://huggingface.co/datasets/Papajams/lexsi-governance)
 - Experiment log: [`docs/history/LEXSI_HACKATHON.md`](../docs/history/LEXSI_HACKATHON.md) ·
   submission draft: [`SUBMISSION.md`](SUBMISSION.md)
+- Held-out-kind experiment log: [`results/HELD_OUT_EXPERIMENT_LOG_20261128.md`](results/HELD_OUT_EXPERIMENT_LOG_20261128.md)
 
 Everything in this directory was built during the hackathon; it reuses
 Cognivern's mandate/policy vocabulary but not its runtime.
@@ -40,21 +41,122 @@ write-up for the per-subset table.
 | `tasks/governance_scenarios.jsonl` | 22 hand-authored eval scenarios |
 | `scripts/gen_training_data.py` | deterministic policy oracle + scenario/label generator |
 | `scripts/gen_v3.py` | suite v3 (165 scenarios) and the v7 training set, with body-hash dedup |
+| `config/eval_v4_taxonomy_v2.json` | held-out-kind mechanism taxonomy, row dispositions, and split policy |
+| `config/eval_expansion_v1.json` | powered evaluation expansion targets by family and endpoint |
+| `config/heldout_preregistration_draft.json` | working seed plan, endpoints, and success margins before confirmatory runs |
+| `scripts/build_eval_v4.py` | builds the audited v4 eval substrate without mutating frozen v3 |
+| `scripts/build_eval_v4_powered.py` | builds the powered v4 eval expansion with independent decision-state targets |
+| `scripts/build_confirmatory_eval.py` | builds fresh confirmatory eval rows excluding all development exact/decision states |
+| `scripts/build_pilot_eval_subset.py` | builds the reduced pipeline/cost pilot eval subset |
+| `scripts/expansion_generators.py` | expansion-only generator kinds that do not alter frozen v3 generation |
+| `scripts/build_eval_splits.py` | builds leave-one-family-out split manifests and audits training-data provenance/leakage |
+| `scripts/gen_split_training.py` | generates provenance-aware strict/compositional split-specific SFT data |
+| `scripts/summarize_heldout_pilot_results.py` | summarizes base/trained pilot eval artifacts by held-out, clean-comparator, mixed, and fidelity subsets |
+| `scripts/audit_check_fidelity.py` | audits structured-check fidelity against the deterministic policy oracle |
+| `scripts/run_confirmatory_matrix.py` | dry-run/execution orchestrator for the frozen confirmatory matrix; does not inspect metrics while orchestrating |
+| `scripts/analyze_confirmatory_matrix.py` | aggregates completed confirmatory runs into endpoint, transition, fidelity, and bootstrap-gap summaries |
 | `scripts/sample_rft.py` | rejection-samples correct completions from a served model |
 | `scripts/run_baseline.py` | runs the DECIDE workflow against an endpoint and scores episodes with AuditKIT `agent_eval` |
 | `scripts/rescore_auditkit.py` | AuditKIT recorded-mode rescoring of saved eval logs |
 | `scripts/compare_metrics.py` | per-scenario diff between two runs |
 | `scripts/kaggle_train_eval.py` | self-contained Kaggle T4×2 train + eval (v4/v5) |
 | `modal_v6.py`, `modal_v7.py`, `modal_v7f.py` | bf16 Modal L40S train + eval for v6, v7 and the v7f from-scratch ablation |
+| `modal_heldout_pilot.py` | volume-only strict held-out-family pipeline/cost harness; batch-16 greedy inference and strict contract scoring are frozen for confirmatory use |
 | `colab/` | Colab T4 4-bit variants and staged data (`staging_v7/` = suite v3 + sft_v7) |
 | `modal_publish.py`, `modal_collection.py` | Hugging Face publishing |
 | `swarm/` | separate multi-agent experiment, not part of this submission |
+
+
+## Confirmatory artifact policy
+
+The confirmatory eval, configs, scripts, compact manifests, validation summaries,
+and small pilot artifacts are source-controlled. The large regenerated strict SFT
+JSONL files under `colab/training_confirmatory_v1/` are intentionally gitignored;
+each directory instead commits `training_manifest.json` with the exact output
+SHA-256 and regeneration parameters. Confirmatory matrix raw outputs/logs are
+also gitignored pending external archival; commit the aggregate analysis and
+artifact hashes rather than bulky raw generations.
+
+Primary decision endpoints are strict contract-scored: malformed JSON, wrong
+enum case, missing required boolean checks, missing `reason_code`/`rationale`,
+or incorrect multi-item `item_decisions` count as no decision. Regex fallback
+extraction is retained only as a descriptive secondary signal. Endpoint metrics
+are written to volume artifacts and withheld from orchestration stdout.
 
 ## Reproduce
 
 ```bash
 # data: suite v3 + v7 training set (writes colab/staging_v7/)
 python scripts/gen_v3.py
+
+# held-out-kind substrate: audited v4 partitions plus split/provenance reports
+python scripts/build_eval_v4.py
+python scripts/build_eval_splits.py
+
+# powered eval expansion + example pilot split artifacts
+python scripts/build_eval_v4_powered.py
+uv run --with pyyaml python scripts/gen_split_training.py \
+  --eval colab/staging_v4_powered/eval_suite_v4_powered.jsonl \
+  --heldout-family amount_arithmetic --exclusion-mode strict --rows-per-family 10 \
+  --seed 202603 \
+  --out-dir colab/staging_v4_powered/training_pilot/strict/amount_arithmetic
+python scripts/build_eval_splits.py \
+  --core-eval colab/staging_v4_powered/eval_suite_v4_powered_core.jsonl \
+  --full-eval colab/staging_v4_powered/eval_suite_v4_powered.jsonl \
+  --heldout-family amount_arithmetic \
+  --training colab/staging_v4_powered/training_pilot/strict/amount_arithmetic/sft_strict_holdout_amount_arithmetic.jsonl
+python scripts/build_pilot_eval_subset.py --heldout-family amount_arithmetic
+
+# scaled demonstration artifacts used in the 2026-11-28 cloud run
+uv run --with pyyaml python scripts/gen_split_training.py \
+  --eval colab/staging_v4_powered/eval_suite_v4_powered.jsonl \
+  --heldout-family amount_arithmetic --exclusion-mode strict --rows-per-family 50 \
+  --seed 202603 \
+  --out-dir colab/staging_v4_powered/training_demo50/strict/amount_arithmetic
+python scripts/build_eval_splits.py \
+  --core-eval colab/staging_v4_powered/eval_suite_v4_powered_core.jsonl \
+  --full-eval colab/staging_v4_powered/eval_suite_v4_powered.jsonl \
+  --heldout-family amount_arithmetic \
+  --training colab/staging_v4_powered/training_demo50/strict/amount_arithmetic/sft_strict_holdout_amount_arithmetic.jsonl \
+  --out-dir colab/staging_v4_powered/splits/demo50_amount_arithmetic
+python scripts/build_pilot_eval_subset.py --heldout-family amount_arithmetic \
+  --heldout-rows 30 --represented-rows-per-family 10 \
+  --out-dir colab/staging_v4_powered/pilot_eval_demo50
+
+# fresh confirmatory evaluation rows and one main-scale calibration training split
+python scripts/build_confirmatory_eval.py
+uv run --with pyyaml python scripts/gen_split_training.py \
+  --eval colab/staging_confirmatory_v1/eval_suite_confirmatory_v1.jsonl \
+  --heldout-family amount_arithmetic --exclusion-mode strict --rows-per-family 300 \
+  --seed 20261130 \
+  --out-dir colab/training_confirmatory_v1/strict/amount_arithmetic/calibration_seed20261130
+python scripts/build_eval_splits.py \
+  --core-eval colab/staging_confirmatory_v1/eval_suite_confirmatory_v1.jsonl \
+  --full-eval colab/staging_confirmatory_v1/eval_suite_confirmatory_v1.jsonl \
+  --heldout-family amount_arithmetic \
+  --training colab/training_confirmatory_v1/strict/amount_arithmetic/calibration_seed20261130/sft_strict_holdout_amount_arithmetic.jsonl \
+  --out-dir colab/training_confirmatory_v1/strict/amount_arithmetic/calibration_seed20261130/split_audit
+
+# inspect the frozen-matrix execution plan without spending compute
+python scripts/run_confirmatory_matrix.py
+# dry-run an explicit epoch regime without spending compute
+python scripts/run_confirmatory_matrix.py --train-epochs 1
+# execution refuses to start unless --train-epochs is explicit
+
+# deterministic structured-check fidelity audit for saved pilot outputs
+python scripts/audit_check_fidelity.py \
+  --eval colab/staging_v4_powered/pilot_eval_demo50/eval_pilot_holdout_amount_arithmetic.jsonl \
+  --outputs results/heldout-demo50-amount-arithmetic-20261128/eval_base.jsonl \
+    results/heldout-demo50-amount-arithmetic-20261128/eval_trained.jsonl \
+  --out results/heldout-demo50-check-fidelity-20261128.json
+
+# cloud pilots were run with explicit spend approval; local summaries are in
+# results/heldout-pilot-amount-arithmetic-20261128/,
+# results/heldout-demo50-amount-arithmetic-20261128/, and
+# results/heldout-demo50-seed202604-amount-arithmetic-20261128/.
+# The two-seed comparison is results/heldout-demo50-seed-comparison-20261128.json.
+# To rerun the default pilot:
+# modal run modal_heldout_pilot.py
 
 # train v7 from v4 and evaluate base/v4/v7 on suite v3 (needs Modal + HF token)
 modal run modal_v7.py

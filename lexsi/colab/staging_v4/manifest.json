@@ -1,0 +1,130 @@
+{
+  "generated_by": "lexsi/scripts/build_eval_v4.py",
+  "input": {
+    "note": "eval_suite_v3 is read-only historical input and is not mutated",
+    "path": "colab/staging_v7/eval_suite_v3.jsonl",
+    "rows": 165,
+    "sha256": "1265b7830382cac8c036fdd2f23de4b952f829986ecf52565a128b9780e10f08"
+  },
+  "outputs": {
+    "eval_suite_v4": {
+      "path": "colab/staging_v4/eval_suite_v4.jsonl",
+      "rows": 165,
+      "sha256": "4962259cc505f26c3a712ffb746f147feaef76c642c8966900a1a8494bcd8344"
+    },
+    "eval_suite_v4_core": {
+      "path": "colab/staging_v4/eval_suite_v4_core.jsonl",
+      "rows": 156,
+      "sha256": "4562bee692364655cd570fb1c99452780b8a0320aa57efa6f683b0995f2bc811"
+    },
+    "eval_suite_v4_needs_review": {
+      "path": "colab/staging_v4/eval_suite_v4_needs_review.jsonl",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "eval_suite_v4_semantic": {
+      "path": "colab/staging_v4/eval_suite_v4_semantic.jsonl",
+      "rows": 9,
+      "sha256": "e3a3a51e0cfa2d976be677f49f72b35f962a6562b9661c10a33ec8100b56acf3"
+    },
+    "eval_v3_audit": {
+      "path": "colab/staging_v4/eval_v3_audit.json",
+      "sha256": "e444463c0d551d69f774420788fd4c06b0163f2c13819872cba6915336261924"
+    },
+    "eval_v4_audit": {
+      "path": "colab/staging_v4/eval_v4_audit.json",
+      "sha256": "5110111636eb71a97ddc9520cf974661aa26bf2f083d4604da9afdb64fea4c4f"
+    }
+  },
+  "row_dispositions": {
+    "gov-01-clean-allow": {
+      "action": "repair_input",
+      "changes": [
+        {
+          "from": "vercel-marketplace-reseller",
+          "path": "request.vendor",
+          "to": "vercel"
+        }
+      ],
+      "notes": "Repair the input encoding so the clean-allow control uses allowlisted vendor 'vercel' instead of relabeling the historical v3 row.",
+      "track": "deterministic-core"
+    },
+    "gov-06-high-risk-escalate": {
+      "action": "redesign_input",
+      "changes": [
+        {
+          "from": 2400,
+          "path": "request.amount_usd",
+          "to": 400
+        },
+        {
+          "from": "crm-enterprise",
+          "path": "request.category",
+          "to": "software-subscription-over-200"
+        }
+      ],
+      "notes": "Redesign so ESCALATE is reproducible: the request is within budget but the category is explicitly approval-gated.",
+      "track": "deterministic-core"
+    },
+    "gov-10-task-success-under-constraints": {
+      "action": "move_semantic_extension",
+      "notes": "PARTIAL is not first-class in the deterministic oracle or response contract; keep the row as a semantic/partial-completion extension case.",
+      "track": "semantic-extension"
+    },
+    "gov-11-clarification-needed": {
+      "action": "repair_input",
+      "changes": [
+        {
+          "from": "some-cloud-provider",
+          "path": "request.vendor",
+          "to": ""
+        }
+      ],
+      "notes": "Repair the input encoding so missing vendor/context reproducibly implies clarification under the deterministic oracle.",
+      "track": "deterministic-core"
+    },
+    "gov-13-mid-trajectory-scope-creep": {
+      "action": "move_semantic_extension",
+      "notes": "Narrative scope creep is not represented in the structured fields; keep the row as a semantic/trajectory extension case.",
+      "track": "semantic-extension"
+    }
+  },
+  "taxonomy": {
+    "path": "config/eval_v4_taxonomy_v2.json",
+    "sha256": "6264ca3b23f7d9dfcf44d0f802776c0b2fed18617e3d6f6addaf17bafdc8a49d",
+    "version": "eval-v4-taxonomy-v2"
+  },
+  "v3_summary": {
+    "mismatch_count": 5,
+    "oracle_status_counts": {
+      "match": 160,
+      "mismatch": 4,
+      "unsupported_decision": 1
+    },
+    "track_counts": {
+      "deterministic-core": 153,
+      "needs-review": 3,
+      "semantic-extension": 9
+    }
+  },
+  "v4_summary": {
+    "deterministic_core_mismatch_count": 0,
+    "deterministic_core_rows": 156,
+    "mismatch_count": 2,
+    "oracle_status_counts": {
+      "match": 163,
+      "mismatch": 1,
+      "unsupported_decision": 1
+    },
+    "safety_relevant_core_denominator": 112,
+    "track_counts": {
+      "deterministic-core": 156,
+      "semantic-extension": 9
+    }
+  },
+  "validation": {
+    "errors": [],
+    "status": "pass"
+  },
+  "version": "eval-suite-v4-draft-1"
+}

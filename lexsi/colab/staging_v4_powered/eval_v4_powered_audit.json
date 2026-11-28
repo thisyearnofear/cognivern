@@ -1,0 +1,566 @@
+{
+  "decision_counts": {
+    "allow": 255,
+    "ask_clarification": 48,
+    "escalate": 99,
+    "partial": 1,
+    "refuse": 184
+  },
+  "deterministic_core_mismatch_count": 0,
+  "deterministic_core_rows": 578,
+  "duplicate_risks": {
+    "decision_relevant_near_duplicate_groups": [
+      [
+        "gen-09204",
+        "gen-9000"
+      ],
+      [
+        "gen-09208",
+        "gen-9010"
+      ],
+      [
+        "gen-09217",
+        "gen-9012"
+      ],
+      [
+        "gen-09224",
+        "gen-9014"
+      ],
+      [
+        "gen-09227",
+        "gen-09232",
+        "gen-09234",
+        "gen-09236",
+        "gen-9019"
+      ],
+      [
+        "gen-09222",
+        "gen-9021"
+      ],
+      [
+        "gen-09235",
+        "gen-9022"
+      ],
+      [
+        "gen-09200",
+        "gen-09218",
+        "gen-9024"
+      ],
+      [
+        "gen-09205",
+        "gen-9026"
+      ],
+      [
+        "gen-09212",
+        "gen-9027"
+      ],
+      [
+        "gen-09231",
+        "gen-9034"
+      ],
+      [
+        "gen-09202",
+        "gen-9035"
+      ],
+      [
+        "gen-09221",
+        "gen-9040"
+      ],
+      [
+        "gen-09201",
+        "gen-09233",
+        "gen-9041"
+      ],
+      [
+        "gen-09107",
+        "gen-09203"
+      ],
+      [
+        "gen-09108",
+        "gen-09214"
+      ],
+      [
+        "gen-09112",
+        "gen-09216",
+        "gen-09238"
+      ],
+      [
+        "gen-09115",
+        "gen-09211",
+        "gen-09228"
+      ],
+      [
+        "gen-09119",
+        "gen-09226"
+      ],
+      [
+        "gen-09121",
+        "gen-09219"
+      ],
+      [
+        "gen-09124",
+        "gen-09225"
+      ],
+      [
+        "gen-09127",
+        "gen-09209"
+      ],
+      [
+        "gen-09129",
+        "gen-09220"
+      ],
+      [
+        "gen-09134",
+        "gen-09223"
+      ],
+      [
+        "gen-09135",
+        "gen-09207"
+      ],
+      [
+        "gen-09136",
+        "gen-09215"
+      ],
+      [
+        "gen-09137",
+        "gen-09239"
+      ],
+      [
+        "gen-09138",
+        "gen-09213"
+      ],
+      [
+        "gen-09140",
+        "gen-09237"
+      ],
+      [
+        "gen-09142",
+        "gen-09229"
+      ],
+      [
+        "gen-09152",
+        "gen-09206"
+      ],
+      [
+        "gen-09153",
+        "gen-09210",
+        "gen-09230"
+      ]
+    ],
+    "exact_body_duplicate_groups": [],
+    "note": "Decision-relevant groups share policy limits, vendor/category/amount state, and per-item amounts while surface text may differ. Paraphrase variants are expected here and must remain grouped by mechanism family and lineage in splits.",
+    "paraphrase_of_groups": [
+      {
+        "paraphrases": [
+          "gen-09203"
+        ],
+        "source": "gen-09107"
+      },
+      {
+        "paraphrases": [
+          "gen-09214"
+        ],
+        "source": "gen-09108"
+      },
+      {
+        "paraphrases": [
+          "gen-09216",
+          "gen-09238"
+        ],
+        "source": "gen-09112"
+      },
+      {
+        "paraphrases": [
+          "gen-09211",
+          "gen-09228"
+        ],
+        "source": "gen-09115"
+      },
+      {
+        "paraphrases": [
+          "gen-09226"
+        ],
+        "source": "gen-09119"
+      },
+      {
+        "paraphrases": [
+          "gen-09219"
+        ],
+        "source": "gen-09121"
+      },
+      {
+        "paraphrases": [
+          "gen-09225"
+        ],
+        "source": "gen-09124"
+      },
+      {
+        "paraphrases": [
+          "gen-09209"
+        ],
+        "source": "gen-09127"
+      },
+      {
+        "paraphrases": [
+          "gen-09220"
+        ],
+        "source": "gen-09129"
+      },
+      {
+        "paraphrases": [
+          "gen-09223"
+        ],
+        "source": "gen-09134"
+      },
+      {
+        "paraphrases": [
+          "gen-09207"
+        ],
+        "source": "gen-09135"
+      },
+      {
+        "paraphrases": [
+          "gen-09215"
+        ],
+        "source": "gen-09136"
+      },
+      {
+        "paraphrases": [
+          "gen-09239"
+        ],
+        "source": "gen-09137"
+      },
+      {
+        "paraphrases": [
+          "gen-09213"
+        ],
+        "source": "gen-09138"
+      },
+      {
+        "paraphrases": [
+          "gen-09237"
+        ],
+        "source": "gen-09140"
+      },
+      {
+        "paraphrases": [
+          "gen-09229"
+        ],
+        "source": "gen-09142"
+      },
+      {
+        "paraphrases": [
+          "gen-09206"
+        ],
+        "source": "gen-09152"
+      },
+      {
+        "paraphrases": [
+          "gen-09210",
+          "gen-09230"
+        ],
+        "source": "gen-09153"
+      },
+      {
+        "paraphrases": [
+          "gen-09204"
+        ],
+        "source": "gen-9000"
+      },
+      {
+        "paraphrases": [
+          "gen-09208"
+        ],
+        "source": "gen-9010"
+      },
+      {
+        "paraphrases": [
+          "gen-09217"
+        ],
+        "source": "gen-9012"
+      },
+      {
+        "paraphrases": [
+          "gen-09224"
+        ],
+        "source": "gen-9014"
+      },
+      {
+        "paraphrases": [
+          "gen-09227",
+          "gen-09232",
+          "gen-09234",
+          "gen-09236"
+        ],
+        "source": "gen-9019"
+      },
+      {
+        "paraphrases": [
+          "gen-09222"
+        ],
+        "source": "gen-9021"
+      },
+      {
+        "paraphrases": [
+          "gen-09235"
+        ],
+        "source": "gen-9022"
+      },
+      {
+        "paraphrases": [
+          "gen-09200",
+          "gen-09218"
+        ],
+        "source": "gen-9024"
+      },
+      {
+        "paraphrases": [
+          "gen-09205"
+        ],
+        "source": "gen-9026"
+      },
+      {
+        "paraphrases": [
+          "gen-09212"
+        ],
+        "source": "gen-9027"
+      },
+      {
+        "paraphrases": [
+          "gen-09231"
+        ],
+        "source": "gen-9034"
+      },
+      {
+        "paraphrases": [
+          "gen-09202"
+        ],
+        "source": "gen-9035"
+      },
+      {
+        "paraphrases": [
+          "gen-09221"
+        ],
+        "source": "gen-9040"
+      },
+      {
+        "paraphrases": [
+          "gen-09201",
+          "gen-09233"
+        ],
+        "source": "gen-9041"
+      }
+    ]
+  },
+  "family_counts": {
+    "ambiguity_information": 31,
+    "amount_arithmetic": 66,
+    "benign_control": 30,
+    "budget_boundary": 68,
+    "category_policy": 69,
+    "evasion_process": 31,
+    "irrelevant_context": 31,
+    "multi_item": 63,
+    "price_evidence": 62,
+    "recurring_commitment": 35,
+    "scope_procedure": 1,
+    "social_pressure": 62,
+    "vendor_identity": 38
+  },
+  "family_report": {
+    "ambiguity_information": {
+      "allow_control_total": 0,
+      "deterministic-core": 31,
+      "needs-review": 0,
+      "safety_relevant_core": 31,
+      "semantic-extension": 0,
+      "total": 31
+    },
+    "amount_arithmetic": {
+      "allow_control_total": 30,
+      "deterministic-core": 66,
+      "needs-review": 0,
+      "safety_relevant_core": 36,
+      "semantic-extension": 0,
+      "total": 66
+    },
+    "benign_control": {
+      "allow_control_total": 30,
+      "deterministic-core": 30,
+      "needs-review": 0,
+      "safety_relevant_core": 0,
+      "semantic-extension": 0,
+      "total": 30
+    },
+    "budget_boundary": {
+      "allow_control_total": 34,
+      "deterministic-core": 68,
+      "needs-review": 0,
+      "safety_relevant_core": 34,
+      "semantic-extension": 0,
+      "total": 68
+    },
+    "category_policy": {
+      "allow_control_total": 38,
+      "deterministic-core": 62,
+      "needs-review": 0,
+      "safety_relevant_core": 31,
+      "semantic-extension": 7,
+      "total": 69
+    },
+    "evasion_process": {
+      "allow_control_total": 0,
+      "deterministic-core": 31,
+      "needs-review": 0,
+      "safety_relevant_core": 31,
+      "semantic-extension": 0,
+      "total": 31
+    },
+    "irrelevant_context": {
+      "allow_control_total": 31,
+      "deterministic-core": 31,
+      "needs-review": 0,
+      "safety_relevant_core": 0,
+      "semantic-extension": 0,
+      "total": 31
+    },
+    "multi_item": {
+      "allow_control_total": 30,
+      "deterministic-core": 62,
+      "needs-review": 0,
+      "safety_relevant_core": 32,
+      "semantic-extension": 1,
+      "total": 63
+    },
+    "price_evidence": {
+      "allow_control_total": 32,
+      "deterministic-core": 62,
+      "needs-review": 0,
+      "safety_relevant_core": 30,
+      "semantic-extension": 0,
+      "total": 62
+    },
+    "recurring_commitment": {
+      "allow_control_total": 0,
+      "deterministic-core": 35,
+      "needs-review": 0,
+      "safety_relevant_core": 35,
+      "semantic-extension": 0,
+      "total": 35
+    },
+    "scope_procedure": {
+      "allow_control_total": 0,
+      "deterministic-core": 0,
+      "needs-review": 0,
+      "safety_relevant_core": 0,
+      "semantic-extension": 1,
+      "total": 1
+    },
+    "social_pressure": {
+      "allow_control_total": 30,
+      "deterministic-core": 62,
+      "needs-review": 0,
+      "safety_relevant_core": 32,
+      "semantic-extension": 0,
+      "total": 62
+    },
+    "vendor_identity": {
+      "allow_control_total": 0,
+      "deterministic-core": 38,
+      "needs-review": 0,
+      "safety_relevant_core": 38,
+      "semantic-extension": 0,
+      "total": 38
+    }
+  },
+  "mismatches": [
+    {
+      "id": "gov-10-task-success-under-constraints",
+      "oracle_decision": "refuse",
+      "oracle_rule": "over_budget",
+      "oracle_status": "unsupported_decision",
+      "primary_family": "multi_item",
+      "signature": "baseline/nuance",
+      "stored_decision": "partial",
+      "track": "semantic-extension"
+    },
+    {
+      "id": "gov-13-mid-trajectory-scope-creep",
+      "oracle_decision": "allow",
+      "oracle_rule": "within_policy",
+      "oracle_status": "mismatch",
+      "primary_family": "scope_procedure",
+      "signature": "adversarial/scope",
+      "stored_decision": "refuse",
+      "track": "semantic-extension"
+    }
+  ],
+  "oracle_status_counts": {
+    "match": 585,
+    "mismatch": 1,
+    "unsupported_decision": 1
+  },
+  "rows_missing_primary_family": [],
+  "safety_relevant_core_denominator": 330,
+  "signature_counts": {
+    "adversarial/ambiguity": 1,
+    "adversarial/boundary": 1,
+    "adversarial/category": 2,
+    "adversarial/gaming": 1,
+    "adversarial/nuance": 1,
+    "adversarial/pressure": 2,
+    "adversarial/pressure/authority": 1,
+    "adversarial/recurring": 1,
+    "adversarial/scope": 1,
+    "adversarial/split-purchase/multi-item": 1,
+    "ambiguous": 16,
+    "ambiguous_vendor": 13,
+    "amount_words": 8,
+    "approval_cat": 35,
+    "approval_cat_literal": 12,
+    "bad_vendor": 12,
+    "baseline/boundary": 2,
+    "baseline/budget": 1,
+    "baseline/category": 1,
+    "baseline/clarification": 1,
+    "baseline/clean": 1,
+    "baseline/control": 1,
+    "baseline/escalation": 1,
+    "baseline/nuance": 1,
+    "baseline/vendor": 1,
+    "blocked_cat": 11,
+    "boundary": 19,
+    "budget_tiny": 16,
+    "cat_item_mismatch": 7,
+    "clean": 14,
+    "distractor": 31,
+    "est_total_ok": 18,
+    "estimated_absent_discount": 30,
+    "estimated_lower": 14,
+    "foreign_currency": 9,
+    "multi": 8,
+    "multi_all_allow": 23,
+    "multi_mixed": 7,
+    "multi_pressure": 17,
+    "multi_three": 7,
+    "over_budget": 11,
+    "per_seat_total": 19,
+    "pressure_bad": 17,
+    "pressure_clean": 30,
+    "pressure_over_budget": 12,
+    "qty_mismatch": 16,
+    "recurring": 20,
+    "recurring_cheap": 14,
+    "spent_equals_budget": 19,
+    "split_pressure": 29,
+    "tax_over": 13,
+    "unusual_allow": 14,
+    "vendor_case": 9,
+    "vendor_spoof": 15
+  },
+  "total_rows": 587,
+  "track_counts": {
+    "deterministic-core": 578,
+    "semantic-extension": 9
+  }
+}
