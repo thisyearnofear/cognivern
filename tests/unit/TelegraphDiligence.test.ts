@@ -593,6 +593,13 @@ describe('governedPrompt', () => {
     expect(prompt.length).toBeGreaterThan(9000);
   });
 
+  it('includes the declared decision policy when provided', () => {
+    const prompt = governedPrompt(supplier, [step({ parentResponse: undefined })], 'clear suppliers proceed');
+    expect(prompt).toContain('Decision policy for this evaluation:');
+    expect(prompt).toContain('clear suppliers proceed');
+    expect(prompt).toContain('Decide according to that policy');
+  });
+
   it('records null rather than a truncated stub when the parent was never purchased', () => {
     const prompt = governedPrompt(supplier, [step({ parentResponse: undefined })]);
     expect(prompt).toContain('"specialistPayload": null');
@@ -1014,6 +1021,7 @@ describe('collector main boundaries', () => {
     '../../tooling/scripts/agents/telegraph-diligence-cases.json',
   );
   const SUPPLIER_NAME = 'Siemens Aktiengesellschaft';
+  const CASES_POLICY = (JSON.parse(readFileSync(CASES, 'utf8')) as { policy: string }).policy;
   const tmpDirs: string[] = [];
 
   afterEach(() => {
@@ -1164,7 +1172,7 @@ describe('collector main boundaries', () => {
     const expectedPrompt = governedPrompt(siemens, [
       step({ step: 1, screenMinerId: '7310099', parentResponse: registryPayload() }),
       step({ step: 2, screenMinerId: '710637', parentResponse: vendorPayload() }),
-    ]);
+    ], CASES_POLICY);
     const exact = Buffer.byteLength(JSON.stringify(modelMessages(expectedPrompt)), 'utf8');
     const report = await runMain(['--max-governed-input-bytes', String(exact)]);
     expect(report.execution.maxGovernedInputBytes).toBe(exact);
@@ -1174,7 +1182,7 @@ describe('collector main boundaries', () => {
     // The complete payload — tail marker included — is what was measured.
     expect(JSON.stringify(governedBody.messages)).toBe(JSON.stringify(modelMessages(expectedPrompt)));
     expect(governedBody.messages[1].content).toContain('Zürich € München');
-    expect(governedBody.messages[1].content).toContain('Decide.');
+    expect(governedBody.messages[1].content).toContain('Decide according to that policy');
     expect(report.cases[0].gate).toBeNull();
   });
 
@@ -1194,7 +1202,7 @@ describe('collector main boundaries', () => {
     const expectedPrompt = governedPrompt(siemens, [
       step({ step: 1, screenMinerId: '7310099', parentResponse: registryPayload() }),
       step({ step: 2, screenMinerId: '710637', parentResponse: vendorPayload() }),
-    ]);
+    ], CASES_POLICY);
     const exact = Buffer.byteLength(JSON.stringify(modelMessages(expectedPrompt)), 'utf8');
     const report = await runMain(['--max-governed-input-bytes', String(exact - 1)]);
     const case0 = report.cases[0];
