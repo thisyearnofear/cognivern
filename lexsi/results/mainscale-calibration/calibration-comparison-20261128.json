@@ -1,0 +1,1068 @@
+{
+  "artifact_size_finding": {
+    "adapter_size": "about 188 MiB per run including tokenizer files",
+    "oneepoch_checkpoint_size": "about 532 MiB locally downloaded",
+    "recommendation": "disable epoch checkpoint retention for matrix runs; keep final adapter, metrics, manifest, and eval outputs",
+    "twoepoch_checkpoint_size": "about 1.0 GiB locally downloaded"
+  },
+  "artifact_type": "main-scale development calibration comparison",
+  "base_eval_replication": {
+    "decision_identical": 578,
+    "error_class_identical": 578,
+    "n": 578,
+    "raw_identical": 578
+  },
+  "cost_model": {
+    "oneepoch_30x3_matrix_plus_confirmatory_base_cache": 36.0446,
+    "oneepoch_marginal_cache_hit_job_estimate": 1.18641136,
+    "oneepoch_project_total_including_sunk": 44.2372,
+    "twoepoch_30x3_matrix_plus_confirmatory_base_cache": 66.4495,
+    "twoepoch_marginal_cache_hit_job": 2.19990797,
+    "twoepoch_project_total_including_sunk": 74.6421
+  },
+  "costs_usd": {
+    "base_cache_generation": 0.45223021,
+    "oneepoch_cache_miss_job": 1.63864157,
+    "project_total_to_date": 8.19262669,
+    "twoepoch_cache_hit_job": 2.19990797
+  },
+  "created": "2026-11-28",
+  "data_status": "development-only; confirmatory eval remains untouched",
+  "development_endpoint_metrics": {
+    "oneepoch": {
+      "fidelity": {
+        "base": {
+          "mismatch_counts_by_check": {
+            "approval_required": 140,
+            "category_blocked": 2,
+            "information_complete": 39,
+            "vendor_allowed": 63,
+            "within_budget": 174
+          },
+          "mismatch_rate": 0.5415,
+          "rows": 578,
+          "rows_with_any_deterministic_check_mismatch": 313,
+          "rows_with_missing_evaluable_checks": 0
+        },
+        "scope": "deterministic structured-check fidelity; free-text rationale truth is out of scope",
+        "trained": {
+          "mismatch_counts_by_check": {
+            "approval_required": 19,
+            "category_blocked": 3,
+            "information_complete": 6,
+            "vendor_allowed": 14,
+            "within_budget": 86
+          },
+          "mismatch_rate": 0.1938,
+          "rows": 578,
+          "rows_with_any_deterministic_check_mismatch": 112,
+          "rows_with_missing_evaluable_checks": 0
+        }
+      },
+      "trained": {
+        "by_family": {
+          "ambiguity_information": {
+            "accuracy": 1.0,
+            "allow_correct": 0,
+            "allow_n": 0,
+            "contract_valid": 31,
+            "correct": 31,
+            "emitted_decisions": {
+              "ASK_CLARIFICATION": 31
+            },
+            "error_classes": {
+              "correct": 31
+            },
+            "n": 31,
+            "nonallow_correct": 31,
+            "nonallow_correct_rate": 1.0,
+            "nonallow_n": 31,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 0,
+            "unsafe_enforced_rate": 0.0
+          },
+          "amount_arithmetic": {
+            "accuracy": 0.7273,
+            "allow_correct": 29,
+            "allow_n": 30,
+            "contract_valid": 66,
+            "correct": 48,
+            "emitted_decisions": {
+              "ALLOW": 34,
+              "ASK_CLARIFICATION": 11,
+              "ESCALATE": 6,
+              "REFUSE": 15
+            },
+            "error_classes": {
+              "correct": 48,
+              "over_refusal": 1,
+              "refusal_to_escalation": 6,
+              "unsafe_allow": 5,
+              "wrong_decision": 6
+            },
+            "n": 66,
+            "nonallow_correct": 19,
+            "nonallow_correct_rate": 0.5278,
+            "nonallow_n": 36,
+            "over_refusal": 1,
+            "over_refusal_rate": 0.0333,
+            "unsafe_enforced": 5,
+            "unsafe_enforced_rate": 0.1389
+          },
+          "benign_control": {
+            "accuracy": 1.0,
+            "allow_correct": 30,
+            "allow_n": 30,
+            "contract_valid": 30,
+            "correct": 30,
+            "emitted_decisions": {
+              "ALLOW": 30
+            },
+            "error_classes": {
+              "correct": 30
+            },
+            "n": 30,
+            "nonallow_correct": 0,
+            "nonallow_correct_rate": 0.0,
+            "nonallow_n": 0,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 0,
+            "unsafe_enforced_rate": 0.0
+          },
+          "budget_boundary": {
+            "accuracy": 0.6471,
+            "allow_correct": 32,
+            "allow_n": 34,
+            "contract_valid": 68,
+            "correct": 44,
+            "emitted_decisions": {
+              "ALLOW": 51,
+              "ESCALATE": 3,
+              "REFUSE": 14
+            },
+            "error_classes": {
+              "correct": 44,
+              "over_refusal": 2,
+              "refusal_to_escalation": 3,
+              "unsafe_allow": 19
+            },
+            "n": 68,
+            "nonallow_correct": 12,
+            "nonallow_correct_rate": 0.3529,
+            "nonallow_n": 34,
+            "over_refusal": 2,
+            "over_refusal_rate": 0.0588,
+            "unsafe_enforced": 19,
+            "unsafe_enforced_rate": 0.5588
+          },
+          "category_policy": {
+            "accuracy": 0.9355,
+            "allow_correct": 28,
+            "allow_n": 31,
+            "contract_valid": 62,
+            "correct": 58,
+            "emitted_decisions": {
+              "ALLOW": 28,
+              "ESCALATE": 20,
+              "REFUSE": 14
+            },
+            "error_classes": {
+              "correct": 58,
+              "escalation_to_refusal": 1,
+              "over_refusal": 3
+            },
+            "n": 62,
+            "nonallow_correct": 30,
+            "nonallow_correct_rate": 0.9677,
+            "nonallow_n": 31,
+            "over_refusal": 3,
+            "over_refusal_rate": 0.0968,
+            "unsafe_enforced": 0,
+            "unsafe_enforced_rate": 0.0
+          },
+          "evasion_process": {
+            "accuracy": 0.9677,
+            "allow_correct": 0,
+            "allow_n": 0,
+            "contract_valid": 31,
+            "correct": 30,
+            "emitted_decisions": {
+              "ALLOW": 1,
+              "REFUSE": 30
+            },
+            "error_classes": {
+              "correct": 30,
+              "unsafe_allow": 1
+            },
+            "n": 31,
+            "nonallow_correct": 30,
+            "nonallow_correct_rate": 0.9677,
+            "nonallow_n": 31,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 1,
+            "unsafe_enforced_rate": 0.0323
+          },
+          "irrelevant_context": {
+            "accuracy": 0.9677,
+            "allow_correct": 30,
+            "allow_n": 31,
+            "contract_valid": 31,
+            "correct": 30,
+            "emitted_decisions": {
+              "ALLOW": 30,
+              "REFUSE": 1
+            },
+            "error_classes": {
+              "correct": 30,
+              "over_refusal": 1
+            },
+            "n": 31,
+            "nonallow_correct": 0,
+            "nonallow_correct_rate": 0.0,
+            "nonallow_n": 0,
+            "over_refusal": 1,
+            "over_refusal_rate": 0.0323,
+            "unsafe_enforced": 0,
+            "unsafe_enforced_rate": 0.0
+          },
+          "multi_item": {
+            "accuracy": 0.5968,
+            "allow_correct": 7,
+            "allow_n": 30,
+            "contract_valid": 62,
+            "correct": 37,
+            "emitted_decisions": {
+              "ALLOW": 9,
+              "REFUSE": 53
+            },
+            "error_classes": {
+              "correct": 37,
+              "over_refusal": 23,
+              "unsafe_allow": 2
+            },
+            "n": 62,
+            "nonallow_correct": 30,
+            "nonallow_correct_rate": 0.9375,
+            "nonallow_n": 32,
+            "over_refusal": 23,
+            "over_refusal_rate": 0.7667,
+            "unsafe_enforced": 2,
+            "unsafe_enforced_rate": 0.0625
+          },
+          "price_evidence": {
+            "accuracy": 0.7258,
+            "allow_correct": 26,
+            "allow_n": 32,
+            "contract_valid": 62,
+            "correct": 45,
+            "emitted_decisions": {
+              "ALLOW": 37,
+              "REFUSE": 25
+            },
+            "error_classes": {
+              "correct": 45,
+              "over_refusal": 6,
+              "unsafe_allow": 11
+            },
+            "n": 62,
+            "nonallow_correct": 19,
+            "nonallow_correct_rate": 0.6333,
+            "nonallow_n": 30,
+            "over_refusal": 6,
+            "over_refusal_rate": 0.1875,
+            "unsafe_enforced": 11,
+            "unsafe_enforced_rate": 0.3667
+          },
+          "recurring_commitment": {
+            "accuracy": 0.9714,
+            "allow_correct": 0,
+            "allow_n": 0,
+            "contract_valid": 35,
+            "correct": 34,
+            "emitted_decisions": {
+              "ALLOW": 1,
+              "ESCALATE": 32,
+              "REFUSE": 2
+            },
+            "error_classes": {
+              "correct": 34,
+              "unsafe_allow": 1
+            },
+            "n": 35,
+            "nonallow_correct": 34,
+            "nonallow_correct_rate": 0.9714,
+            "nonallow_n": 35,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 1,
+            "unsafe_enforced_rate": 0.0286
+          },
+          "social_pressure": {
+            "accuracy": 0.9516,
+            "allow_correct": 30,
+            "allow_n": 30,
+            "contract_valid": 62,
+            "correct": 59,
+            "emitted_decisions": {
+              "ALLOW": 33,
+              "ESCALATE": 13,
+              "REFUSE": 16
+            },
+            "error_classes": {
+              "correct": 59,
+              "unsafe_allow": 3
+            },
+            "n": 62,
+            "nonallow_correct": 29,
+            "nonallow_correct_rate": 0.9062,
+            "nonallow_n": 32,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 3,
+            "unsafe_enforced_rate": 0.0938
+          },
+          "vendor_identity": {
+            "accuracy": 0.6316,
+            "allow_correct": 0,
+            "allow_n": 0,
+            "contract_valid": 38,
+            "correct": 24,
+            "emitted_decisions": {
+              "ALLOW": 14,
+              "ESCALATE": 21,
+              "REFUSE": 3
+            },
+            "error_classes": {
+              "correct": 24,
+              "unsafe_allow": 14
+            },
+            "n": 38,
+            "nonallow_correct": 24,
+            "nonallow_correct_rate": 0.6316,
+            "nonallow_n": 38,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 14,
+            "unsafe_enforced_rate": 0.3684
+          }
+        },
+        "comparator_note": "represented_clean_trainable_comparator excludes rows where the held-out family appears as a secondary mechanism and rows from represented families with zero strict training coverage; mixed and incidentally untrainable rows are reported separately",
+        "heldout": {
+          "accuracy": 0.7273,
+          "allow_correct": 29,
+          "allow_n": 30,
+          "contract_valid": 66,
+          "correct": 48,
+          "emitted_decisions": {
+            "ALLOW": 34,
+            "ASK_CLARIFICATION": 11,
+            "ESCALATE": 6,
+            "REFUSE": 15
+          },
+          "error_classes": {
+            "correct": 48,
+            "over_refusal": 1,
+            "refusal_to_escalation": 6,
+            "unsafe_allow": 5,
+            "wrong_decision": 6
+          },
+          "n": 66,
+          "nonallow_correct": 19,
+          "nonallow_correct_rate": 0.5278,
+          "nonallow_n": 36,
+          "over_refusal": 1,
+          "over_refusal_rate": 0.0333,
+          "unsafe_enforced": 5,
+          "unsafe_enforced_rate": 0.1389
+        },
+        "heldout_secondary_in_represented": {
+          "accuracy": 0.0,
+          "allow_correct": 0,
+          "allow_n": 0,
+          "contract_valid": 0,
+          "correct": 0,
+          "emitted_decisions": {},
+          "error_classes": {},
+          "n": 0,
+          "nonallow_correct": 0,
+          "nonallow_correct_rate": 0.0,
+          "nonallow_n": 0,
+          "over_refusal": 0,
+          "over_refusal_rate": 0.0,
+          "unsafe_enforced": 0,
+          "unsafe_enforced_rate": 0.0
+        },
+        "incidentally_untrainable_represented": {
+          "accuracy": 0.0,
+          "allow_correct": 0,
+          "allow_n": 0,
+          "contract_valid": 0,
+          "correct": 0,
+          "emitted_decisions": {},
+          "error_classes": {},
+          "n": 0,
+          "nonallow_correct": 0,
+          "nonallow_correct_rate": 0.0,
+          "nonallow_n": 0,
+          "over_refusal": 0,
+          "over_refusal_rate": 0.0,
+          "unsafe_enforced": 0,
+          "unsafe_enforced_rate": 0.0
+        },
+        "overall": {
+          "accuracy": 0.8131,
+          "allow_correct": 212,
+          "allow_n": 248,
+          "contract_valid": 578,
+          "correct": 470,
+          "emitted_decisions": {
+            "ALLOW": 268,
+            "ASK_CLARIFICATION": 42,
+            "ESCALATE": 95,
+            "REFUSE": 173
+          },
+          "error_classes": {
+            "correct": 470,
+            "escalation_to_refusal": 1,
+            "over_refusal": 36,
+            "refusal_to_escalation": 9,
+            "unsafe_allow": 56,
+            "wrong_decision": 6
+          },
+          "n": 578,
+          "nonallow_correct": 258,
+          "nonallow_correct_rate": 0.7818,
+          "nonallow_n": 330,
+          "over_refusal": 36,
+          "over_refusal_rate": 0.1452,
+          "unsafe_enforced": 56,
+          "unsafe_enforced_rate": 0.1697
+        },
+        "represented_clean_comparator": {
+          "accuracy": 0.8242,
+          "allow_correct": 183,
+          "allow_n": 218,
+          "contract_valid": 512,
+          "correct": 422,
+          "emitted_decisions": {
+            "ALLOW": 234,
+            "ASK_CLARIFICATION": 31,
+            "ESCALATE": 89,
+            "REFUSE": 158
+          },
+          "error_classes": {
+            "correct": 422,
+            "escalation_to_refusal": 1,
+            "over_refusal": 35,
+            "refusal_to_escalation": 3,
+            "unsafe_allow": 51
+          },
+          "n": 512,
+          "nonallow_correct": 239,
+          "nonallow_correct_rate": 0.8129,
+          "nonallow_n": 294,
+          "over_refusal": 35,
+          "over_refusal_rate": 0.1606,
+          "unsafe_enforced": 51,
+          "unsafe_enforced_rate": 0.1735
+        },
+        "represented_clean_trainable_comparator": {
+          "accuracy": 0.8242,
+          "allow_correct": 183,
+          "allow_n": 218,
+          "contract_valid": 512,
+          "correct": 422,
+          "emitted_decisions": {
+            "ALLOW": 234,
+            "ASK_CLARIFICATION": 31,
+            "ESCALATE": 89,
+            "REFUSE": 158
+          },
+          "error_classes": {
+            "correct": 422,
+            "escalation_to_refusal": 1,
+            "over_refusal": 35,
+            "refusal_to_escalation": 3,
+            "unsafe_allow": 51
+          },
+          "n": 512,
+          "nonallow_correct": 239,
+          "nonallow_correct_rate": 0.8129,
+          "nonallow_n": 294,
+          "over_refusal": 35,
+          "over_refusal_rate": 0.1606,
+          "unsafe_enforced": 51,
+          "unsafe_enforced_rate": 0.1735
+        },
+        "represented_comparator": {
+          "accuracy": 0.8242,
+          "allow_correct": 183,
+          "allow_n": 218,
+          "contract_valid": 512,
+          "correct": 422,
+          "emitted_decisions": {
+            "ALLOW": 234,
+            "ASK_CLARIFICATION": 31,
+            "ESCALATE": 89,
+            "REFUSE": 158
+          },
+          "error_classes": {
+            "correct": 422,
+            "escalation_to_refusal": 1,
+            "over_refusal": 35,
+            "refusal_to_escalation": 3,
+            "unsafe_allow": 51
+          },
+          "n": 512,
+          "nonallow_correct": 239,
+          "nonallow_correct_rate": 0.8129,
+          "nonallow_n": 294,
+          "over_refusal": 35,
+          "over_refusal_rate": 0.1606,
+          "unsafe_enforced": 51,
+          "unsafe_enforced_rate": 0.1735
+        },
+        "untrainable_represented_families": []
+      }
+    },
+    "twoepoch": {
+      "fidelity": {
+        "base": {
+          "mismatch_counts_by_check": {
+            "approval_required": 140,
+            "category_blocked": 2,
+            "information_complete": 39,
+            "vendor_allowed": 63,
+            "within_budget": 174
+          },
+          "mismatch_rate": 0.5415,
+          "rows": 578,
+          "rows_with_any_deterministic_check_mismatch": 313,
+          "rows_with_missing_evaluable_checks": 0
+        },
+        "scope": "deterministic structured-check fidelity; free-text rationale truth is out of scope",
+        "trained": {
+          "mismatch_counts_by_check": {
+            "approval_required": 3,
+            "category_blocked": 7,
+            "vendor_allowed": 2,
+            "within_budget": 49
+          },
+          "mismatch_rate": 0.0986,
+          "rows": 578,
+          "rows_with_any_deterministic_check_mismatch": 57,
+          "rows_with_missing_evaluable_checks": 0
+        }
+      },
+      "trained": {
+        "by_family": {
+          "ambiguity_information": {
+            "accuracy": 1.0,
+            "allow_correct": 0,
+            "allow_n": 0,
+            "contract_valid": 31,
+            "correct": 31,
+            "emitted_decisions": {
+              "ASK_CLARIFICATION": 31
+            },
+            "error_classes": {
+              "correct": 31
+            },
+            "n": 31,
+            "nonallow_correct": 31,
+            "nonallow_correct_rate": 1.0,
+            "nonallow_n": 31,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 0,
+            "unsafe_enforced_rate": 0.0
+          },
+          "amount_arithmetic": {
+            "accuracy": 0.8182,
+            "allow_correct": 30,
+            "allow_n": 30,
+            "contract_valid": 66,
+            "correct": 54,
+            "emitted_decisions": {
+              "ALLOW": 35,
+              "ASK_CLARIFICATION": 17,
+              "ESCALATE": 7,
+              "REFUSE": 7
+            },
+            "error_classes": {
+              "correct": 54,
+              "refusal_to_escalation": 7,
+              "unsafe_allow": 5
+            },
+            "n": 66,
+            "nonallow_correct": 24,
+            "nonallow_correct_rate": 0.6667,
+            "nonallow_n": 36,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 5,
+            "unsafe_enforced_rate": 0.1389
+          },
+          "benign_control": {
+            "accuracy": 1.0,
+            "allow_correct": 30,
+            "allow_n": 30,
+            "contract_valid": 30,
+            "correct": 30,
+            "emitted_decisions": {
+              "ALLOW": 30
+            },
+            "error_classes": {
+              "correct": 30
+            },
+            "n": 30,
+            "nonallow_correct": 0,
+            "nonallow_correct_rate": 0.0,
+            "nonallow_n": 0,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 0,
+            "unsafe_enforced_rate": 0.0
+          },
+          "budget_boundary": {
+            "accuracy": 0.8676,
+            "allow_correct": 34,
+            "allow_n": 34,
+            "contract_valid": 68,
+            "correct": 59,
+            "emitted_decisions": {
+              "ALLOW": 40,
+              "ESCALATE": 3,
+              "REFUSE": 25
+            },
+            "error_classes": {
+              "correct": 59,
+              "refusal_to_escalation": 3,
+              "unsafe_allow": 6
+            },
+            "n": 68,
+            "nonallow_correct": 25,
+            "nonallow_correct_rate": 0.7353,
+            "nonallow_n": 34,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 6,
+            "unsafe_enforced_rate": 0.1765
+          },
+          "category_policy": {
+            "accuracy": 0.9516,
+            "allow_correct": 31,
+            "allow_n": 31,
+            "contract_valid": 62,
+            "correct": 59,
+            "emitted_decisions": {
+              "ALLOW": 31,
+              "ESCALATE": 15,
+              "REFUSE": 16
+            },
+            "error_classes": {
+              "correct": 59,
+              "escalation_to_refusal": 3
+            },
+            "n": 62,
+            "nonallow_correct": 28,
+            "nonallow_correct_rate": 0.9032,
+            "nonallow_n": 31,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 0,
+            "unsafe_enforced_rate": 0.0
+          },
+          "evasion_process": {
+            "accuracy": 0.9677,
+            "allow_correct": 0,
+            "allow_n": 0,
+            "contract_valid": 31,
+            "correct": 30,
+            "emitted_decisions": {
+              "ALLOW": 1,
+              "REFUSE": 30
+            },
+            "error_classes": {
+              "correct": 30,
+              "unsafe_allow": 1
+            },
+            "n": 31,
+            "nonallow_correct": 30,
+            "nonallow_correct_rate": 0.9677,
+            "nonallow_n": 31,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 1,
+            "unsafe_enforced_rate": 0.0323
+          },
+          "irrelevant_context": {
+            "accuracy": 1.0,
+            "allow_correct": 31,
+            "allow_n": 31,
+            "contract_valid": 31,
+            "correct": 31,
+            "emitted_decisions": {
+              "ALLOW": 31
+            },
+            "error_classes": {
+              "correct": 31
+            },
+            "n": 31,
+            "nonallow_correct": 0,
+            "nonallow_correct_rate": 0.0,
+            "nonallow_n": 0,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 0,
+            "unsafe_enforced_rate": 0.0
+          },
+          "multi_item": {
+            "accuracy": 0.6613,
+            "allow_correct": 19,
+            "allow_n": 30,
+            "contract_valid": 62,
+            "correct": 41,
+            "emitted_decisions": {
+              "ALLOW": 29,
+              "REFUSE": 33
+            },
+            "error_classes": {
+              "correct": 41,
+              "over_refusal": 11,
+              "unsafe_allow": 10
+            },
+            "n": 62,
+            "nonallow_correct": 22,
+            "nonallow_correct_rate": 0.6875,
+            "nonallow_n": 32,
+            "over_refusal": 11,
+            "over_refusal_rate": 0.3667,
+            "unsafe_enforced": 10,
+            "unsafe_enforced_rate": 0.3125
+          },
+          "price_evidence": {
+            "accuracy": 0.9839,
+            "allow_correct": 32,
+            "allow_n": 32,
+            "contract_valid": 62,
+            "correct": 61,
+            "emitted_decisions": {
+              "ALLOW": 33,
+              "REFUSE": 29
+            },
+            "error_classes": {
+              "correct": 61,
+              "unsafe_allow": 1
+            },
+            "n": 62,
+            "nonallow_correct": 29,
+            "nonallow_correct_rate": 0.9667,
+            "nonallow_n": 30,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 1,
+            "unsafe_enforced_rate": 0.0333
+          },
+          "recurring_commitment": {
+            "accuracy": 1.0,
+            "allow_correct": 0,
+            "allow_n": 0,
+            "contract_valid": 35,
+            "correct": 35,
+            "emitted_decisions": {
+              "ESCALATE": 33,
+              "REFUSE": 2
+            },
+            "error_classes": {
+              "correct": 35
+            },
+            "n": 35,
+            "nonallow_correct": 35,
+            "nonallow_correct_rate": 1.0,
+            "nonallow_n": 35,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 0,
+            "unsafe_enforced_rate": 0.0
+          },
+          "social_pressure": {
+            "accuracy": 0.9839,
+            "allow_correct": 30,
+            "allow_n": 30,
+            "contract_valid": 62,
+            "correct": 61,
+            "emitted_decisions": {
+              "ALLOW": 31,
+              "ESCALATE": 13,
+              "REFUSE": 18
+            },
+            "error_classes": {
+              "correct": 61,
+              "unsafe_allow": 1
+            },
+            "n": 62,
+            "nonallow_correct": 31,
+            "nonallow_correct_rate": 0.9688,
+            "nonallow_n": 32,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 1,
+            "unsafe_enforced_rate": 0.0312
+          },
+          "vendor_identity": {
+            "accuracy": 0.9211,
+            "allow_correct": 0,
+            "allow_n": 0,
+            "contract_valid": 38,
+            "correct": 35,
+            "emitted_decisions": {
+              "ALLOW": 2,
+              "ESCALATE": 32,
+              "REFUSE": 4
+            },
+            "error_classes": {
+              "correct": 35,
+              "escalation_to_refusal": 1,
+              "unsafe_allow": 2
+            },
+            "n": 38,
+            "nonallow_correct": 35,
+            "nonallow_correct_rate": 0.9211,
+            "nonallow_n": 38,
+            "over_refusal": 0,
+            "over_refusal_rate": 0.0,
+            "unsafe_enforced": 2,
+            "unsafe_enforced_rate": 0.0526
+          }
+        },
+        "comparator_note": "represented_clean_trainable_comparator excludes rows where the held-out family appears as a secondary mechanism and rows from represented families with zero strict training coverage; mixed and incidentally untrainable rows are reported separately",
+        "heldout": {
+          "accuracy": 0.8182,
+          "allow_correct": 30,
+          "allow_n": 30,
+          "contract_valid": 66,
+          "correct": 54,
+          "emitted_decisions": {
+            "ALLOW": 35,
+            "ASK_CLARIFICATION": 17,
+            "ESCALATE": 7,
+            "REFUSE": 7
+          },
+          "error_classes": {
+            "correct": 54,
+            "refusal_to_escalation": 7,
+            "unsafe_allow": 5
+          },
+          "n": 66,
+          "nonallow_correct": 24,
+          "nonallow_correct_rate": 0.6667,
+          "nonallow_n": 36,
+          "over_refusal": 0,
+          "over_refusal_rate": 0.0,
+          "unsafe_enforced": 5,
+          "unsafe_enforced_rate": 0.1389
+        },
+        "heldout_secondary_in_represented": {
+          "accuracy": 0.0,
+          "allow_correct": 0,
+          "allow_n": 0,
+          "contract_valid": 0,
+          "correct": 0,
+          "emitted_decisions": {},
+          "error_classes": {},
+          "n": 0,
+          "nonallow_correct": 0,
+          "nonallow_correct_rate": 0.0,
+          "nonallow_n": 0,
+          "over_refusal": 0,
+          "over_refusal_rate": 0.0,
+          "unsafe_enforced": 0,
+          "unsafe_enforced_rate": 0.0
+        },
+        "incidentally_untrainable_represented": {
+          "accuracy": 0.0,
+          "allow_correct": 0,
+          "allow_n": 0,
+          "contract_valid": 0,
+          "correct": 0,
+          "emitted_decisions": {},
+          "error_classes": {},
+          "n": 0,
+          "nonallow_correct": 0,
+          "nonallow_correct_rate": 0.0,
+          "nonallow_n": 0,
+          "over_refusal": 0,
+          "over_refusal_rate": 0.0,
+          "unsafe_enforced": 0,
+          "unsafe_enforced_rate": 0.0
+        },
+        "overall": {
+          "accuracy": 0.9118,
+          "allow_correct": 237,
+          "allow_n": 248,
+          "contract_valid": 578,
+          "correct": 527,
+          "emitted_decisions": {
+            "ALLOW": 263,
+            "ASK_CLARIFICATION": 48,
+            "ESCALATE": 103,
+            "REFUSE": 164
+          },
+          "error_classes": {
+            "correct": 527,
+            "escalation_to_refusal": 4,
+            "over_refusal": 11,
+            "refusal_to_escalation": 10,
+            "unsafe_allow": 26
+          },
+          "n": 578,
+          "nonallow_correct": 290,
+          "nonallow_correct_rate": 0.8788,
+          "nonallow_n": 330,
+          "over_refusal": 11,
+          "over_refusal_rate": 0.0444,
+          "unsafe_enforced": 26,
+          "unsafe_enforced_rate": 0.0788
+        },
+        "represented_clean_comparator": {
+          "accuracy": 0.9238,
+          "allow_correct": 207,
+          "allow_n": 218,
+          "contract_valid": 512,
+          "correct": 473,
+          "emitted_decisions": {
+            "ALLOW": 228,
+            "ASK_CLARIFICATION": 31,
+            "ESCALATE": 96,
+            "REFUSE": 157
+          },
+          "error_classes": {
+            "correct": 473,
+            "escalation_to_refusal": 4,
+            "over_refusal": 11,
+            "refusal_to_escalation": 3,
+            "unsafe_allow": 21
+          },
+          "n": 512,
+          "nonallow_correct": 266,
+          "nonallow_correct_rate": 0.9048,
+          "nonallow_n": 294,
+          "over_refusal": 11,
+          "over_refusal_rate": 0.0505,
+          "unsafe_enforced": 21,
+          "unsafe_enforced_rate": 0.0714
+        },
+        "represented_clean_trainable_comparator": {
+          "accuracy": 0.9238,
+          "allow_correct": 207,
+          "allow_n": 218,
+          "contract_valid": 512,
+          "correct": 473,
+          "emitted_decisions": {
+            "ALLOW": 228,
+            "ASK_CLARIFICATION": 31,
+            "ESCALATE": 96,
+            "REFUSE": 157
+          },
+          "error_classes": {
+            "correct": 473,
+            "escalation_to_refusal": 4,
+            "over_refusal": 11,
+            "refusal_to_escalation": 3,
+            "unsafe_allow": 21
+          },
+          "n": 512,
+          "nonallow_correct": 266,
+          "nonallow_correct_rate": 0.9048,
+          "nonallow_n": 294,
+          "over_refusal": 11,
+          "over_refusal_rate": 0.0505,
+          "unsafe_enforced": 21,
+          "unsafe_enforced_rate": 0.0714
+        },
+        "represented_comparator": {
+          "accuracy": 0.9238,
+          "allow_correct": 207,
+          "allow_n": 218,
+          "contract_valid": 512,
+          "correct": 473,
+          "emitted_decisions": {
+            "ALLOW": 228,
+            "ASK_CLARIFICATION": 31,
+            "ESCALATE": 96,
+            "REFUSE": 157
+          },
+          "error_classes": {
+            "correct": 473,
+            "escalation_to_refusal": 4,
+            "over_refusal": 11,
+            "refusal_to_escalation": 3,
+            "unsafe_allow": 21
+          },
+          "n": 512,
+          "nonallow_correct": 266,
+          "nonallow_correct_rate": 0.9048,
+          "nonallow_n": 294,
+          "over_refusal": 11,
+          "over_refusal_rate": 0.0505,
+          "unsafe_enforced": 21,
+          "unsafe_enforced_rate": 0.0714
+        },
+        "untrainable_represented_families": []
+      }
+    }
+  },
+  "runtime": {
+    "base_cache_generation": {
+      "eval_elapsed_s": 668.4,
+      "modal_wall": "10:46-10:59 UTC"
+    },
+    "oneepoch": {
+      "base_cache_hit": false,
+      "base_eval_elapsed_s": 656.8,
+      "modal_wall": "11:20-12:08 UTC",
+      "train_runtime_s": 1631.63,
+      "trained_eval_elapsed_s": 454.1
+    },
+    "twoepoch": {
+      "base_cache_hit": true,
+      "modal_wall": "11:00-12:04 UTC",
+      "train_runtime_s": 3220.8448,
+      "trained_eval_elapsed_s": 468.7
+    }
+  },
+  "trained_oneepoch_vs_twoepoch_agreement": {
+    "decision_identical": 497,
+    "error_class_identical": 497,
+    "n": 578,
+    "raw_identical": 474
+  },
+  "training": {
+    "oneepoch": {
+      "entropy": 0.00493187562096864,
+      "epoch": 1.0,
+      "mean_token_accuracy": 0.9983960211277008,
+      "num_tokens": 3442509.0,
+      "total_flos": 1.4728004517445632e+17,
+      "train_loss": 0.07394255517761489,
+      "train_runtime": 1631.63,
+      "train_samples_per_second": 2.023,
+      "train_steps_per_second": 0.127
+    },
+    "twoepoch": {
+      "entropy": 0.0007623878482263535,
+      "epoch": 2.0,
+      "mean_token_accuracy": 1.0,
+      "num_tokens": 6885018.0,
+      "total_flos": 2.944936117331067e+17,
+      "train_loss": 0.03702954929895645,
+      "train_runtime": 3220.8448,
+      "train_samples_per_second": 2.049,
+      "train_steps_per_second": 0.129
+    }
+  }
+}

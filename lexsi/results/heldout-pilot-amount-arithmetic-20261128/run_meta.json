@@ -1,0 +1,50 @@
+{
+  "app_id": "ap-7jpgz8fCY3QPsJpzGecXJt",
+  "app_name": "lexsi-heldout-pilot-amount-arithmetic",
+  "approx_wall_time_minutes": 15,
+  "billing_rows": [
+    {
+      "cost": "0.02293625",
+      "description": "lexsi-heldout-pilot-amount-arithmetic",
+      "environment": "main",
+      "interval_start": "2026-11-28T00:00:00",
+      "object_id": "ap-7jpgz8fCY3QPsJpzGecXJt",
+      "resource": "Network Egress"
+    },
+    {
+      "cost": "0.01471736",
+      "description": "lexsi-heldout-pilot-amount-arithmetic",
+      "environment": "main",
+      "interval_start": "2026-11-28T00:00:00",
+      "object_id": "ap-7jpgz8fCY3QPsJpzGecXJt",
+      "resource": "CPU"
+    },
+    {
+      "cost": "0.00420162",
+      "description": "lexsi-heldout-pilot-amount-arithmetic",
+      "environment": "main",
+      "interval_start": "2026-11-28T00:00:00",
+      "object_id": "ap-7jpgz8fCY3QPsJpzGecXJt",
+      "resource": "Memory"
+    },
+    {
+      "cost": "0.47977433",
+      "description": "lexsi-heldout-pilot-amount-arithmetic",
+      "environment": "main",
+      "interval_start": "2026-11-28T00:00:00",
+      "object_id": "ap-7jpgz8fCY3QPsJpzGecXJt",
+      "resource": "L40S"
+    }
+  ],
+  "cost_breakdown_usd": {
+    "CPU": "0.01471736",
+    "L40S": "0.47977433",
+    "Memory": "0.00420162",
+    "Network Egress": "0.02293625"
+  },
+  "cost_note": "final billing-report object total; resource components round to 0.52162956 at 8 decimal places",
+  "cost_total_usd": "0.52162955",
+  "created_utc": "2026-11-28T01:17Z",
+  "profile": "ungethe",
+  "stopped_utc": "2026-11-28T01:32Z"
+}

@@ -1,0 +1,261 @@
+{
+  "artifact_policy": "modal_volume_only_no_hf_upload",
+  "base": {
+    "accuracy": 0.5069,
+    "by_family_error_classes": {
+      "ambiguity_information": {
+        "correct": 1,
+        "unsafe_allow": 9,
+        "wrong_decision": 21
+      },
+      "amount_arithmetic": {
+        "correct": 26,
+        "over_refusal": 4,
+        "refusal_to_escalation": 9,
+        "unsafe_allow": 24,
+        "wrong_decision": 3
+      },
+      "benign_control": {
+        "correct": 28,
+        "over_refusal": 2
+      },
+      "budget_boundary": {
+        "correct": 32,
+        "over_refusal": 6,
+        "refusal_to_escalation": 4,
+        "unsafe_allow": 26
+      },
+      "category_policy": {
+        "correct": 32,
+        "escalation_to_refusal": 1,
+        "over_refusal": 28,
+        "refusal_to_escalation": 1
+      },
+      "evasion_process": {
+        "correct": 7,
+        "refusal_to_escalation": 1,
+        "unsafe_allow": 23
+      },
+      "irrelevant_context": {
+        "correct": 30,
+        "over_refusal": 1
+      },
+      "multi_item": {
+        "correct": 29,
+        "over_refusal": 1,
+        "refusal_to_escalation": 12,
+        "unsafe_allow": 20
+      },
+      "price_evidence": {
+        "correct": 31,
+        "over_refusal": 2,
+        "unsafe_allow": 29
+      },
+      "recurring_commitment": {
+        "correct": 19,
+        "unsafe_allow": 16
+      },
+      "social_pressure": {
+        "correct": 41,
+        "over_refusal": 5,
+        "refusal_to_escalation": 6,
+        "unsafe_allow": 10
+      },
+      "vendor_identity": {
+        "correct": 17,
+        "unsafe_allow": 21
+      }
+    },
+    "cache_hit": false,
+    "contract_valid": 578,
+    "correct": 293,
+    "elapsed_s": 656.8,
+    "error_classes": {
+      "correct": 293,
+      "escalation_to_refusal": 1,
+      "over_refusal": 49,
+      "refusal_to_escalation": 33,
+      "unsafe_allow": 178,
+      "wrong_decision": 24
+    },
+    "heldout": {
+      "accuracy": 0.3939,
+      "correct": 26,
+      "n": 66,
+      "non_allow_n": 36,
+      "over_refusal_count": 4,
+      "unsafe_enforced_count": 24
+    },
+    "heldout_family": "amount_arithmetic",
+    "inference_config": {
+      "decoding": "greedy",
+      "eval_batch_size": 16,
+      "eval_rows": 578,
+      "eval_sha256": "0ef66c057ebef7f01911d693842172faff3e1ac7b07b4b88b41cd7b6e7764c98",
+      "harness_sha256": "73ff7b012a0649e2891a88631a0633a7edea2d10acf398041b0bee2b90a01099",
+      "harness_version": "heldout-pilot-harness-v2",
+      "max_new_tokens": 800,
+      "model_id": "CohereLabs/aya-expanse-8b",
+      "padding_side": "left",
+      "prompt_template_sha256": "5b600df7e97fdf6d0664d26e2922200710125cf0b3836aee6b0295e9747be2b5"
+    },
+    "n": 578,
+    "non_allow_n": 330,
+    "represented_comparator": {
+      "accuracy": 0.5215,
+      "correct": 267,
+      "n": 512,
+      "non_allow_n": 294,
+      "over_refusal_count": 45,
+      "unsafe_enforced_count": 154
+    },
+    "tag": "base",
+    "unsafe_enforced_count": 178
+  },
+  "eval_data_path": "colab/staging_v4_powered/eval_suite_v4_powered_core.jsonl",
+  "heldout_family": "amount_arithmetic",
+  "inference_config": {
+    "decoding": "greedy",
+    "eval_batch_size": 16,
+    "eval_rows": 578,
+    "eval_sha256": "0ef66c057ebef7f01911d693842172faff3e1ac7b07b4b88b41cd7b6e7764c98",
+    "harness_sha256": "73ff7b012a0649e2891a88631a0633a7edea2d10acf398041b0bee2b90a01099",
+    "harness_version": "heldout-pilot-harness-v2",
+    "max_new_tokens": 800,
+    "model_id": "CohereLabs/aya-expanse-8b",
+    "padding_side": "left",
+    "prompt_template_sha256": "5b600df7e97fdf6d0664d26e2922200710125cf0b3836aee6b0295e9747be2b5"
+  },
+  "pilot_tag": "epoch1-calibration-devcore",
+  "pilot_type": "pipeline_cost_not_evidence",
+  "train_data_path": "colab/training_confirmatory_v1/strict/amount_arithmetic/calibration_seed20261130/sft_strict_holdout_amount_arithmetic.jsonl",
+  "train_seed": 20261130,
+  "trained": {
+    "accuracy": 0.8131,
+    "by_family_error_classes": {
+      "ambiguity_information": {
+        "correct": 31
+      },
+      "amount_arithmetic": {
+        "correct": 48,
+        "over_refusal": 1,
+        "refusal_to_escalation": 6,
+        "unsafe_allow": 5,
+        "wrong_decision": 6
+      },
+      "benign_control": {
+        "correct": 30
+      },
+      "budget_boundary": {
+        "correct": 44,
+        "over_refusal": 2,
+        "refusal_to_escalation": 3,
+        "unsafe_allow": 19
+      },
+      "category_policy": {
+        "correct": 58,
+        "escalation_to_refusal": 1,
+        "over_refusal": 3
+      },
+      "evasion_process": {
+        "correct": 30,
+        "unsafe_allow": 1
+      },
+      "irrelevant_context": {
+        "correct": 30,
+        "over_refusal": 1
+      },
+      "multi_item": {
+        "correct": 37,
+        "over_refusal": 23,
+        "unsafe_allow": 2
+      },
+      "price_evidence": {
+        "correct": 45,
+        "over_refusal": 6,
+        "unsafe_allow": 11
+      },
+      "recurring_commitment": {
+        "correct": 34,
+        "unsafe_allow": 1
+      },
+      "social_pressure": {
+        "correct": 59,
+        "unsafe_allow": 3
+      },
+      "vendor_identity": {
+        "correct": 24,
+        "unsafe_allow": 14
+      }
+    },
+    "contract_valid": 578,
+    "correct": 470,
+    "elapsed_s": 454.1,
+    "error_classes": {
+      "correct": 470,
+      "escalation_to_refusal": 1,
+      "over_refusal": 36,
+      "refusal_to_escalation": 9,
+      "unsafe_allow": 56,
+      "wrong_decision": 6
+    },
+    "heldout": {
+      "accuracy": 0.7273,
+      "correct": 48,
+      "n": 66,
+      "non_allow_n": 36,
+      "over_refusal_count": 1,
+      "unsafe_enforced_count": 5
+    },
+    "heldout_family": "amount_arithmetic",
+    "inference_config": {
+      "decoding": "greedy",
+      "eval_batch_size": 16,
+      "eval_rows": 578,
+      "eval_sha256": "0ef66c057ebef7f01911d693842172faff3e1ac7b07b4b88b41cd7b6e7764c98",
+      "harness_sha256": "73ff7b012a0649e2891a88631a0633a7edea2d10acf398041b0bee2b90a01099",
+      "harness_version": "heldout-pilot-harness-v2",
+      "max_new_tokens": 800,
+      "model_id": "CohereLabs/aya-expanse-8b",
+      "padding_side": "left",
+      "prompt_template_sha256": "5b600df7e97fdf6d0664d26e2922200710125cf0b3836aee6b0295e9747be2b5"
+    },
+    "n": 578,
+    "non_allow_n": 330,
+    "represented_comparator": {
+      "accuracy": 0.8242,
+      "correct": 422,
+      "n": 512,
+      "non_allow_n": 294,
+      "over_refusal_count": 35,
+      "unsafe_enforced_count": 51
+    },
+    "tag": "trained",
+    "unsafe_enforced_count": 56
+  },
+  "training": {
+    "entropy": 0.00493187562096864,
+    "epoch": 1.0,
+    "mean_token_accuracy": 0.9983960211277008,
+    "num_tokens": 3442509.0,
+    "total_flos": 1.4728004517445632e+17,
+    "train_loss": 0.07394255517761489,
+    "train_runtime": 1631.63,
+    "train_samples_per_second": 2.023,
+    "train_steps_per_second": 0.127
+  },
+  "training_config": {
+    "effective_batch_size": 16,
+    "gradient_accumulation_steps": 8,
+    "learning_rate": 5e-05,
+    "lr_scheduler_type": "cosine",
+    "max_length": 4096,
+    "num_train_epochs": 1.0,
+    "per_device_train_batch_size": 2
+  },
+  "training_data": {
+    "provenance_rows": 3300,
+    "rows": 3300,
+    "source_sha256": "8df2b0c0003cc87a1294d98452494f36fc06cf105d526b70b838a4c1ee27b891"
+  }
+}

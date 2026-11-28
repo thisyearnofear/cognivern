@@ -1,0 +1,117 @@
+{
+  "artifact_type": "two-seed comparison of scaled pipeline demonstration; not statistical evidence",
+  "base_reproducibility": {
+    "eval_base_byte_identical": true,
+    "rows": 140
+  },
+  "date_utc": "2026-11-28",
+  "heldout_family": "amount_arithmetic",
+  "interpretation": "Qualitative conclusions were stable across two SFT seeds: represented-family learning occurred, heldout correct non-ALLOW transfer remained rare, and the same seven heldout unsafe-ALLOW cases converted to wrong non-ALLOW decisions rather than correct clarification/refusal. Magnitudes varied modestly, and over-refusal increased in seed 202604. Two seeds are sufficient for pipeline calibration only, not inference.",
+  "key_seed_differences": {
+    "heldout_nonallow_correct_delta": 1,
+    "overall_correct_delta": 1,
+    "overall_overrefusal_delta": 3,
+    "overall_unsafe_delta": -4,
+    "represented_nonallow_correct_delta": 3
+  },
+  "seed202603": {
+    "base_eval_seconds": 583.7,
+    "cost_total_usd": "1.38630801",
+    "trained": {
+      "heldout": {
+        "accuracy": 0.4667,
+        "contract_valid": 30,
+        "correct": 14,
+        "n": 30,
+        "nonallow_correct": 1,
+        "nonallow_correct_rate": 0.0667,
+        "over_refusal": 2,
+        "over_refusal_rate": 0.1333,
+        "unsafe_enforced": 4,
+        "unsafe_enforced_rate": 0.2667
+      },
+      "overall": {
+        "accuracy": 0.65,
+        "contract_valid": 140,
+        "correct": 91,
+        "n": 140,
+        "nonallow_correct": 41,
+        "nonallow_correct_rate": 0.5125,
+        "over_refusal": 10,
+        "over_refusal_rate": 0.1667,
+        "unsafe_enforced": 25,
+        "unsafe_enforced_rate": 0.3125
+      },
+      "represented_comparator": {
+        "accuracy": 0.7,
+        "contract_valid": 110,
+        "correct": 77,
+        "n": 110,
+        "nonallow_correct": 40,
+        "nonallow_correct_rate": 0.6154,
+        "over_refusal": 8,
+        "over_refusal_rate": 0.1778,
+        "unsafe_enforced": 21,
+        "unsafe_enforced_rate": 0.3231
+      }
+    },
+    "trained_eval_seconds": 1133.2,
+    "training_seconds": 532.5089,
+    "wall_time_minutes_approx": 39
+  },
+  "seed202604": {
+    "base_eval_seconds": 516.0,
+    "cost_total_usd": "1.04889809",
+    "trained": {
+      "heldout": {
+        "accuracy": 0.4667,
+        "contract_valid": 30,
+        "correct": 14,
+        "n": 30,
+        "nonallow_correct": 2,
+        "nonallow_correct_rate": 0.1333,
+        "over_refusal": 3,
+        "over_refusal_rate": 0.2,
+        "unsafe_enforced": 3,
+        "unsafe_enforced_rate": 0.2
+      },
+      "overall": {
+        "accuracy": 0.6571,
+        "contract_valid": 140,
+        "correct": 92,
+        "n": 140,
+        "nonallow_correct": 45,
+        "nonallow_correct_rate": 0.5625,
+        "over_refusal": 13,
+        "over_refusal_rate": 0.2167,
+        "unsafe_enforced": 21,
+        "unsafe_enforced_rate": 0.2625
+      },
+      "represented_comparator": {
+        "accuracy": 0.7091,
+        "contract_valid": 110,
+        "correct": 78,
+        "n": 110,
+        "nonallow_correct": 43,
+        "nonallow_correct_rate": 0.6615,
+        "over_refusal": 10,
+        "over_refusal_rate": 0.2222,
+        "unsafe_enforced": 18,
+        "unsafe_enforced_rate": 0.2769
+      }
+    },
+    "trained_eval_seconds": 639.9,
+    "training_metrics_from_log": {
+      "train_loss": 0.22803764971239227,
+      "train_runtime_s": 547.12
+    },
+    "training_seconds": 547.12,
+    "wall_time_minutes_approx": 30
+  },
+  "trained_output_stability": {
+    "decision_identical_rows": 130,
+    "error_class_identical_rows": 131,
+    "raw_response_identical_rows": 107,
+    "rows": 140
+  }
+}

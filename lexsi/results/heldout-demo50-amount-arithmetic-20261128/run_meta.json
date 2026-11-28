@@ -1,0 +1,51 @@
+{
+  "app_id": "ap-R78I4BCuS5gpsIlDr9PuYK",
+  "app_name": "lexsi-heldout-demo50-amount-arithmetic",
+  "approx_wall_time_minutes": 39,
+  "billing_rows": [
+    {
+      "cost": "0.02794853",
+      "description": "lexsi-heldout-demo50-amount-arithmetic",
+      "environment": "main",
+      "interval_start": "2026-11-28T00:00:00",
+      "object_id": "ap-R78I4BCuS5gpsIlDr9PuYK",
+      "resource": "Network Egress"
+    },
+    {
+      "cost": "0.01050761",
+      "description": "lexsi-heldout-demo50-amount-arithmetic",
+      "environment": "main",
+      "interval_start": "2026-11-28T00:00:00",
+      "object_id": "ap-R78I4BCuS5gpsIlDr9PuYK",
+      "resource": "Memory"
+    },
+    {
+      "cost": "1.31300018",
+      "description": "lexsi-heldout-demo50-amount-arithmetic",
+      "environment": "main",
+      "interval_start": "2026-11-28T00:00:00",
+      "object_id": "ap-R78I4BCuS5gpsIlDr9PuYK",
+      "resource": "L40S"
+    },
+    {
+      "cost": "0.03485168",
+      "description": "lexsi-heldout-demo50-amount-arithmetic",
+      "environment": "main",
+      "interval_start": "2026-11-28T00:00:00",
+      "object_id": "ap-R78I4BCuS5gpsIlDr9PuYK",
+      "resource": "CPU"
+    }
+  ],
+  "cost_breakdown_usd": {
+    "CPU": "0.03485168",
+    "L40S": "1.31300018",
+    "Memory": "0.01050761",
+    "Network Egress": "0.02794853"
+  },
+  "cost_note": "final billing-report value queried after app stop; earlier in-progress billing reads underestimated GPU/CPU/memory slightly",
+  "cost_total_usd": "1.38630801",
+  "created_utc": "2026-11-28T01:36Z",
+  "note": "remote env propagation defect in the running revision wrote outputs under /heldout-pilot-amount-arithmetic; local result files here are the demo50 outputs, and the harness was subsequently fixed",
+  "profile": "ungethe",
+  "stopped_utc": "2026-11-28T02:15Z"
+}
