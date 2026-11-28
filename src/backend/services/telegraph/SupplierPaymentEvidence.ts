@@ -66,6 +66,20 @@ function clearSource(v: unknown): boolean {
   );
 }
 
+function hasUnavailableSourceOutsideCrossCheck(value: unknown, insideCrossCheck = false): boolean {
+  if (Array.isArray(value)) {
+    return value.some((item) => hasUnavailableSourceOutsideCrossCheck(item, insideCrossCheck));
+  }
+  if (!record(value)) return false;
+  if (value.available === false && !insideCrossCheck) return true;
+  return Object.entries(value).some(([key, item]) =>
+    hasUnavailableSourceOutsideCrossCheck(
+      item,
+      insideCrossCheck || key === 'cross_check' || key === 'crossCheck',
+    ),
+  );
+}
+
 function checkRows(payload: unknown): Record<string, unknown>[] {
   return record(payload) && Array.isArray(payload.checks)
     ? payload.checks.filter(record)
@@ -136,6 +150,18 @@ export function supplierParentRiskSignals(
   subjectName: unknown,
 ): string[] {
   const reasons = new Set(payloadRiskSignals(payload));
+  // DataWire's `cross_check` is optional corroboration, not the registry
+  // source itself: for jurisdictions without a supported keyless national
+  // profile it is always unavailable even when the primary GLEIF record is
+  // present and fresh. Ignore only that subtree; unavailable evidence
+  // anywhere else still fails closed.
+  if (
+    minerId === '7393' &&
+    reasons.has('source_unavailable') &&
+    !hasUnavailableSourceOutsideCrossCheck(payload)
+  ) {
+    reasons.delete('source_unavailable');
+  }
   const identity =
     record(payload) &&
     normal(subjectName) !== '' &&

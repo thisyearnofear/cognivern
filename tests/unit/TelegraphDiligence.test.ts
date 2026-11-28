@@ -842,6 +842,35 @@ describe('stepEvidenceFrom → gateOutcome parent evidence', () => {
     gateHolds(s2);
   });
 
+  it('does not treat DataWire optional cross-check absence as an unavailable registry source', () => {
+    const registryPayload = {
+      found: true,
+      legal_name: supplier.name,
+      entity_status: 'ACTIVE',
+      source: 'Global LEI Index (GLEIF, CC0)',
+      source_published_at: '2026-11-28T08:00:00Z',
+      cross_check: {
+        available: false,
+        reason: 'No supported keyless national profile for this jurisdiction and identifier',
+      },
+    };
+    const s1 = stepEvidenceFrom(compliantResponse(registryPayload), 1, 10, '7393', supplier.name);
+    expect(s1.parentRiskSignals).toEqual([]);
+  });
+
+  it('still fails closed when a required registry-side source is unavailable', () => {
+    const registryPayload = {
+      found: true,
+      legal_name: supplier.name,
+      entity_status: 'ACTIVE',
+      registry_source: { available: false },
+      cross_check: { available: false },
+    };
+    const s1 = stepEvidenceFrom(compliantResponse(registryPayload), 1, 10, '7393', supplier.name);
+    expect(s1.parentRiskSignals).toContain('source_unavailable');
+    expect(gateOutcome(evidence([cleanStep1(), s1], true))?.reasons).toContain('source_unavailable');
+  });
+
   it('denies a registry payload that lacks positive subject identity', () => {
     const s1 = stepEvidenceFrom(compliantResponse({ found: true }), 1, 10, '7393', supplier.name);
     expect(s1.parentRiskSignals).toContain('incomplete_evidence');
