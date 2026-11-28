@@ -46,6 +46,17 @@ flipping the decision — fails with exit 1. To exercise the tamper path,
 copy the fixture to a temp path, edit it, and run the verifier against the
 copy — do not mutate the checked-in fixture.
 
+## Status (Nov 28)
+
+This offline digest reproduction is the only Praman artifact Cognivern is
+keeping. Live Praman endpoint validation is closed/timeboxed: synthetic
+follow-up probing found enough correctness and trust-boundary concern that
+further benchmarking is not a Cognivern workstream. Payload-level observations
+are being disclosed to Praman directly rather than published here. Re-engage
+only if there is a concrete strategic reason plus a pinned evaluator build,
+documented input grammar/matching policy, source-list snapshot hash, and
+recomputable seal canonicalization.
+
 ## Boundary
 
 - A matched hash authenticates neither the issuer nor the truth of the

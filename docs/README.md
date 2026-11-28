@@ -49,7 +49,7 @@ commit it or copy its contents into public docs.
 
 ## Program status
 
-Status as of **2026-11-26**. Update this table when a program changes state;
+Status as of **2026-11-28**. Update this table when a program changes state;
 never bake deadlines into `AGENTS.md` or rail docs.
 
 | Program | Type | Status | Reference |
@@ -69,7 +69,7 @@ never bake deadlines into `AGENTS.md` or rail docs.
 | Flare Summer Signal | Hackathon | Concluded Aug 14 2026 | [history submission](./history/FLARE_SUMMER_SIGNAL.md) |
 | Lexsi AI Safety & Alignment | Hackathon | Concluded — submission window closed Nov 15 2026; v7 adapter/results documented; no outcome recorded | [experiment log](./history/LEXSI_HACKATHON.md) · [product translation](./LEXSI_PRODUCT.md) |
 | Apart Swarm Alignment | Hackathon | Concluded Nov 8 2026 — Kernel v8 results final | [archived doc](./history/APART_SWARM_2026.md) · [durable constraints](./internals/population-governance.md) |
-| Telegraph Protocol S2 | Hackathon | Active — final submission prep; Track 03 Apps & Agents with Mission 02 primary and Mission 10 supporting evidence; model-agnostic paid supplier-diligence report recorded Nov 24 with three model arms (qwen4-max, gemini-3.6-flash, gpt-oss-20b) — public report at `/verify?report=supplier-diligence`; local validator transfer and replay verified; devnet preflight read-only and unfunded; Nov 26 [source-version check](./internals/supplier-payment-executor.md#supplier-evidence-readiness) blocks the paid rerun; activation pending; submissions close Dec 1 2026 23:59 UTC via Anjoman | [submission](./HACKATHON_SUBMISSION_TELEGRAPH_S2.md) · [TELEGRAPH.md](./TELEGRAPH.md) · [SPONSORED_CREDITS.md](./SPONSORED_CREDITS.md) |
+| Telegraph Protocol S2 | Hackathon | Active — final submission prep; Track 03 Apps & Agents with Mission 02 primary and Mission 10 supporting evidence; model-agnostic paid supplier-diligence report recorded Nov 24 with three model arms (qwen4-max, gemini-3.6-flash, gpt-oss-20b) — public report at `/verify?report=supplier-diligence`; governed local-validator worker proof passed hold/crash-recovery/replay; Nov 28 read-only devnet recheck still unfunded; Nov 28 [VulnRank substitution preflight](./internals/supplier-payment-executor.md#supplier-evidence-readiness) passed as a disclosed hackathon-only behavioral evidence exception, with fixture/Gate 2 updated and dry-run validated, but paid collection, worker provisioning, and funding remain unapproved; Praman endpoint validation is closed/timeboxed with no integration; critical path is fresh preflight → explicitly approved bounded report → isolated-worker activation → funded devnet proof/replay/held evidence + video; submissions close Dec 1 2026 23:59 UTC via Anjoman | [submission](./HACKATHON_SUBMISSION_TELEGRAPH_S2.md) · [TELEGRAPH.md](./TELEGRAPH.md) · [SPONSORED_CREDITS.md](./SPONSORED_CREDITS.md) |
 | Telegraph Protocol S1 Track 3 | Hackathon | Concluded Sep 7 2026 — no placement; [retrospective](./TELEGRAPH.md#season-i-retrospective) | [history submission](./history/HACKATHON_SUBMISSION_TELEGRAPH.md) |
 
 ## History

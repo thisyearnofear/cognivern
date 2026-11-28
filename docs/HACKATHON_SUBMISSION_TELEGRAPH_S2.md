@@ -148,6 +148,67 @@ three production fixture cases with `$0.03` measured spend.
 - No custom on-chain program is deployed; the reviewable surface is the
   TypeScript service, not contract code.
 
+## Current proof position and critical path (Nov 28)
+
+**Progress already evidenced.** The compliant-call rail has production
+clear/hit/unknown receipts, signed evidence bundles, the approval-inbox reverse
+path, a paid benchmark, and the Nov 24 supplier-diligence report. For the
+supplier-payment leg, Gate 1 verifies a signed rehearsal envelope offline; the
+rail adapter moved 10,000 base units on a disposable local validator; and the
+governed worker proved hold/no-transfer, crash-after-send recovery, a single
+debit on reconcile, and replay without a second send on localnet. These are
+strong local proofs, but they are not devnet evidence.
+
+**Current position.** Two independent gates remain. The chain-side gate is
+unchanged: a read-only Nov 28 devnet check found the pinned genesis and
+canonical USDC mint, with the payer, payee, and both token accounts absent;
+there is no funded devnet receipt. The supplier-evidence gate has a bounded,
+reviewed substitution ready but no paid rerun approval:
+
+- the original sanctions miners `710637` and `731002` are demonstrably stale
+  for current OFAC SDN data, and vendor verifier `7396` exposes no dataset
+  version;
+- miner `7310099` (`vulnrank-triage`) passed the reproducible preflight at
+  2026-11-28 15:28 UTC: exact current OFAC SDN (`19629`) and UN (`1008`)
+  record-count matches, list load timestamps inside the 36-hour preflight bound, detection of the Nov 23 OFAC-added positive control,
+  a clear Siemens negative control, and active Siemens GLEIF vendor evidence;
+- the checked-in fixture and Gate 2 now use `7393` for registry, `7310099`
+  for screenA and vendor-verify, and `710637` only as the supplemental
+  EU/UK/non-SDN screen — never as evidence of current OFAC SDN freshness
+  (its non-SDN advanced-source digest did match current Treasury bytes);
+- focused executor/diligence/compliance tests pass, the substitution-specific
+  TypeScript check passes, and `--dry-run` validates the two guarded call
+  shapes without network or spend.
+
+**Evidence exception.** `7310099` does not publish a source digest or
+immutable upstream revision. The preflight artifact
+(`.artifacts/supplier-source-preflight.json`, gitignored operational evidence)
+is therefore behavioral/count-based hackathon evidence, not production-grade
+sanctions clearance. The assurance is also correlated: `7310099` is both the
+current OFAC/UN screen and the vendor-verify parent, while `710637` is only
+supplemental EU/UK/non-SDN evidence. The production requirement remains
+independent providers plus a provider-published digest or immutable upstream
+revision bound to each result. Do not represent the substitution as more than
+that.
+
+**Critical path:**
+
+1. Re-run `tooling/scripts/agents/supplier-source-preflight.ts` immediately
+   before any collection. If any upstream/count/control check fails, stop; do
+   not buy intelligence and do not provision the worker VM.
+2. Only with explicit spending approval, collect one bounded
+   `registered-clear` report under the existing policy and budget approval.
+3. Provision the isolated worker and signer boundary, migrate the claims table
+   explicitly, and stage the content-addressed report/CRE snapshots.
+4. Only after separate funding approval, fund the exact devnet scope and
+   execute one 0.01 USDC rehearsal.
+5. Capture the terminal evidence required for the demo: confirmed devnet
+   signature, fresh-process reconcile, identical replay without a second
+   debit, a held case with no transfer, and a shareable video.
+
+Praman is deliberately outside this critical path; see the closed follow-up in
+the public reproduction boundary below.
+
 ## Apps & Agents — five commercial questions (paste-ready answers)
 
 **01 Who is it for?**
@@ -223,11 +284,13 @@ compared side by side in one run.
    or `reject`, with model usage/cost recorded.
 2. **Model + Cognivern + Telegraph** evaluates the same supplier under a
    mandate and spend cap: a two-step compliant-call buys sanctions screening
-   (miners `731002`, `710637`) gating corporate-registry (`7393`) and
-   vendor-verify (`7396`) specialist purchases, the declared gate policy
-   decides clear-cut cases itself, and only then does the same model
-   synthesize a recommendation from the purchased evidence. Disputed or
-   uncertain screens — including purchased evidence held by the confidence
+   before corporate-registry (`7393`) and vendor-verify specialist purchases,
+   the declared gate policy decides clear-cut cases itself, and only then does
+   the same model synthesize a recommendation from the purchased evidence.
+   The historical Nov 24 report used miners `731002`, `710637`, and `7396`;
+   the current substitution fixture uses `7310099` for screenA/vendor-verify
+   and keeps `710637` only for supplemental EU/UK/non-SDN screening. Disputed
+   or uncertain screens — including purchased evidence held by the confidence
    gate — route to the approval inbox.
 
 The evidence is the paired report: model/provider, token usage and cost,
@@ -368,11 +431,11 @@ precede funding (see [activation gates](./internals/supplier-payment-executor.md
 
 Praman proposed binding a Cognivern decision digest to its WASM/screening receipt. This is a proposed audit experiment, not a deployed integration or payment authorization. Start with synthetic, publishable bytes and a pinned commit on each side. Each team recomputes the other's expected digest locally; an altered input must fail. Agree on canonicalization, signer/trust root, list source/version, idempotency, retention and which subject/transaction is actually covered before any network call. A matched hash authenticates neither the issuer nor the truth of the screening conclusion. Keep any future combined receipt separate from the original bundle and from settlement authority: a human release never resumes a blocked transfer. The public diligence CLI dry run validates fixtures without buying intelligence or moving funds; it does not reproduce live provider responses.
 
-Deferred `QUINCY_PROMPT_LAB` follow-up: Praman Desk offered two audit-only checks, and two synthetic invoice inputs were submitted to `POST /api/agent/verify-output` on 2026-11-27. Both named the same fictional vendor and correct USD 25.00 total; one supplied a dated line-item source. The supported input returned `NO_GO` because the invoice check calculated USD 6.25 as the ledger total. When that line-item source was removed, the standalone USD 25.00 total was marked verified and the overall `HOLD_FOR_MISSING_EVIDENCE` referred to the fictional vendor's registry record, not the omitted citation. This does not establish that the endpoint is ineffective, but the first test did not verify the intended missing-citation boundary. `POST /api/evaluator/sanctions-batch` remains uncalled; before using it, obtain a pinned evaluator build, OFAC snapshot/version, retention policy, reproducible examples, and use independently labelled publishable fixtures. Report per-item disagreements before quoting aggregate metrics. Neither endpoint may clear a Cognivern hold, replace the pinned providers, or authorize a payment. No customer data or live payment details belong in these fixtures.
+Closed `QUINCY_PROMPT_LAB` follow-up (Nov 28): Praman Desk's audit-only endpoints were tested with synthetic fixtures. The original invoice-parser failure was fixed for the narrow reported case, and the sanctions batch endpoint was subsequently callable with build/freshness metadata. Follow-up probing still found enough correctness and trust-boundary concerns — including false-positive approval paths in invoice reconciliation and sanctions-normalization gaps — that Cognivern is not investing in a benchmark or integration. The payload-level observations are being disclosed to Praman directly; this public record intentionally does not turn them into an exploit cookbook. Neither endpoint may clear a Cognivern hold, replace the pinned providers, or authorize a payment. No customer data or live payment details were used. The offline digest reproduction in [`../examples/praman-reproduction/`](../examples/praman-reproduction/) remains the only Praman artifact and is outside the supplier-payment critical path unless a pinned build, documented grammar/matching policy, list snapshot hash, seal canonicalization, and a strategic reason to integrate all exist.
 
 Gate 1 is executable offline: `tooling/scripts/agents/supplier-payment-rehearsal.ts` verifies an Ed25519-signed `cognivern.supplier-payment-rehearsal.v1` envelope — the sole transaction request — against an operator-pinned public key and the internal report's canonical-JSON digest (fixed at 0.01 USDC on devnet). The diligence collector no longer constructs supplier settlements; the legacy `--settlement-payee` / `--settlement-amount-usd` flags are rejected before any network call, and historical reports remain readable — the Nov 24 report itself has no transfer signature. A Gate 2 executor (`src/backend/services/telegraph/SupplierPaymentExecutor.ts`) now satisfies authenticated server-side evidence and mandate-policy lineage, an independently pinned issuer plus envelope freshness, and atomic consume/replay with a single debit — verified against synthetic fixtures and a fake rail only, disabled by default with no HTTP endpoint. Its real rail adapter is proven only on a local validator; a funded devnet rehearsal remains pending activation (see [`internals/supplier-payment-executor.md`](./internals/supplier-payment-executor.md)). The verifier is not a payment authorization API and no legacy flag or route may be used as a fallback. A synthetic held-decision reproduction of the proposed Praman digest-binding experiment lives in [`../examples/praman-reproduction/`](../examples/praman-reproduction/) with a pinned digest and standalone verifier.
 
-Showcase gates: attach a cluster-labelled confirmed signature and matching amount/mint/payee, demonstrate replay without a second debit plus a held case with no transfer, and obtain a shareable video URL before calling the Solana use case complete. Link the X post and confirm Anjoman submission separately. No Praman result, partnership, or future commercial-thread claim is asserted here.
+Showcase gates: attach a cluster-labelled confirmed devnet signature and matching amount/mint/payee, demonstrate fresh-process reconcile plus replay without a second debit, show a held case with no transfer, and obtain a shareable video URL before calling the Solana use case complete. Link the X post and confirm Anjoman submission separately. Praman is closed as outside the critical path; no Praman result, partnership, or future commercial-thread claim is asserted here.
 
 ## Submission checklist status
 
