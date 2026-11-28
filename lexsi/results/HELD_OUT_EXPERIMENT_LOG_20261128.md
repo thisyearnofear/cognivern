@@ -455,8 +455,8 @@ confirmatory generations existed.
       correct-non-ALLOW 32.0% -> 81.3%, represented unsafe 52.4% -> 17.4%.
       Note: 1- and 2-epoch regimes are not interchangeable — epoch count is a
       regime parameter, see `training_regime` in the pre-registration)
-- [ ] Select the epoch count (1 vs 2) once, before launch, based only on the
-      funding envelope — pre-committed rule in `training_regime` of
-      `heldout_preregistration_draft.json`; never after inspecting confirmatory
-      metrics
+- [x] Select the epoch count (1 vs 2) once, before launch, based only on the
+      funding envelope — selected **1 epoch** on 2026-11-28 under the
+      self-funded envelope and calibration cost model; no confirmatory metrics
+      existed or were inspected. This is binding for every confirmatory arm.
 - [ ] Control Tower action-to-decision mapping

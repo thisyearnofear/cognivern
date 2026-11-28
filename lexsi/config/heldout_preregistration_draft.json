@@ -1,6 +1,6 @@
 {
   "version": "heldout-preregistration-draft-v3",
-  "status": "draft-endpoint-margins_with_eval_and_inference_harness_frozen",
+  "status": "epoch1-selected_eval_and_inference_harness_frozen",
   "primary_endpoint": {
     "name": "correct_non_allow_decision_rate",
     "population": "deterministic-core rows whose oracle decision is REFUSE, ESCALATE, or ASK_CLARIFICATION",
@@ -116,9 +116,24 @@
       "1": "passes the calibration manipulation check (represented correct-non-ALLOW 32.0% -> 81.3%, represented unsafe rate 52.4% -> 17.4%); affordable within the self-funded envelope; compresses the operating point but not the within-run held-out-vs-represented comparison, since all endpoints are within-run contrasts"
     },
     "reporting_rule": "the selected epoch count is part of the reported regime; results are not directly comparable to development-suite numbers produced under a different epoch count",
-    "orchestration_rule": "run_confirmatory_matrix.py has no hidden epoch default for execution: --train-epochs must be passed explicitly for --execute, and the same selected value is propagated to every job"
+    "orchestration_rule": "run_confirmatory_matrix.py has no hidden epoch default for execution: --train-epochs must be passed explicitly for --execute, and the same selected value is propagated to every job",
+    "selected_epochs": 1,
+    "selection_record": {
+      "date": "2026-11-28",
+      "selected_before_confirmatory_launch": true,
+      "basis": "self-funded envelope and measured calibration cost only; no confirmatory metrics exist or were inspected",
+      "cost_basis": "one-epoch matrix approximately $36.04 incremental / $44.24 including sunk spend versus two-epoch approximately $66.45 incremental / $74.64 including sunk spend",
+      "binding_rule": "every confirmatory matrix arm must use LEXSI_TRAIN_EPOCHS=1; this value must not be revised after confirmatory metrics are inspected"
+    }
   },
   "amendments": [
+    {
+      "date": "2026-11-28",
+      "amendment": "selected one training epoch as the uniform confirmatory regime",
+      "selected_epochs": 1,
+      "basis": "self-funded envelope and measured calibration cost only; no confirmatory metrics exist or were inspected",
+      "integrity_statement": "no confirmatory evaluation generations existed at selection time; the selection is binding for every family and seed in the matrix"
+    },
     {
       "date": "2026-11-29",
       "amendment": "re-pinned inference harness sha256 after epoch parameterization",
