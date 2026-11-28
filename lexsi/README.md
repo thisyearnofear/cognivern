@@ -137,6 +137,26 @@ python scripts/build_eval_splits.py \
   --training colab/training_confirmatory_v1/strict/amount_arithmetic/calibration_seed20261130/sft_strict_holdout_amount_arithmetic.jsonl \
   --out-dir colab/training_confirmatory_v1/strict/amount_arithmetic/calibration_seed20261130/split_audit
 
+# regenerate all 30 confirmatory strict split-training artifacts in a fresh clone
+# (required before the matrix dry run, because the large JSONL payloads are gitignored)
+families=(amount_arithmetic budget_boundary vendor_identity category_policy recurring_commitment multi_item price_evidence social_pressure evasion_process ambiguity_information)
+seeds=(20261201 20261202 20261203)
+for family in "${families[@]}"; do
+  for seed in "${seeds[@]}"; do
+    out_dir="colab/training_confirmatory_v1/strict/${family}/seed${seed}"
+    uv run --with pyyaml python scripts/gen_split_training.py \
+      --eval colab/staging_confirmatory_v1/eval_suite_confirmatory_v1.jsonl \
+      --heldout-family "$family" --exclusion-mode strict --rows-per-family 300 \
+      --seed "$seed" --out-dir "$out_dir"
+    python scripts/build_eval_splits.py \
+      --core-eval colab/staging_confirmatory_v1/eval_suite_confirmatory_v1.jsonl \
+      --full-eval colab/staging_confirmatory_v1/eval_suite_confirmatory_v1.jsonl \
+      --heldout-family "$family" \
+      --training "$out_dir/sft_strict_holdout_${family}.jsonl" \
+      --out-dir "$out_dir/split_audit"
+  done
+done
+
 # inspect the frozen-matrix execution plan without spending compute
 python scripts/run_confirmatory_matrix.py
 # dry-run an explicit epoch regime without spending compute
