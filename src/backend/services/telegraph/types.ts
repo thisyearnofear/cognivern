@@ -28,6 +28,8 @@ export interface TelegraphMinerEndpoint {
   path: string;
   method: "GET" | "POST";
   description?: string;
+  /** Machine-readable intents when the registry passes them through from the miner manifest. */
+  intents?: string[];
   /** Maps caller-facing param names to provider-facing names. */
   param_map?: Record<string, string>;
   content_type?: string;

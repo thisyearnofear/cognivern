@@ -55,11 +55,76 @@ export function baseIntent(intent: string): string {
   return intent.trim().toUpperCase().replace(/_GENERAL$/, "");
 }
 
+const WEAK_INTENT_TOKENS = new Set([
+  "audit",
+  "check",
+  "current",
+  "general",
+  "lookup",
+  "match",
+  "monitor",
+  "risk",
+  "usd",
+  "verification",
+  "verify",
+]);
+
+const INTENT_TOKEN_ALIASES: Record<string, string[]> = {
+  order: ["po"],
+  purchase: ["po"],
+  screen: ["screening"],
+  screening: ["screen"],
+  transaction: ["tx"],
+  translate: ["translation"],
+  translation: ["translate"],
+  tx: ["transaction"],
+  verification: ["verify"],
+  verify: ["verification"],
+  vulnerability: ["vuln"],
+  vuln: ["vulnerability"],
+};
+
+function tokenizeEndpointText(value: string): Set<string> {
+  return new Set(value.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+}
+
+function endpointTokenMatch(token: string, endpointTokens: Set<string>): boolean {
+  if (endpointTokens.has(token)) return true;
+  return (INTENT_TOKEN_ALIASES[token] ?? []).some((alias) => endpointTokens.has(alias));
+}
+
+/**
+ * Score how specifically an endpoint path serves an intent. Only path tokens
+ * count: endpoint descriptions are prose on some miners and may mention
+ * unrelated examples. Weak intent words such as "verify" and "lookup" break
+ * close decisions rather than selecting an endpoint on their own.
+ */
+function scoreEndpointForIntent(endpoint: TelegraphMinerEndpoint, intent: string): number {
+  const pathTokens = tokenizeEndpointText(endpoint.path ?? "");
+  let score = 0;
+  let strongMatches = 0;
+  for (const token of baseIntent(intent).toLowerCase().split("_").filter(Boolean)) {
+    if (!endpointTokenMatch(token, pathTokens)) continue;
+    if (WEAK_INTENT_TOKENS.has(token)) score += 1.5;
+    else {
+      strongMatches += 1;
+      score += 6;
+    }
+  }
+  return strongMatches > 0 ? score : 0;
+}
+
 /**
  * Pick the endpoint serving `intent` on a multi-endpoint miner. Endpoint
- * descriptions lead with the intent token ("GAS_PRICE. Answers ..."), so the
- * first whitespace/dot-delimited token is compared on the base-intent form.
- * Falls back to the first endpoint when nothing matches.
+ * descriptions sometimes lead with the intent token ("GAS_PRICE. Answers
+ * ..."); machine-readable endpoint intents and explicit labels win first.
+ * Miners such as VulnRank instead use prose descriptions, so score intent
+ * tokens against endpoint paths, requiring at least one distinctive token.
+ * Positional alignment between `supported_intents` and `endpoints` is only a
+ * tie-breaker: some registries contain unrelated claimed intents, so position
+ * alone must not route a paid call. Falls back to the
+ * first endpoint only when there is no positive lexical match, preserving the
+ * legacy behavior for miners with sparse metadata.
  */
 function selectEndpointForIntent(
   miner: TelegraphMinerIntegration,
@@ -68,11 +133,37 @@ function selectEndpointForIntent(
   const endpoints = miner.endpoints ?? [];
   if (!intent || endpoints.length <= 1) return endpoints[0];
   const wanted = baseIntent(intent);
-  const match = endpoints.find((e) => {
+  const declared = endpoints.find((endpoint) =>
+    (endpoint.intents ?? []).some((endpointIntent) => baseIntent(endpointIntent) === wanted),
+  );
+  if (declared) return declared;
+  const explicit = endpoints.find((e) => {
     const head = (e.description ?? "").trim().split(/[\s.]/, 1)[0] ?? "";
     return baseIntent(head) === wanted;
   });
-  return match ?? endpoints[0];
+  if (explicit) return explicit;
+
+  const positionalIndex = (miner.supported_intents ?? []).findIndex(
+    (supported) => baseIntent(supported) === wanted,
+  );
+  const positionalEndpoint =
+    positionalIndex >= 0 && positionalIndex < endpoints.length ? endpoints[positionalIndex] : undefined;
+  const scored = endpoints
+    .map((endpoint, index) => ({
+      endpoint,
+      index,
+      score: scoreEndpointForIntent(endpoint, wanted),
+    }))
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      const aPositional = positionalEndpoint === a.endpoint ? 1 : 0;
+      const bPositional = positionalEndpoint === b.endpoint ? 1 : 0;
+      if (bPositional !== aPositional) return bPositional - aPositional;
+      return a.index - b.index;
+    });
+  const best = scored[0];
+  if (!best || best.score <= 0) return endpoints[0];
+  return best.endpoint;
 }
 
 export class TelegraphService {

@@ -166,6 +166,98 @@ describe("TelegraphService", () => {
     expect(result.metadata.costUsd).toBe("0.0100");
   });
 
+  it("callMiner: selects the VulnRank sanctions endpoint instead of falling back to the first endpoint", async () => {
+    const { TelegraphService } = await import(
+      "../../src/backend/services/telegraph/TelegraphService.js"
+    );
+    const svc = new TelegraphService({ ...config, refreshIntervalMs: 0 });
+
+    const captured: Array<{ url: string; init?: RequestInit }> = [];
+    vi.spyOn(svc, "getPaymentFetch").mockResolvedValue((async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
+      captured.push({ url: String(input), init });
+      return new Response(JSON.stringify({ matched: false }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }) as never);
+
+    const endpoints = [
+      {
+        path: "/vuln-triage",
+        method: "GET",
+        description:
+          "Triage one or more already-detected CVEs. Returns cvss_base_score of the highest-priority CVE.",
+      },
+      {
+        path: "/crypto-price",
+        method: "GET",
+        description: "Current price of a cryptocurrency in US dollars.",
+      },
+      {
+        path: "/sanctions-screening",
+        method: "GET",
+        description:
+          "Screen a person, company or digital-currency address against the OFAC SDN and UN Security Council consolidated sanctions lists.",
+      },
+      {
+        path: "/vendor-verify",
+        method: "GET",
+        description:
+          "Combined supplier check from public evidence: EU VAT registration, legal-entity register status and sanctions screening.",
+      },
+    ];
+    const miner = {
+      id: "7310099",
+      slug: "vulnrank-triage",
+      name: "VulnRank - Security, Compliance and Verified Lookups",
+      description: "test",
+      endpoints,
+      supported_intents: [
+        "VULNERABILITY_TRIAGE_GENERAL",
+        "CRYPTO_PRICE_USD",
+        "SANCTIONS_SCREENING_MATCH_GENERAL",
+        "VENDOR_VERIFY_GENERAL",
+      ],
+      min_price_usdc: 10000,
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (String(url).includes("/miner-dispatcher/integrations")) {
+          return new Response(JSON.stringify([miner]), { status: 200 });
+        }
+        throw new Error(`unexpected fetch: ${url}`);
+      }),
+    );
+
+    const result = await svc.callMiner({
+      minerId: "7310099",
+      intent: "SANCTIONS_SCREENING_MATCH",
+      params: { name: "Siemens Aktiengesellschaft" },
+    });
+
+    expect(result.success).toBe(true);
+    expect(captured).toHaveLength(1);
+    expect(captured[0].url).toBe(
+      "http://test-node:7044/miner-dispatcher/v1/7310099/sanctions-screening?name=Siemens+Aktiengesellschaft",
+    );
+
+    const vendorResult = await svc.callMiner({
+      minerId: "7310099",
+      intent: "VENDOR_VERIFY",
+      params: { vendor: "Siemens Aktiengesellschaft" },
+    });
+
+    expect(vendorResult.success).toBe(true);
+    expect(captured).toHaveLength(2);
+    expect(captured[1].url).toBe(
+      "http://test-node:7044/miner-dispatcher/v1/7310099/vendor-verify?vendor=Siemens+Aktiengesellschaft",
+    );
+  });
+
   it("callMiner: returns failure when no payment signer is available", async () => {
     const { TelegraphService } = await import(
       "../../src/backend/services/telegraph/TelegraphService.js"
