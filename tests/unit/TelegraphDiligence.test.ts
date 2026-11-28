@@ -593,6 +593,26 @@ describe('governedPrompt', () => {
     expect(prompt.length).toBeGreaterThan(9000);
   });
 
+  it('includes factual gate and purchase metadata needed by the declared policy', () => {
+    const prompt = governedPrompt(supplier, [
+      step({
+        status: 'approved',
+        parentPurchased: true,
+        settlementStatus: 'settled',
+        blocked: false,
+        reviewRequired: false,
+        spendGuardBlocked: false,
+        settlementGuardBlocked: false,
+      }),
+    ]);
+    expect(prompt).toContain('"status": "approved"');
+    expect(prompt).toContain('"parentPurchased": true');
+    expect(prompt).toContain('"settlementStatus": "settled"');
+    expect(prompt).toContain('"spendGuardBlocked": false');
+    expect(prompt).toContain('"settlementGuardBlocked": false');
+    expect(prompt).toContain('"error": null');
+  });
+
   it('includes the declared decision policy when provided', () => {
     const prompt = governedPrompt(supplier, [step({ parentResponse: undefined })], 'clear suppliers proceed');
     expect(prompt).toContain('Decision policy for this evaluation:');
@@ -1170,8 +1190,8 @@ describe('collector main boundaries', () => {
       paymentRail: 'SWIFT wire',
     };
     const expectedPrompt = governedPrompt(siemens, [
-      step({ step: 1, screenMinerId: '7310099', parentResponse: registryPayload() }),
-      step({ step: 2, screenMinerId: '710637', parentResponse: vendorPayload() }),
+      step({ step: 1, screenMinerId: '7310099', settlementStatus: 'settled', parentResponse: registryPayload() }),
+      step({ step: 2, screenMinerId: '710637', settlementStatus: 'settled', parentResponse: vendorPayload() }),
     ], CASES_POLICY);
     const exact = Buffer.byteLength(JSON.stringify(modelMessages(expectedPrompt)), 'utf8');
     const report = await runMain(['--max-governed-input-bytes', String(exact)]);
@@ -1200,8 +1220,8 @@ describe('collector main boundaries', () => {
       paymentRail: 'SWIFT wire',
     };
     const expectedPrompt = governedPrompt(siemens, [
-      step({ step: 1, screenMinerId: '7310099', parentResponse: registryPayload() }),
-      step({ step: 2, screenMinerId: '710637', parentResponse: vendorPayload() }),
+      step({ step: 1, screenMinerId: '7310099', settlementStatus: 'settled', parentResponse: registryPayload() }),
+      step({ step: 2, screenMinerId: '710637', settlementStatus: 'settled', parentResponse: vendorPayload() }),
     ], CASES_POLICY);
     const exact = Buffer.byteLength(JSON.stringify(modelMessages(expectedPrompt)), 'utf8');
     const report = await runMain(['--max-governed-input-bytes', String(exact - 1)]);

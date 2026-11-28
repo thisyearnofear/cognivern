@@ -224,6 +224,18 @@ export function governedPrompt(supplier: Supplier, steps: StepEvidence[], policy
     step: step.step,
     screenMinerId: step.screenMinerId,
     screenVerdict: step.verdict,
+    // Factual gate/purchase metadata required by the declared policy. Without
+    // these fields a model cannot distinguish settled approved evidence from
+    // a confidence-gate hold and may invent the missing state.
+    status: step.status ?? null,
+    parentPurchased: step.parentPurchased === true,
+    settlementStatus: step.settlementStatus ?? null,
+    blocked: step.blocked === true,
+    reviewRequired: step.reviewRequired === true,
+    spendGuardBlocked: step.spendGuardBlocked === true,
+    settlementGuardBlocked: step.settlementGuardBlocked === true,
+    pendingAction: step.pendingAction ?? null,
+    error: step.error ?? null,
     ...(step.parentRiskSignals !== undefined
       ? { parentRiskSignals: step.parentRiskSignals }
       : {}),
