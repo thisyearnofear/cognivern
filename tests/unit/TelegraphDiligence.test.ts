@@ -18,6 +18,7 @@ import {
   modelMessages,
   payloadRiskSignals,
   stepEvidenceFrom,
+  stepEvidenceFromRecordedRun,
   toPublicReport,
   type CaseResult,
   type DiligenceCasesFile,
@@ -856,6 +857,80 @@ describe('stepEvidenceFrom → gateOutcome parent evidence', () => {
     };
     const s1 = stepEvidenceFrom(compliantResponse(registryPayload), 1, 10, '7393', supplier.name);
     expect(s1.parentRiskSignals).toEqual([]);
+  });
+
+  const recordedRegistryRun = (payload: unknown, parentMiner = '7393') => ({
+    data: {
+      id: 'parent-run-1',
+      artifactData: [
+        {
+          type: 'telegraph.signal',
+          data: {
+            miner: { id: parentMiner, intent: 'CORPORATE_REGISTRY_LOOKUP' },
+            signal: { data: payload, confidence: 0.95 },
+            compliance: {
+              screeningMinerId: '7310099',
+              intent: 'SANCTIONS_SCREENING_MATCH',
+              verdict: 'clear',
+              providerVerdict: 'no_match',
+              screeningRunId: 'screen-run-1',
+              latencyMs: 10,
+            },
+            latencyMs: 20,
+            evidenceBundle: {
+              evidenceHash: 'evidence-hash',
+              gate: { runId: 'parent-run-1' },
+              settlement: {
+                status: 'settled',
+                runId: 'parent-run-1',
+                minerId: parentMiner,
+                intent: 'CORPORATE_REGISTRY_LOOKUP',
+              },
+              costs: { totalUsd: '0.0200' },
+            },
+          },
+        },
+      ],
+    },
+  });
+
+  it('resumes step evidence from a recorded settled registry run without repurchasing it', () => {
+    const payload = {
+      found: true,
+      legal_name: supplier.name,
+      entity_status: 'ACTIVE',
+      cross_check: { available: false },
+    };
+    const s1 = stepEvidenceFromRecordedRun(
+      recordedRegistryRun(payload),
+      1,
+      '7393',
+      'CORPORATE_REGISTRY_LOOKUP',
+      '7310099',
+      'SANCTIONS_SCREENING_MATCH',
+      supplier.name,
+    );
+    expect(s1.parentPurchased).toBe(true);
+    expect(s1.parentRiskSignals).toEqual([]);
+    expect(s1.screeningRunId).toBe('screen-run-1');
+    expect(s1.gateRunId).toBe('parent-run-1');
+    expect(s1.costUsd).toBe(0.02);
+    expect(gateOutcome(evidence([s1], false))).toBeNull();
+  });
+
+  it('refuses to resume a recorded run for the wrong parent miner', () => {
+    const payload = { found: true, legal_name: supplier.name, entity_status: 'ACTIVE' };
+    expect(() =>
+      stepEvidenceFromRecordedRun(
+        recordedRegistryRun(payload, 'wrong-miner'),
+        1,
+        '7393',
+        'CORPORATE_REGISTRY_LOOKUP',
+        '7310099',
+        'SANCTIONS_SCREENING_MATCH',
+        supplier.name,
+      ),
+    ).toThrow('parent miner mismatch');
   });
 
   it('still fails closed when a required registry-side source is unavailable', () => {

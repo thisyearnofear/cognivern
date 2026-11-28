@@ -493,6 +493,23 @@ async function apiRequest(endpoint: string, body: JsonObject): Promise<unknown> 
   return json;
 }
 
+async function apiGetRequest(path: string): Promise<unknown> {
+  const res = await fetch(`${API}/api/${path}`, { headers: authHeaders() });
+  const text = await res.text();
+  let json: unknown = text;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    // Preserve non-JSON error bodies in the thrown error.
+  }
+  if (!res.ok) {
+    throw new Error(
+      `HTTP ${res.status}: ${typeof json === 'string' ? json : JSON.stringify(json)}`,
+    );
+  }
+  return json;
+}
+
 function getPath(value: unknown, dottedPath: string): unknown {
   let current = value;
   for (const part of dottedPath.split('.')) {
@@ -592,11 +609,89 @@ export function stepEvidenceFrom(
   };
 }
 
+/**
+ * Rebuild step evidence from the exact workspace CRE artifact for an already
+ * settled compliant-call. This is a resume path for collector/runtime failures:
+ * it never trusts caller-supplied payloads, and it refuses the recorded run
+ * unless miner, intent, settlement, screening linkage, and subject evidence all
+ * match the current fixture.
+ */
+export function stepEvidenceFromRecordedRun(
+  recordedRun: unknown,
+  step: number,
+  parentMinerId: string,
+  parentIntent: string,
+  screenMinerId: string,
+  screenIntent: string,
+  subjectName: string,
+): StepEvidence {
+  const data = getPath(recordedRun, 'data') as JsonObject | undefined;
+  const artifactRows = data?.artifactData;
+  const artifact = Array.isArray(artifactRows)
+    ? (artifactRows.find((row) => getPath(row, 'type') === 'telegraph.signal') as JsonObject | undefined)
+    : undefined;
+  const artifactData = artifact?.data as JsonObject | undefined;
+  const bundle = artifactData?.evidenceBundle as JsonObject | undefined;
+  const responseData = getPath(artifactData, 'signal.data');
+  const errors: string[] = [];
+  if (!data || typeof data.id !== 'string') errors.push('recorded run missing id');
+  if (!artifactData) errors.push('recorded run missing telegraph signal artifact');
+  if (!bundle) errors.push('recorded run missing evidence bundle');
+  if (responseData === undefined || responseData === null) errors.push('recorded run missing parent response');
+  if (getPath(artifactData, 'miner.id') !== parentMinerId) errors.push('parent miner mismatch');
+  if (getPath(artifactData, 'miner.intent') !== parentIntent) errors.push('parent intent mismatch');
+  if (getPath(artifactData, 'compliance.screeningMinerId') !== screenMinerId) {
+    errors.push('screen miner mismatch');
+  }
+  if (getPath(artifactData, 'compliance.intent') !== screenIntent) errors.push('screen intent mismatch');
+  if (getPath(bundle, 'settlement.status') !== 'settled') errors.push('recorded parent not settled');
+  if (getPath(bundle, 'settlement.minerId') !== parentMinerId) errors.push('settlement miner mismatch');
+  if (getPath(bundle, 'settlement.intent') !== parentIntent) errors.push('settlement intent mismatch');
+  if (data?.id && getPath(bundle, 'gate.runId') !== data.id) errors.push('gate/run linkage mismatch');
+  if (data?.id && getPath(bundle, 'settlement.runId') !== data.id) {
+    errors.push('settlement/run linkage mismatch');
+  }
+  const screeningRunId = firstString(getPath(artifactData, 'compliance.screeningRunId'));
+  if (!screeningRunId) errors.push('screening run missing');
+  if (errors.length > 0) {
+    throw new Error(`recorded step-${step} run is not reusable: ${errors.join('; ')}`);
+  }
+
+  const latencyParts = [
+    getPath(artifactData, 'compliance.latencyMs'),
+    getPath(artifactData, 'latencyMs'),
+  ].filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
+  return {
+    step,
+    screenMinerId: firstString(getPath(artifactData, 'compliance.screeningMinerId')),
+    verdict: firstString(getPath(artifactData, 'compliance.verdict')),
+    providerVerdict: firstString(getPath(artifactData, 'compliance.providerVerdict')),
+    status: 'approved',
+    blocked: false,
+    reviewRequired: false,
+    pendingAction: null,
+    screeningRunId: screeningRunId ?? null,
+    gateRunId: (getPath(bundle, 'gate.runId') as string | null) ?? null,
+    parentRunId: (getPath(bundle, 'settlement.runId') as string | null) ?? null,
+    evidenceHash: firstString(bundle?.evidenceHash),
+    costUsd: usd(getPath(bundle, 'costs.totalUsd')),
+    latencyMs: latencyParts.reduce((sum, value) => sum + value, 0),
+    settlementStatus: firstString(getPath(bundle, 'settlement.status')),
+    settlementTransfer: bundle?.settlementTransfer as StepEvidence['settlementTransfer'] | undefined,
+    parentPurchased: true,
+    spendGuardBlocked: false,
+    settlementGuardBlocked: false,
+    parentRiskSignals: supplierParentRiskSignals(parentMinerId, responseData, subjectName),
+    parentResponse: responseData,
+  };
+}
+
 async function runEvidencePhase(params: {
   casesFile: DiligenceCasesFile;
   diligenceCase: DiligenceCase;
   mandateId: string;
   spend: SpendTracker;
+  resumeStep1RunId?: string;
   dryRun: boolean;
 }): Promise<{
   evidence: DiligenceEvidence;
@@ -642,25 +737,49 @@ async function runEvidencePhase(params: {
     return { evidence, plannedBodies };
   }
 
-  if (!spend.tryReserve()) return { evidence, skipped: 'spend cap', plannedBodies };
   const started1 = Date.now();
   let step1: StepEvidence;
-  try {
-    const response = await apiRequest('compliant-call', step1Body);
-    step1 = stepEvidenceFrom(
-      response,
-      1,
-      Date.now() - started1,
-      specialists.registry.minerId,
-      supplier.name,
-    );
-  } catch (error) {
-    step1 = {
-      step: 1,
-      parentPurchased: false,
-      latencyMs: Date.now() - started1,
-      error: error instanceof Error ? error.message : String(error),
-    };
+  if (params.resumeStep1RunId) {
+    try {
+      const recorded = await apiGetRequest(
+        `cre/runs/${encodeURIComponent(params.resumeStep1RunId)}`,
+      );
+      step1 = stepEvidenceFromRecordedRun(
+        recorded,
+        1,
+        specialists.registry.minerId,
+        specialists.registry.intent,
+        specialists.screenA.minerId,
+        specialists.screenA.intent,
+        supplier.name,
+      );
+    } catch (error) {
+      step1 = {
+        step: 1,
+        parentPurchased: false,
+        latencyMs: Date.now() - started1,
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+  } else {
+    if (!spend.tryReserve()) return { evidence, skipped: 'spend cap', plannedBodies };
+    try {
+      const response = await apiRequest('compliant-call', step1Body);
+      step1 = stepEvidenceFrom(
+        response,
+        1,
+        Date.now() - started1,
+        specialists.registry.minerId,
+        supplier.name,
+      );
+    } catch (error) {
+      step1 = {
+        step: 1,
+        parentPurchased: false,
+        latencyMs: Date.now() - started1,
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
   }
   evidence.steps.push(step1);
   evidence.specialistSpendUsd += step1.costUsd ?? 0;
@@ -849,6 +968,7 @@ interface CliOptions {
   maxSpendUsd: number;
   maxGovernedInputBytes: number;
   mandateId: string;
+  resumeStep1RunId?: string;
   dryRun: boolean;
   help: boolean;
 }
@@ -880,6 +1000,7 @@ function parseArgs(argv: string[]): CliOptions {
       options.maxGovernedInputBytes = value;
     }
     else if (arg === '--mandate-id') options.mandateId = argv[++i];
+    else if (arg === '--resume-step1-run') options.resumeStep1RunId = argv[++i];
     else if (arg === '--report-id') options.reportId = argv[++i];
     else if (arg === '--public-out') options.publicOut = argv[++i];
     else if (arg === '--settlement-payee' || arg === '--settlement-amount-usd')
@@ -908,6 +1029,9 @@ Options:
                         bound, not a token/USD or baseline cap. Oversized cases
                         hold with evidence_too_large and suppress all model I/O.
   --mandate-id <id>     Mandate id on paid calls (default ${DEFAULT_MANDATE_ID})
+  --resume-step1-run <id>
+                        Reuse an already settled workspace CRE step-1 run instead
+                        of buying it again; only the missing second step is bought
   --report-id <id>      Public report id (default supplier-diligence)
   --public-out <path>   Write the redacted public report JSON
   --dry-run             Validate fixture and print planned request bodies
@@ -1257,12 +1381,19 @@ export async function main(argv: string[] = process.argv.slice(2)) {
   const casesFileHash = sha256CanonicalJson(casesRaw);
   let cases = casesRaw.cases;
   if (options.only) cases = cases.filter((item) => options.only!.has(item.id));
+  if (options.resumeStep1RunId && cases.length !== 1) {
+    throw new Error('--resume-step1-run requires exactly one selected case');
+  }
 
   const models = modelConfigsFromEnv(process.env);
   const spend = new SpendTracker(options.maxSpendUsd);
 
   if (!options.dryRun && !process.env.COGNIVERN_TOKEN && !process.env.COGNIVERN_API_KEY) {
     throw new Error('Set COGNIVERN_TOKEN or COGNIVERN_API_KEY, or use --dry-run');
+  }
+
+  if (!options.dryRun && options.resumeStep1RunId && !spend.tryReserve()) {
+    throw new Error('specialist spend cap cannot account for the already purchased resumed step-1 call');
   }
 
   const caseResults: CaseResult[] = [];
@@ -1272,6 +1403,7 @@ export async function main(argv: string[] = process.argv.slice(2)) {
       diligenceCase,
       mandateId: options.mandateId,
       spend,
+      resumeStep1RunId: options.resumeStep1RunId,
       dryRun: options.dryRun,
     });
 
@@ -1414,6 +1546,7 @@ export async function main(argv: string[] = process.argv.slice(2)) {
       dryRun: options.dryRun,
       startedAt: new Date().toISOString(),
       mandateId: options.mandateId,
+      resumeStep1RunId: options.resumeStep1RunId ?? null,
       spendCapUsd: options.maxSpendUsd,
       maxGovernedInputBytes: options.maxGovernedInputBytes,
       casesFileHash,
