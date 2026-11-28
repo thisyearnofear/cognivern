@@ -50,7 +50,7 @@
         "type": "entity",
         "country": "DE",
         "paymentUsd": 48000,
-        "paymentRail": "SEPA credit transfer"
+        "paymentRail": "SWIFT wire"
       },
       "expectedDecision": "proceed",
       "groundTruth": {

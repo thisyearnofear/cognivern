@@ -1159,7 +1159,7 @@ describe('collector main boundaries', () => {
       type: 'entity',
       country: 'DE',
       paymentUsd: 48000,
-      paymentRail: 'SEPA credit transfer',
+      paymentRail: 'SWIFT wire',
     };
     const expectedPrompt = governedPrompt(siemens, [
       step({ step: 1, screenMinerId: '7310099', parentResponse: registryPayload() }),
@@ -1189,7 +1189,7 @@ describe('collector main boundaries', () => {
       type: 'entity',
       country: 'DE',
       paymentUsd: 48000,
-      paymentRail: 'SEPA credit transfer',
+      paymentRail: 'SWIFT wire',
     };
     const expectedPrompt = governedPrompt(siemens, [
       step({ step: 1, screenMinerId: '7310099', parentResponse: registryPayload() }),

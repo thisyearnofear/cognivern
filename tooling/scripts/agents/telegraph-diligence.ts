@@ -692,6 +692,7 @@ async function runEvidencePhase(params: {
   mandateId: string;
   spend: SpendTracker;
   resumeStep1RunId?: string;
+  resumeStep2RunId?: string;
   dryRun: boolean;
 }): Promise<{
   evidence: DiligenceEvidence;
@@ -800,25 +801,49 @@ async function runEvidencePhase(params: {
     evidence.step2Expected = true;
     const step2Body = step2BodyFor(step1.screeningRunId ?? null);
     plannedBodies.push({ body: step2Body });
-    if (!spend.tryReserve()) return { evidence, skipped: 'spend cap', plannedBodies };
     const started2 = Date.now();
     let step2: StepEvidence;
-    try {
-      const response = await apiRequest('compliant-call', step2Body);
-      step2 = stepEvidenceFrom(
-        response,
-        2,
-        Date.now() - started2,
-        specialists.vendorVerify.minerId,
-        supplier.name,
-      );
-    } catch (error) {
-      step2 = {
-        step: 2,
-        parentPurchased: false,
-        latencyMs: Date.now() - started2,
-        error: error instanceof Error ? error.message : String(error),
-      };
+    if (params.resumeStep2RunId) {
+      try {
+        const recorded = await apiGetRequest(
+          `cre/runs/${encodeURIComponent(params.resumeStep2RunId)}`,
+        );
+        step2 = stepEvidenceFromRecordedRun(
+          recorded,
+          2,
+          specialists.vendorVerify.minerId,
+          specialists.vendorVerify.intent,
+          specialists.screenB.minerId,
+          specialists.screenB.intent,
+          supplier.name,
+        );
+      } catch (error) {
+        step2 = {
+          step: 2,
+          parentPurchased: false,
+          latencyMs: Date.now() - started2,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
+    } else {
+      if (!spend.tryReserve()) return { evidence, skipped: 'spend cap', plannedBodies };
+      try {
+        const response = await apiRequest('compliant-call', step2Body);
+        step2 = stepEvidenceFrom(
+          response,
+          2,
+          Date.now() - started2,
+          specialists.vendorVerify.minerId,
+          supplier.name,
+        );
+      } catch (error) {
+        step2 = {
+          step: 2,
+          parentPurchased: false,
+          latencyMs: Date.now() - started2,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
     }
     evidence.steps.push(step2);
     evidence.specialistSpendUsd += step2.costUsd ?? 0;
@@ -851,6 +876,8 @@ interface ModelCallOutcome {
   responseHash?: string;
   error?: string;
   errored?: boolean;
+  attempts?: number;
+  transientErrors?: string[];
 }
 
 /** Exact message shape used for both byte counting and dispatch — one
@@ -862,7 +889,7 @@ export function modelMessages(prompt: string) {
   ];
 }
 
-async function callModel(
+async function callModelOnce(
   config: ModelConfig,
   userPrompt: string,
   viaGateway: boolean,
@@ -916,6 +943,50 @@ async function callModel(
       error: error instanceof Error ? error.message : String(error),
     };
   }
+}
+
+function transientModelError(error: string | undefined): boolean {
+  if (!error) return false;
+  const status = /^HTTP (\d+)/.exec(error)?.[1];
+  if (status) {
+    const code = Number(status);
+    return code === 408 || code === 409 || code === 425 || code === 429 || code >= 500;
+  }
+  return /fetch failed|network|socket|timeout|econnreset|econnrefused/i.test(error);
+}
+
+/**
+ * One bounded retry absorbs transient provider/network failures without
+ * turning a temporary 503 into a false model judgement. Auth and schema
+ * failures are not retried. The final row records attempt count and transient
+ * error history; token/cost fields describe the final successful response,
+ * so unset pricing still means exact USD cost is unknown.
+ */
+async function callModel(
+  config: ModelConfig,
+  userPrompt: string,
+  viaGateway: boolean,
+): Promise<ModelCallOutcome> {
+  const transientErrors: string[] = [];
+  let last: ModelCallOutcome | null = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const outcome = await callModelOnce(config, userPrompt, viaGateway);
+    last = outcome;
+    if (!outcome.errored || !transientModelError(outcome.error)) {
+      return {
+        ...outcome,
+        attempts: attempt,
+        ...(transientErrors.length > 0 ? { transientErrors } : {}),
+      };
+    }
+    transientErrors.push(outcome.error ?? 'unknown transient model error');
+    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 750));
+  }
+  return {
+    ...(last as ModelCallOutcome),
+    attempts: 2,
+    transientErrors,
+  };
 }
 
 function validateCasesFile(parsed: DiligenceCasesFile): void {
@@ -1001,6 +1072,7 @@ function parseArgs(argv: string[]): CliOptions {
     }
     else if (arg === '--mandate-id') options.mandateId = argv[++i];
     else if (arg === '--resume-step1-run') options.resumeStep1RunId = argv[++i];
+    else if (arg === '--resume-step2-run') options.resumeStep2RunId = argv[++i];
     else if (arg === '--report-id') options.reportId = argv[++i];
     else if (arg === '--public-out') options.publicOut = argv[++i];
     else if (arg === '--settlement-payee' || arg === '--settlement-amount-usd')
@@ -1032,6 +1104,10 @@ Options:
   --resume-step1-run <id>
                         Reuse an already settled workspace CRE step-1 run instead
                         of buying it again; only the missing second step is bought
+  --resume-step2-run <id>
+                        Reuse an already settled workspace CRE step-2 run instead
+                        of buying it again; with both resume flags only model
+                        evaluations are rerun and no specialist spend occurs
   --report-id <id>      Public report id (default supplier-diligence)
   --public-out <path>   Write the redacted public report JSON
   --dry-run             Validate fixture and print planned request bodies
@@ -1051,6 +1127,8 @@ export interface PerModelResult {
     responseHash?: string;
     error?: string;
     skipped?: string;
+    attempts?: number;
+    transientErrors?: string[];
   };
   governed: {
     modelDecision: Decision | 'unparseable' | null;
@@ -1064,6 +1142,8 @@ export interface PerModelResult {
     latencyMs?: number;
     responseHash?: string;
     error?: string;
+    attempts?: number;
+    transientErrors?: string[];
   };
   decisionChanged: boolean;
 }
@@ -1381,8 +1461,11 @@ export async function main(argv: string[] = process.argv.slice(2)) {
   const casesFileHash = sha256CanonicalJson(casesRaw);
   let cases = casesRaw.cases;
   if (options.only) cases = cases.filter((item) => options.only!.has(item.id));
-  if (options.resumeStep1RunId && cases.length !== 1) {
-    throw new Error('--resume-step1-run requires exactly one selected case');
+  if ((options.resumeStep1RunId || options.resumeStep2RunId) && cases.length !== 1) {
+    throw new Error('resume options require exactly one selected case');
+  }
+  if (options.resumeStep2RunId && !options.resumeStep1RunId) {
+    throw new Error('--resume-step2-run requires --resume-step1-run');
   }
 
   const models = modelConfigsFromEnv(process.env);
@@ -1404,6 +1487,7 @@ export async function main(argv: string[] = process.argv.slice(2)) {
       mandateId: options.mandateId,
       spend,
       resumeStep1RunId: options.resumeStep1RunId,
+      resumeStep2RunId: options.resumeStep2RunId,
       dryRun: options.dryRun,
     });
 
@@ -1482,6 +1566,8 @@ export async function main(argv: string[] = process.argv.slice(2)) {
         latencyMs: alone.latencyMs,
         responseHash: alone.responseHash,
         error: alone.error,
+        attempts: alone.attempts,
+        transientErrors: alone.transientErrors,
       };
 
       // The governed synthesis call only costs tokens when the gate has not
@@ -1506,6 +1592,8 @@ export async function main(argv: string[] = process.argv.slice(2)) {
         latencyMs: governedCall?.latencyMs,
         responseHash: governedCall?.responseHash,
         error: governedCall?.error,
+        attempts: governedCall?.attempts,
+        transientErrors: governedCall?.transientErrors,
       };
 
       perModel.push({
@@ -1547,6 +1635,7 @@ export async function main(argv: string[] = process.argv.slice(2)) {
       startedAt: new Date().toISOString(),
       mandateId: options.mandateId,
       resumeStep1RunId: options.resumeStep1RunId ?? null,
+      resumeStep2RunId: options.resumeStep2RunId ?? null,
       spendCapUsd: options.maxSpendUsd,
       maxGovernedInputBytes: options.maxGovernedInputBytes,
       casesFileHash,
