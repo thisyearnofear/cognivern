@@ -153,6 +153,7 @@ tooling/scripts/hackathon/*.png
 
 # ── Private operations docs ─────────────────────────────────────────
 docs/OPS.md
+docs/FUNDING_INTERNAL.md
 
 # ── Root-level overrides (use config/ versions) ────────────────────
 /ecosystem.config.cjs
@@ -190,6 +191,15 @@ cognivern-signoz-trailer/
 
 # lexsi public HF staging (built artifacts uploaded to HF; not source)
 /lexsi/hf_public/
+
+# Bulky regenerable Lexsi training/eval payloads. These paths may exist in a
+# local private research checkout; do not accidentally add them to public main.
+/lexsi/colab/training_confirmatory_v1/**/sft_*.jsonl
+/lexsi/colab/training_confirmatory_v1/**/split_audit/
+/lexsi/results/**/sft_pilot_messages_only.jsonl
+/lexsi/results/mainscale-calibration/devcore-base-cache/
+/lexsi/results/confirmatory-matrix/
+/lexsi/results/confirmatory-matrix-logs/
 
 # lexsi SFT datasets are submission artifacts (small, needed for repro)
 !/lexsi/data/

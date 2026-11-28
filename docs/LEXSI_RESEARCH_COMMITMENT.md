@@ -1,0 +1,49 @@
+# Lexsi research integrity commitment
+
+Status: **hash-only public commitment**, recorded 2026-11-28. The detailed
+research bundle is intentionally withheld pending completion and review of the
+corresponding experiment. This document is not a pre-registration disclosure;
+it is a timestamped integrity commitment that allows the later artifact release
+to be checked against hashes fixed before confirmatory execution.
+
+No method details, endpoints, results, or experiment design are disclosed here.
+
+## Committed object hashes
+
+Private research branch tip:
+
+```text
+d7dbe0dc96c2737735ae0a2b94cff3e28884c8dc
+```
+
+Private research branch tree:
+
+```text
+a78cca75690d153cedc282cf7255c3d9110b8013
+```
+
+Commits included in the private bundle:
+
+```text
+0b163b50692859e7d749be8291482c8ed0eda276
+40c0c130119277aaed4e61a0a5ea687e08bee4f9
+2a084e070b766d4c4ad25dcc580403da912b23fd
+d7dbe0dc96c2737735ae0a2b94cff3e28884c8dc
+```
+
+Key file SHA-256 digests:
+
+```text
+lexsi/config/heldout_preregistration_draft.json
+281c9982ef1227d3ff612569ac4ced0e04eb38efbe6accfc7035a2282b80a633
+
+lexsi/modal_heldout_pilot.py
+fb2054c33bf12f5cc8b1b22ce11e1ce32043a37724cb931b1f2d71a6755bb718
+
+lexsi/colab/staging_confirmatory_v1/eval_suite_confirmatory_v1.jsonl
+1aef53f0bd546e5bfb251d9b37b833398d7e6d33587e30dec5fc7f80733370dd
+```
+
+If these artifacts are later published, the published commit and file bytes
+should reproduce these hashes. A mismatch means the artifact was changed after
+this commitment or is not the artifact being referenced.
