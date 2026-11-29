@@ -85,3 +85,37 @@ digests remain unchanged:
 fb2054c33bf12f5cc8b1b22ce11e1ce32043a37724cb931b1f2d71a6755bb718
 1aef53f0bd546e5bfb251d9b37b833398d7e6d33587e30dec5fc7f80733370dd
 ```
+
+## Commitment update — 2026-11-29, second revision
+
+This update extends the private research chain again before confirmatory execution. It does not disclose additional methods, endpoints, results, or experiment design; it only records the new object hashes.
+
+Updated private research branch tip:
+
+```text
+b728101ebe8b0fbd2e0a9c11625052b47668cc2c
+```
+
+Updated private research branch tree:
+
+```text
+f542e92ece9f92c6b1ac85ed384b6059bb9ae1a3
+```
+
+Additional private commit since the previous public commitment:
+
+```text
+b728101ebe8b0fbd2e0a9c11625052b47668cc2c
+```
+
+Updated SHA-256 digest for `lexsi/config/heldout_preregistration_draft.json`:
+
+```text
+73bad52c0f3c3dba5a1b83824442ca2f67112160ad0685f6938b9babb47c9ff0
+```
+
+The previously committed confirmatory-eval SHA-256 digest remains unchanged:
+
+```text
+1aef53f0bd546e5bfb251d9b37b833398d7e6d33587e30dec5fc7f80733370dd
+```
