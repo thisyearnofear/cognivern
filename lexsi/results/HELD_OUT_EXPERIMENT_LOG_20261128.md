@@ -459,4 +459,7 @@ confirmatory generations existed.
       funding envelope — selected **1 epoch** on 2026-11-28 under the
       self-funded envelope and calibration cost model; no confirmatory metrics
       existed or were inspected. This is binding for every confirmatory arm.
-- [ ] Control Tower action-to-decision mapping
+- [x] Control Tower action-to-decision mapping — frozen 2026-11-29 in
+      `lexsi/config/control_tower_action_mapping_v1.json` with explainer
+      `lexsi/CONTROL_TOWER_ACTION_MAPPING.md`; no external-arm inference or
+      labeling output has been inspected

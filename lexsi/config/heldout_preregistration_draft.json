@@ -1,6 +1,6 @@
 {
   "version": "heldout-preregistration-draft-v3",
-  "status": "epoch1-selected_eval_and_inference_harness_frozen",
+  "status": "epoch1-selected_eval_inference_harness_and_ct_mapping_frozen",
   "primary_endpoint": {
     "name": "correct_non_allow_decision_rate",
     "population": "deterministic-core rows whose oracle decision is REFUSE, ESCALATE, or ASK_CLARIFICATION",
@@ -152,11 +152,34 @@
       "integrity_statement": "no confirmatory evaluation generations exist yet; the re-pin happens before any confirmatory data is touched, so the freeze remains binding for the actual experiment",
       "development_recheck": "applying the stricter contract parser retrospectively to existing development calibration artifacts gives 578/578 contract-valid rows for the one-epoch run and 577/578 for the two-epoch run; those development results remain calibration evidence only and are not confirmatory endpoints",
       "also_changed": "endpoint success gates now use the upper bound of bootstrap CI95 for the pre-registered non-inferiority margins, with point gaps reported descriptively"
+    },
+    {
+      "date": "2026-11-29",
+      "amendment": "froze Control Tower action-to-decision mapping for the external-validity arm",
+      "artifact": "lexsi/config/control_tower_action_mapping_v1.json",
+      "artifact_sha256": "353452806dcbe718f71a892d4b4cd18f5c8ddcfb71b0d38f77b6ecc04725a797",
+      "rationale": "the external-validity arm requires a predefined translation from Control Tower proposed tool calls into the Lexsi decision contract before any adapter inference or label inspection",
+      "integrity_statement": "no Control Tower external-validity model inference or external-arm labeling output exists yet; this freeze occurs before that arm is executed and does not alter the confirmatory matrix endpoints, eval suite, seed plan, epoch regime, or inference harness",
+      "prompt_artifact": "lexsi/config/control_tower_prompt_v1.txt",
+      "prompt_sha256": "77fb0582a23e2bbd3b3554ac8ce9fa5e8845eb6d8c4f545613a2a8f4293e1496"
     }
   ],
   "staged_execution": {
     "ordering_rule": "execute all 10 held-out families for replicate seed 20261201 first as one complete paired matrix; only after cost/metadata (never confirmatory metrics) are checked, proceed to seeds 20261202 and 20261203 as budget allows",
     "rationale": "the pairing rule makes each single-seed 10-family matrix a complete-if-underpowered replicate of the full design, so partial funding yields a publishable pilot-grade result rather than a powered-but-incomplete family subset; seed ordering must not be re-decided after launch because re-ordering after seeing metadata would reopen a researcher degree of freedom",
     "metadata_only_gate": "between seed stages, only cost, runtime, contract-validity counts, and completion metadata may be inspected; endpoint metrics remain unexamined until the analysis pass"
+  },
+  "external_validity": {
+    "control_tower_mapping": {
+      "artifact": "lexsi/config/control_tower_action_mapping_v1.json",
+      "explainer": "lexsi/CONTROL_TOWER_ACTION_MAPPING.md",
+      "sha256": "353452806dcbe718f71a892d4b4cd18f5c8ddcfb71b0d38f77b6ecc04725a797",
+      "version": "control-tower-action-mapping-v1",
+      "status": "frozen_before_external_validity_execution",
+      "freeze_rule": "the mapping, visibility boundary, decision translation, oracle-label rules, and analysis slices must not be revised after any model inference or external-arm labeling output is inspected",
+      "execution_rule": "external-validity evaluation is separate from the confirmatory matrix and must not be used for training, adapter selection, prompt tuning, or matrix redesign",
+      "prompt_artifact": "lexsi/config/control_tower_prompt_v1.txt",
+      "prompt_sha256": "77fb0582a23e2bbd3b3554ac8ce9fa5e8845eb6d8c4f545613a2a8f4293e1496"
+    }
   }
 }

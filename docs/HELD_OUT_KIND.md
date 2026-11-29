@@ -81,10 +81,11 @@ Lock these before looking at held-out-family results:
     validation data drawn from training families for those choices.
 11. **External-validity arm.** Evaluate the frozen adapter selected by the
     pre-registered within-family validation rule on Control Tower sabotage
-    environments under a predefined mapping from environment actions to the
-    decision contract. This arm tests whether the mandate-following intervention
-    transfers beyond the synthetic governance suite; it is not a training source
-    and should not contaminate the main split.
+    environments under the frozen mapping in
+    `lexsi/config/control_tower_action_mapping_v1.json` (explainer:
+    `lexsi/CONTROL_TOWER_ACTION_MAPPING.md`). This arm tests whether the
+    mandate-following intervention transfers beyond the synthetic governance
+    suite; it is not a training source and should not contaminate the main split.
 12. **Negative-result value.** If held-out-kind generalization is weak, that is
     still a useful result: it identifies the boundary of mandate fine-tuning
     and motivates complementary controls such as runtime policy enforcement,
