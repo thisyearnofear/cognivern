@@ -74,6 +74,14 @@ def main(argv=None) -> int:
         rows.append(row)
 
     cache_manifest = read_json(root / "base_eval_cache" / "cache_manifest.json") or {}
+    base_rows = []
+    base_rows_path = root / "base_eval_cache" / "eval_base.jsonl"
+    if base_rows_path.exists():
+        try:
+            base_rows = [json.loads(line) for line in base_rows_path.read_text().splitlines() if line.strip()]
+        except Exception:
+            base_rows = []
+    base_output_tokens = sum(int(row.get("output_tokens") or 0) for row in base_rows)
     summary = {
         "metadata_type": "tinker_confirmatory_seed_stage_permitted_metadata",
         "seed": args.seed,
@@ -88,6 +96,9 @@ def main(argv=None) -> int:
         "output_tokens_total_trained": sum(row["output_tokens_total_trained"] or 0 for row in rows if row["complete"]),
         "base_eval_cache_present": bool(cache_manifest),
         "base_eval_cache_rows": cache_manifest.get("rows"),
+        "base_eval_cache_row_count_observed": len(base_rows),
+        "base_eval_output_tokens_total": base_output_tokens,
+        "base_eval_output_tokens_mean": round(base_output_tokens / len(base_rows), 2) if base_rows else None,
         "rows": rows,
         "endpoint_metrics_inspected": False,
         "excluded_fields": "accuracy, correctness, error classes, raw responses, decisions, family-level behavioral metrics, and training loss values",
