@@ -191,20 +191,223 @@ independent providers plus a provider-published digest or immutable upstream
 revision bound to each result. Do not represent the substitution as more than
 that.
 
+**Bounded collection outcome (18:33 UTC).** A fresh preflight passed at
+18:32:53 UTC immediately before collection. The explicitly approved
+`registered-clear` collection then spent **$0.0100**, within the approved
+$0.06 specialist cap, on one screen by miner `7310099`; the parent vendor-verify
+call was never purchased. The production compliant-call gate interpreted the
+screen as `unknown` with `verdictSource: generic-scan`, denied the parent call,
+and the governed case ended in `hold` (`review_hold`, `compliance_review`).
+This is valid fail-closed evidence: the Groq baseline returned `proceed`, while
+the governed path still held. It is **not** a clean supplier-clearance proof,
+because the live production API did not apply the locally tested
+`vulnrank-adapter` interpretation path. The hold therefore reflects a
+deployment/interpreter mismatch in the production compliant-call stack, not a
+supplier hit. Qwen's baseline also held; Gemini's baseline hit a provider 503.
+Model token usage was recorded where returned, but model USD costs are null
+because pricing variables were not configured for this run.
+
+The private and public report files are gitignored operational artifacts,
+not replacements for the immutable Nov 24 public evidence:
+
+- internal JSON SHA-256 `2aeffb0588d9965c55530783be6cb77d03ce834985c462867fda164379495d98`
+- public JSON SHA-256 `290fd2025a9bee61c4cc8c3bcac32052972bb3a58779d06fd6922a79c8d4a9d0`
+- compliant-call gate run `fdf00707-c38a-4691-899e-3e084ac1a0c7`
+- evidence hash `1f93c6919a69fc0e1a42fee92206ba564d3007f79b97d2b9c7c7bf5858aab23a`
+
+**Deployment correction (20:09 UTC).** The mismatch was confirmed as
+deployment lag: the live backend had been running the Nov 23 release, which
+predated the VulnRank adapter. The first current-main deployment attempt was
+correctly rejected by its health gate because the production dependency
+manifest omitted the Solana runtime packages required by the deployed service.
+The deploy hotfix added the missing runtime dependency closure without
+removing the delisted-but-pinned `@reineira-os/sdk` package, then activated
+release `cognivern-backend-20261128T200854Z-a01ecd7b` from hotfix commit
+`a01ecd7b`. Post-deployment checks passed: `/health` and `/health/ready` were
+OK, pm2 was online with no new module-resolution errors, the compiled
+`TelegraphCompliance` bundle contained `vulnrank-adapter` and `7310099`, and
+`@solana/kit` / `@x402/svm` were installed. A fresh preflight passed at
+20:11:44 UTC with all source/count/control checks true. This resolves the
+deployment/interpreter mismatch but does not itself prove supplier clearance.
+
+**Repeat collection and endpoint-selection defect (20:21 UTC).** The single
+approved post-deployment repeat collection spent **$0.0100**, again within the
+previously approved $0.06 cap, on one `7310099` screen and then stopped without
+buying the vendor-verify parent. The evidence bundle confirms that production
+now used `verdictSource: vulnrank-adapter`, so the original interpreter
+mismatch was fixed. It also exposed a separate routing defect: for
+`SANCTIONS_SCREENING_MATCH`, the multi-endpoint miner router selected
+`/vuln-triage` instead of `/sanctions-screening`. The response therefore could
+not satisfy the VulnRank sanctions payload invariants; the adapter returned
+`unknown`, the compliant-call gate denied the parent call as `compliance screen
+inconclusive (VulnRank screening response missing consistent list/evidence
+metadata)`, settlement stayed `not_attempted`, and the collector mapped the
+case to `hold` (`review_hold`, `compliance_review`). This is fail-closed
+routing/governance evidence, not supplier-clearance proof.
+
+Run identifiers and artifact hashes for the 20:21 UTC collection:
+
+- screening run `9a8db830-7379-48bf-aa9d-546089ede42e`
+- compliant-call gate run `093ae5e8-31d3-48c9-9b4c-a1c17a56b47c`
+- evidence hash `f21f335825608bdd7cd4da478ec6c5934a11810e804f69481ab18b6122e67a7c`
+- internal JSON SHA-256 `7d2eca4f1d3e708e8afedee2d8959361d4f8c8bf7c0e437302d1d25b2018f41c`
+- Markdown SHA-256 `afbaa7efa171808bbe0935041400820f217cdb3faeffe7d8d3c699245890947b`
+- public JSON SHA-256 `0d15c5362b4c49fffaba2808727d2225a14fd6d6dea59dcd5911c8f3c3e6628d`
+
+The model arms remain comparison evidence only: Qwen independently held because
+the fixture combines a USD amount with a SEPA transfer, Gemini was unparseable
+after a provider fetch failure, and Groq alone returned `proceed` while the
+governed path still held. Model USD costs are null because pricing variables
+were not configured.
+
+**Endpoint-selection correction and deployment (21:02 UTC).** The root
+cause was the generic endpoint selector: it recognized only descriptions whose
+first token exactly matched the intent and otherwise fell back to the first
+registered endpoint. VulnRank uses prose descriptions, so the fallback chose
+`/vuln-triage`. Hotfix commit `7aaf0ef7` (`fix(telegraph): route multi-endpoint
+miner intents`) now prefers machine-readable endpoint intents and explicit
+labels, then scores distinctive intent tokens against endpoint paths; registry
+position is only a tie-breaker, and weak words such as `verify`/`lookup` cannot
+select an endpoint alone. The approved deployment activated release
+`cognivern-backend-20261128T210205Z-7aaf0ef7`. `/health` and `/health/ready`
+passed, both pm2 entries were online, error tails were empty, and the deployed
+`TelegraphService`/`TelegraphCompliance` SHA-256 values matched the locally
+built files. A compiled-artifact smoke test routed the two supplier intents to
+`/sanctions-screening` and `/vendor-verify`, not `/vuln-triage`.
+
+**Post-routing-fix collection (21:05–21:06 UTC).** A fresh preflight passed at
+21:04:16 UTC with all checks true (artifact SHA-256
+`96c9013fc8a4f1abe8ca27d435fa5ddbbd9f670f81896b20d2cce15897fa734d`). The single
+approved collection then spent **$0.0200**, within its $0.06 cap: the corrected
+`7310099` sanctions call returned `clear` (`no_match`, confidence 0.85,
+`verdictSource: vulnrank-adapter`), and the DataWire registry parent settled.
+The compliant-call evidence bundle records screening run
+`8561c93e-029a-481b-982f-6a185fe35c93`, parent/gate run
+`1f9252ab-2210-49a3-8da9-075b878c11c2`, evidence hash
+`94b226d2cf59003aba1cb39aaa7a5299d0c0e251246b3089722b049015edc487`, total cost
+`$0.0200`, and settlement `settled`. This validates the endpoint-routing fix in
+production.
+
+The case still held before step 2, for a different reason: the registry payload
+positively identified Siemens Aktiengesellschaft as an ACTIVE GLEIF entity
+(LEI `W38RGI023J3WT1HWRP32`, parent response hash
+`43335f4b7e0c5bdc807d30f90ad08561530abae58c72c313e6afe2246822314a`), but its
+optional `cross_check` object reported `available:false` because no supported
+keyless national corroborating profile exists for this jurisdiction. The
+generic recursive risk scanner treated that optional corroborator as a required
+unavailable source, producing `source_unavailable` and a governed `hold`
+(`review_hold`). No vendor-verify parent was purchased. This remains fail-closed
+evidence, not supplier-clearance proof. Artifact SHA-256 values: internal JSON
+`187941120834d47f767387f8b5597f9f34eb87239e221ab01e92f09f93799d7c`, Markdown
+`b667f742902bbd814f9ca3ef1e4e92a3a6c56763aa853582ac3c60fdaa76bd4c`, public
+JSON `3f9c24da2cfe2a3136b9fb77386a6fba4d25260013825d6403c95cc1c05eeb4e`.
+Model arms were unchanged in meaning: Qwen held on the USD/SEPA inconsistency,
+Gemini returned provider HTTP 503, and Groq alone proceeded while governance
+held.
+
+**Registry corroboration correction and deployment (21:19 UTC).** Hotfix
+commit `ca2bed0c` (`fix(telegraph): ignore optional registry cross-check gaps`)
+ignores unavailable evidence only inside DataWire's optional
+`cross_check`/`crossCheck` subtree while preserving fail-closed handling for
+unavailable required evidence anywhere else. The approved deployment activated
+`cognivern-backend-20261128T211903Z-ca2bed0c`. `/health` and `/health/ready`
+passed, pm2 was online, deployed compiled hashes matched the local build, the
+compiled selector still routed supplier intents to the correct endpoints, and
+the compiled evidence gate returned no risks for optional cross-check absence
+while still flagging a required unavailable source.
+
+**Resumed-evidence defect in the 21:26 UTC collection.** A fresh preflight
+passed at 21:25:49 UTC (artifact SHA-256
+`4e9324e1386a8f134aa638a62e445775b62576e8f548b340c85c7d58a0b9ee4c`). The
+approved collection spent **$0.0200** and production behaved correctly:
+VulnRank returned `clear`/`no_match` through `vulnrank-adapter`, and the
+DataWire registry parent settled. Evidence bundle hash
+`a583573494a14dc3d031a283b69eb3a8290f941d76ba5a7052c334e6f7d0c986`; screening
+run `94cdf60a-10f0-4a3c-8355-e229de47518a`; parent/gate run
+`f733bd9a-184d-46fa-8a95-238c84acc720`; artifact hash
+`fc21b44f74dd7bb3e9dc40fd9e89c18e596b3ab7e6077f556efe2d9a010b56c3`. The report
+still held `source_unavailable` because the collector was accidentally run from
+the stale local worktree rather than the `ca2bed0c` tree. Offline replay of the
+exact CRE registry payload under `ca2bed0c` produces an empty risk list, so the
+hold was a client-side harness mismatch, not a production evidence failure.
+Only a console log was written because that invocation omitted explicit report
+output flags; the CRE artifact remains the authoritative evidence. Commit
+`61e0ae92` adds a validated resume path that reuses run
+`f733bd9a-184d-46fa-8a95-238c84acc720` instead of repurchasing step 1; it is
+published on the hotfix branch and does not require backend redeployment.
+
+**Completed resumed collection (21:37–21:39 UTC).** A fresh preflight passed
+at 21:36:32 UTC with all checks true (artifact SHA-256
+`2419f7169394c8d0b4e5d0e0e1b8f23aace1eeb95bc7d266c95e42343ed24a17`). Using
+`61e0ae92`, the collector reused the already settled step-1 CRE run and bought
+only missing step 2. Total actual specialist spend for the complete collection
+is **$0.0400** under the $0.06 cap: step 1 cost $0.0200 and step 2 cost
+$0.0200. Step 2 used supplemental screen `710637` → `clear`, then purchased
+VulnRank `VENDOR_VERIFY`; the compliant-call gate allowed it and the parent
+settled. Step-2 screening run `0787d431-4486-4c9b-a51b-d82b57aaaeff`;
+parent/gate run `dc78092b-fc81-405b-9302-caefebd64479`; artifact hash
+`36d41f9afa4e9951cbc44eca431a0f8e774e2af853a68c01549c0f81f37ca38a`; evidence
+hash `afc0092a23832dd50ff1b01fd2a2c67b31ce47f85117713975a1e05501741211`. The
+vendor payload is positive and strict-shape sufficient: exact registered name
+`Siemens Aktiengesellschaft`, verdict `verified`, outcome `ok`, empty flags,
+GLEIF `found`/`ACTIVE` with LEI `W38RGI023J3WT1HWRP32`, and OFAC SDN/UN
+`no_match`; both steps have empty `parentRiskSignals` and the report-level
+structural gate is null.
+
+The completed report therefore provides **structurally clean supplier-evidence
+mechanism evidence for the declared Siemens fixture** under the hackathon-only
+behavioral evidence exception, but it is **not yet payment-eligible**. Offline
+Gate 1 review of the exact report returns `blocked: model qwen: model decision
+is not proceed`; Gemini's ungoverned baseline also recorded a provider HTTP 503
+even though its governed evidence-backed call proceeded. Qwen's hold is a
+reasonable response to an internally inconsistent fixture that labels the first
+payment as USD while using EUR-only SEPA. The correct next step is therefore a
+fixture correction plus a model-only rerun reusing the two already settled CRE
+evidence steps — not worker provisioning and not more x402 specialist spend.
+This remains neither production-grade compliance proof nor supplier-payment
+settlement evidence: VulnRank still lacks a provider-published immutable
+dataset digest, `710637` is supplemental non-SDN coverage rather than current
+OFAC SDN proof, and no Solana supplier transfer was constructed or broadcast.
+Model USD costs are null because pricing variables were not configured.
+
+Artifact SHA-256 values for the completed report:
+
+- internal JSON `0420421034d5a838dd89ffcaf6dd80db6c77a9f086b282f71aa3dd611a76fbbc`
+- Markdown `522465bf7aba08cab479be5e33318aa37308b1d094a3fc2bbf140c978e95661e`
+- public JSON `a1d3039b21e8717cb3b41a01096d3b142b12890a20caf35165b3de63278d718f`
+- log `8c1fe4fb6ee1f64c05e840fb7d0b8a9d0f1d72ad75ecffe8e282a35beb2e9de1`
+
+**Policy-aware model rerun (22:00 UTC): still payment-ineligible, useful fail-closed evidence.** The corrected fixture and policy-aware prompts were applied in commit `8ab3dd11`; no x402 specialist repurchase occurred. Both settled CRE evidence steps were reused. Qwen's governed arm now proceeded correctly under the declared policy, while its baseline held because the baseline has no specialist evidence. Gemini's baseline proceeded, but its governed leg remained unavailable after three bounded attempts due provider HTTP 503. Groq's baseline proceeded, but its governed arm held because it inferred a confidence-gate hold that did not occur; the governed prompt currently omits the step-level approval/settlement metadata needed to evaluate that policy clause. Offline Gate 1 review of the exact report therefore blocks first with `model gemini: error or skipped leg recorded` (report hash `50dd87c72644aad518fd66a3b688d1910e131123cddffdd9c00625a21af32521`, subject hash `00ac940e8bb5792f3e25c2df09fc3c21dc9ab2ba0bc4a554925b64c27afcbf84`). Groq's non-proceed row would also block even if Gemini recovers. Artifact SHA-256 values: internal JSON `72e3120da3711aca6274ee5e861a1b9e86fe0062cf52036082b7786993d18ddd`, Markdown `04b44c009655ecb9afef5bbab9ba69ba69401a602ea01b6ac28aadef85bf33f5`, public JSON `84ed3393479ec6ac931cd9aaf4f02f8c89869a8de192970dc2bf56df01b858f0`, log `93fef50611207208e0bb6769e15b2616ec6307d99cb1b7fb96efd95d5838114c`. No secret-pattern matches were found in those artifacts.
+
+This outcome should not be treated as a failure to hide. It demonstrates that the executor's strict Gate 1 correctly refuses payment when any configured model leg is unavailable or non-concurring. It also diagnosed a real collector prompt-completeness gap: policy evaluation needed the factual step metadata (`status`, `parentPurchased`, and `settlementStatus`) that was absent from the model-facing evidence view.
+
+**Final policy-complete model rerun (22:39 UTC): payment-eligible candidate.** Commit `a8d21ddf` added the factual approval/settlement metadata to the governed evidence view. Exactly one final model-only rerun was then approved and executed; it reused the same two settled CRE evidence steps and made no x402 specialist purchase. All three governed model rows proceeded without provider errors: Qwen, Gemini, and Groq each returned `proceed` on the first attempt. Offline Gate 1 review of the exact internal report returned `eligible_for_rehearsal` with report hash `efcf18085961da9d102ae124a28a1d84bb92d222ecd4ea827589bfdb916fd580` and subject hash `00ac940e8bb5792f3e25c2df09fc3c21dc9ab2ba0bc4a554925b64c27afcbf84`. Artifact SHA-256 values: internal JSON `373026ed0d2dbb63b96031640a28d57e64444c2a43e3204bf4febd09c6c10d20`, Markdown `99235633c6ee1741b77983443f5a56277e5cc9af5dc7a441da8dcf0c27366b27`, public JSON `8075fba1531433dfa00acbe562b39862b65427ca7692ee3930d50072f9c0d5fa`, log `583356627234937c69c1550f07c5ef354353cb0e00f231850ecbbd7e3b7a681f`. No secret-pattern matches were found in those artifacts. The report's `$0.0400` specialist figure is historical settled-evidence attribution; this final rerun itself spent no additional x402 amount. Model USD costs remain null because pricing variables were not configured.
+
+This is now valid **payment-rehearsal authorization evidence**, still not production-grade supplier compliance. It depends on the disclosed hackathon-only behavioral source-freshness exception and on testnet x402 miner assertions.
+
+**Isolated devnet rehearsal completed (Nov 29 03:21 UTC).** The worker ran on a separate single-purpose VM as a dedicated non-root `supplier-worker` user, with the issuer private key kept off-box, a read-only four-run CRE snapshot, the content-addressed exact report, explicit claims migration, and a fresh short-lived signed envelope (`supplier-devnet-31824ec9-1df6-4ae8-a656-ee6e42cedc99`). Funding was exact at the worker boundary: preflight at context slot `527450305` showed canonical devnet genesis, the pinned six-decimal USDC mint, payer SOL `10000000` lamports, payer ATA `10000` base units, and no blockers. The first execute invocation correctly returned `pending` rather than redispatching when its dispatch receipt did not match the proposal; the same-envelope reconcile path then confirmed the already-issued chain receipt without a second send. Confirmed devnet signature: `41cvagX8Gz83SGYftFaZGJGHrWz4Agi99XdDZcqsgusfm7RC3uE2uXvqSCEEJnu7eFH13aRKg9sKeUbi1DhqDfDX` at slot `527450486`. The transaction moved exactly `10000` base units (`0.01` USDC) of mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` from payer ATA `DCE6hjcursRyD4eJikFiKuiyPbLUQvdGYJdEQLRuEhBC` to payee ATA `2As6FsyGy2mema6VFuMrfiYT2puveqMtiDnKXGxMDtwj`; post-transfer balances are payer `0` and payee `10000` base units. This is devnet rehearsal evidence, not a commercial Siemens payment. Local evidence bundle: `.artifacts/supplier-worker-execution-20261129T0321Z/`; SHA-256 values include preflight `5b745f2f3666db7374878ac8bb128afc26667ddebcaa88ca7ceb307d7712c18b`, envelope `968e2ff7f16d594e2af50a7db2860691ce35ddf51c027039a9c9edfe067122e1`, journal export `477d5f7ba75604e0e0a7bde57fab0a8a3b8ed5c2f9e7092eb5a75fbf4400419b`, execution summary `1dc43ea3bf5d048e3886f13d253f14080c5c628e5c419e6998987d0161c521d0`, replay result `6e48b9b701aec413f583ac3b5f26c358fa00289e74e7138345d2f2f4cf21eeac`, post-replay chain verification `9dede9b6a904c94c342df22368f4e7258f75650eb31fdd101255629ace068d2a`, and final DB export `f1a7e2eb0dab7741953c08941df9e18c99342fb6bd6b57dfe898ac094ee5c8d2`.
+
+A separately approved identical-envelope replay invocation returned `status: "replayed"` with the same signature and no new payer transaction: the payer's recent signatures still contain only the original payment plus the two funding/ATA-creation transactions, payer ATA remains `0`, and payee ATA remains `10000` base units. The executor claim table stayed `confirmed` with the same signature. After evidence preservation, the single-purpose VM was destroyed through the Vultr console; the console confirmed `Your VPS has been terminated`, the instance list dropped from two to one, and the unrelated pre-existing `video-archive` VM was left untouched. Teardown evidence hash: `b8da575e3b022fc9ccdaf35d35dfc816a65dba15dd9d1ce61a7962372257ab14`. Remaining demo evidence is a held case with no transfer and the shareable video.
+
 **Critical path:**
 
-1. Re-run `tooling/scripts/agents/supplier-source-preflight.ts` immediately
-   before any collection. If any upstream/count/control check fails, stop; do
-   not buy intelligence and do not provision the worker VM.
-2. Only with explicit spending approval, collect one bounded
-   `registered-clear` report under the existing policy and budget approval.
-3. Provision the isolated worker and signer boundary, migrate the claims table
-   explicitly, and stage the content-addressed report/CRE snapshots.
+1. Preserve the private report, public report, CRE evidence, and artifact
+   hashes; do not claim production-grade compliance or payment settlement.
+2. Only with fresh explicit approval, provision the isolated worker and signer
+   boundary. The existing Hetzner `supplier-worker` account is explicitly not
+   a signer host because the backend account's Docker access undermines the
+   privilege boundary; do not stage a funded signer there without a separately
+   verified boundary.
+3. Migrate the claims table explicitly, stage the content-addressed report and
+   CRE snapshots, pin the subject/payee binding, and configure the trusted
+   issuer public key.
 4. Only after separate funding approval, fund the exact devnet scope and
    execute one 0.01 USDC rehearsal.
-5. Capture the terminal evidence required for the demo: confirmed devnet
-   signature, fresh-process reconcile, identical replay without a second
-   debit, a held case with no transfer, and a shareable video.
+5. Capture the remaining terminal evidence required for the demo: a held case
+   with no transfer and a shareable video. The confirmed devnet signature,
+   same-envelope reconcile, and identical-envelope replay without a second
+   payer transaction are already recorded above.
+
 
 Praman is deliberately outside this critical path; see the closed follow-up in
 the public reproduction boundary below.
