@@ -28,7 +28,7 @@
     "eval_concurrency": 16,
     "eval_sha256": "1aef53f0bd546e5bfb251d9b37b833398d7e6d33587e30dec5fc7f80733370dd",
     "harness": "lexsi/tinker_heldout.py",
-    "harness_sha256": "ac45c8be4b74203da6d7e9f08724f58e6688e3e9efc4070920398d5bd8a4ac23",
+    "harness_sha256": "bac9b4800129c1651b41e98a37912b0be494c5396302705935b41a157d9522d4",
     "max_new_tokens": 800,
     "prompt_template": "lexsi/colab/staging/prompt_template.txt",
     "prompt_template_sha256": "5b600df7e97fdf6d0664d26e2922200710125cf0b3836aee6b0295e9747be2b5",
@@ -37,12 +37,15 @@
     "temperature": 0.0
   },
   "local_validation": {
+    "artifact_restore": "the private Modal archive was downloaded and all 97 manifest files were restored with zero missing files and zero SHA-256 mismatches",
     "cost_model_note": "Qwen-renderer sample extrapolation from the strict artifact; final accounting must use Tinker billing/session metadata",
     "date": "2026-11-29",
     "estimated_eval_prefill_cost_per_eval_usd": 0.0889,
     "estimated_eval_prompt_tokens_per_eval": 455828,
     "estimated_train_cost_per_job_usd": 1.4126,
     "estimated_train_tokens_per_job": 3210488,
+    "matrix_dry_run": "10-job seed-20261201 Tinker matrix dry run passed with validation_errors empty after artifact restoration",
+    "modal_spend_limit": "Modal control-plane execution is currently blocked by workspace spend limit; do not treat the Modal path as validated until a remote validation-only run completes",
     "post_failure_improvements": "corrected pipelining, rolling resumable state checkpoints, idempotent job state, detached Modal control plane, and artifact streaming added after the first calibration control-plane failure",
     "renderer_validation": "passed without network execution",
     "supervised_tokens_probe": 106,
@@ -63,15 +66,25 @@
     "external-weight import does not make unsupported Aya a valid Tinker base model"
   ],
   "remote_control_plane": {
-    "architecture": "detached Modal CPU worker sequences Tinker operations; laptop is only a launch/control client",
-    "artifact_rule": "the remote worker writes job state, checkpoints, loss records, and eval artifacts continuously and commits the Modal volume periodically",
+    "architecture": "remote worker sequences Tinker operations; laptop is only a launch/control client",
+    "artifact_rule": "the remote worker writes job state, checkpoints, loss records, and eval artifacts continuously",
     "artifact_volume": "lexsi-heldout-artifacts",
-    "independence_rule": "after modal run --detach spawns the remote function, local CLI/laptop failure does not stop the control-plane process",
+    "independence_rule": "after a remote worker is spawned, local CLI/laptop failure does not stop the control-plane process",
     "launcher": "lexsi/scripts/launch_tinker_modal_job.py",
-    "launcher_sha256": "bfdd0ba90bb165c5ef2650d6dd47708c123ef532ca38fbc19785f7ff04ba3512",
+    "launcher_sha256": "065047df85ea5cfc0a9e595604b1dc3d5adba51c48a7169c6617c4b5ecfa2b74",
+    "modal_validation_status": "remote validation was attempted before any Tinker retry; it exposed and fixed missing remote environment propagation, but further Modal validation is blocked by the workspace spend limit. No Tinker training or sampling operation was launched by these validation attempts.",
     "modal_wrapper": "lexsi/modal_tinker_job.py",
-    "modal_wrapper_sha256": "d59747155bbad8e1a031d13fd02da8b5fd562b9cb05a91e83931b4195c3ac740",
-    "secret_name": "tinker-api-key"
+    "modal_wrapper_sha256": "42bd07e99fd04442b11cd1fd5144bc5408cc2604107542107555a89f40503836",
+    "secret_name": "tinker-api-key",
+    "selection_rule": "Modal is preferred when workspace spend permits; an SSH-hosted controller is an operationally equivalent contingency. The selected controller type, host class, bundle hash, and wrapper hash must be recorded in each job manifest before execution. Control-plane choice may not alter training rows, eval rows, model, renderer, LoRA settings, batching, optimizer schedule, decoding, or scoring.",
+    "ssh_contingency": {
+      "architecture": "immutable job bundle plus host-side Python venv and nohup-supervised retrying runner; harness job_state enables resume after process failure",
+      "credential_rule": "Tinker API key may be installed only as a mode-0600 remote environment file after explicit operator approval; it is never committed or printed",
+      "host_reboot_limitation": "if the host reboots or the unsupervised runner is killed, an operator must relaunch; harness resume state prevents recomputation from zero",
+      "packager": "lexsi/scripts/package_tinker_ssh_job.py",
+      "packager_sha256": "078ce13954737e549a06ab7528e73d37e09511a4ddfd2d55b47b75c3b79d6083",
+      "python_requirement": "remote host must provide Python 3.11+; Python 3.12 is recommended because the pinned CPU-only torch wheel does not support Python 3.10"
+    }
   },
   "scientific_claim_change": {
     "active_claim": "Qwen3-8B trained through Tinker LoRA generalizes across held-out mandate-failure families",
@@ -95,11 +108,19 @@
     "loss_fn": "cross_entropy",
     "lr_schedule": "cosine_no_warmup",
     "optimizer": "AdamW",
+    "optimizer_params": {
+      "beta1": 0.9,
+      "beta2": 0.999,
+      "eps": 1e-08,
+      "grad_clip_norm": 1.0,
+      "weight_decay": 0.0
+    },
+    "optimizer_rationale": "matches the HF/TRL AdamW effective defaults of the original Modal development harness as closely as Tinker exposes, including max global gradient norm 1.0",
     "pipelining": "submit the next forward_backward/optim_step pair before awaiting the previous pair, with bounded synchronization at checkpoint boundaries",
     "resume_policy": {
-      "confirmatory_rule": "if resume_uncertain becomes true for a confirmatory arm, preserve the arm and metadata but do not silently treat it as a clean unrevised schedule replication; decide inclusion/exclusion in the locked analysis before endpoint inspection",
+      "ordering_assumption": "because Tinker training operations are sequence-ordered, an acknowledged state checkpoint represents a known completed step boundary; operations submitted after that boundary but not incorporated into the checkpoint do not alter the checkpoint from which training resumes",
       "rule": "resume from the latest acknowledged rolling state checkpoint using create_training_client_from_state_with_optimizer",
-      "uncertainty": "operations submitted but not acknowledged before a crash may or may not have executed remotely; the unacknowledged suffix is recomputed and the job must be marked resume_uncertain"
+      "uncertainty": "ordinary crash-and-resume from an acknowledged checkpoint is therefore not a schedule amendment. resume_uncertain is reserved for exceptional cases where artifact state cannot establish a clean checkpoint boundary or overwrite/ordering behavior fails; any such confirmatory arm must be preserved with metadata and inclusion/exclusion decided in the locked analysis before endpoint inspection"
     },
     "shuffle_rule": "Python random.Random(pipeline_seed).shuffle over row indices after strict artifact generation",
     "state_checkpointing": {

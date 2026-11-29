@@ -186,6 +186,18 @@ python scripts/launch_tinker_modal_job.py \
   --app lexsi-tinker-calib-v2 \
   --heldout-family amount_arithmetic --seed 20261130
 
+# note: the Modal control-plane implementation exists, but the Modal workspace
+# currently reports its spend limit exceeded; validate it before relying on it.
+# package the same job for an SSH-host control plane without connecting;
+# --execute writes to the host and --install-credentials copies the Tinker key,
+# so both require explicit operator approval
+python scripts/package_tinker_ssh_job.py \
+  --ssh-host <host-alias> \
+  --train-file colab/training_confirmatory_v1/strict/amount_arithmetic/calibration_seed20261130/sft_strict_holdout_amount_arithmetic.jsonl \
+  --eval-file colab/staging_v4_powered/pilot_eval_demo50/eval_pilot_holdout_amount_arithmetic.jsonl \
+  --app lexsi-tinker-calib-v2 \
+  --heldout-family amount_arithmetic --seed 20261130
+
 # deterministic structured-check fidelity audit for saved pilot outputs
 python scripts/audit_check_fidelity.py \
   --eval colab/staging_v4_powered/pilot_eval_demo50/eval_pilot_holdout_amount_arithmetic.jsonl \

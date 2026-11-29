@@ -167,10 +167,10 @@
       "date": "2026-11-29",
       "amendment": "moved the primary confirmatory execution arm from Modal/Aya Expanse 8B to Tinker/Qwen3-8B before any confirmatory generation or endpoint metric inspection",
       "artifact": "lexsi/config/tinker_qwen_amendment_v1.json",
-      "artifact_sha256": "057b338a0ca01d81284d602fd5edb340ea684c9185811cec593536258c759d5c",
+      "artifact_sha256": "e7ecd1d5f9a1b8e254f32ab4438a8b39be8aff3bf0401369c64f4463daa70e34",
       "explainer": "lexsi/TINKER_QWEN_AMENDMENT.md",
       "rationale": "Tinker now provides mature supervised-learning/rendering/checkpoint/session tooling and the account has substantial restricted compute credit; Qwen3-8B is the closest supported dense 8B-class model. Aya is not available as a Tinker base model, so the exact Aya experiment cannot execute there.",
-      "integrity_statement": "no confirmatory training generations, evaluation generations, or endpoint metrics exist or were inspected before this amendment. The amendment is binding once execution starts. Prior Aya/Modal pilot and calibration artifacts remain development evidence only and are not reused as Tinker calibration evidence. The execution-control-plane and checkpoint-resume details were refined before the first successful Tinker calibration or any confirmatory generation, after the initial local-control-plane calibration attempt failed without producing weights or endpoint metrics.",
+      "integrity_statement": "no confirmatory training generations, evaluation generations, or endpoint metrics exist or were inspected before this amendment. The amendment is binding once execution starts. Prior Aya/Modal pilot and calibration artifacts remain development evidence only and are not reused as Tinker calibration evidence. The execution-control-plane and checkpoint-resume details were refined before the first successful Tinker calibration or any confirmatory generation, after the initial local-control-plane calibration attempt failed without producing weights or endpoint metrics. Control-plane implementation details were further refined and artifact restoration/matrix dry-run validation completed before any successful Tinker calibration or confirmatory generation.",
       "unchanged": [
         "frozen confirmatory eval artifact and hash",
         "frozen prompt template and hash",
@@ -180,7 +180,8 @@
         "primary/safety/harm/contract endpoints and success gates",
         "staged execution metadata-only gate",
         "Control Tower external-validity freeze"
-      ]
+      ],
+      "explainer_sha256": "dca4c343b2098c5e1c184869d6a7a88de273fc56de1c3b468338d444a6f92ff6"
     }
   ],
   "staged_execution": {
@@ -206,7 +207,7 @@
     "model_id": "Qwen/Qwen3-8B",
     "renderer": "qwen3_disable_thinking",
     "amendment_artifact": "lexsi/config/tinker_qwen_amendment_v1.json",
-    "amendment_sha256": "057b338a0ca01d81284d602fd5edb340ea684c9185811cec593536258c759d5c",
+    "amendment_sha256": "e7ecd1d5f9a1b8e254f32ab4438a8b39be8aff3bf0401369c64f4463daa70e34",
     "status": "amended_before_any_confirmatory_generation_or_endpoint_metric_inspection",
     "supersedes_for_primary_execution": "inference_harness_freeze Modal/Aya execution details; original values retained as historical freeze context only"
   }

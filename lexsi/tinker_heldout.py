@@ -299,6 +299,7 @@ async def execute_job(args, train_rows, scenarios, template, eval_sha256, templa
     import tinker
     from tinker.types import AdamParams
     from tinker_cookbook import model_info, renderers
+    from tinker_cookbook.supervised.common import compute_mean_nll
     from tinker_cookbook.supervised.data import conversation_to_datum
     from tinker_cookbook.renderers.base import TrainOnWhat
     from tinker_cookbook.tokenizer_utils import get_tokenizer
@@ -338,6 +339,7 @@ async def execute_job(args, train_rows, scenarios, template, eval_sha256, templa
         "batch_size": args.train_batch_size,
         "base_learning_rate": args.learning_rate,
         "schedule": "cosine_no_warmup",
+        "optimizer_params": {"beta1": 0.9, "beta2": 0.999, "eps": 1e-8, "weight_decay": 0.0, "grad_clip_norm": 1.0},
         "rows": len(train_rows),
         "state_checkpoint_every": args.state_checkpoint_every,
         "resume_policy": "resume_from_latest_acknowledged_state_checkpoint; unacknowledged suffix is recomputed and the job is marked resume_uncertain",
@@ -419,15 +421,17 @@ async def execute_job(args, train_rows, scenarios, template, eval_sha256, templa
             raise RuntimeError("job state requests resume but has no latest_state_checkpoint")
 
     async def finish_pending(pending):
-        step, epoch, lr, batch_rows, fwd_future, optim_future = pending
+        step, epoch, lr, batch, fwd_future, optim_future = pending
         fwd_result = await fwd_future
         await optim_future
         loss = None
         try:
-            loss = float(fwd_result.loss_fn_output["loss"])
+            logprobs = [x["logprobs"] for x in fwd_result.loss_fn_outputs]
+            weights = [datum.loss_fn_inputs["weights"] for datum in batch]
+            loss = compute_mean_nll(logprobs, weights)
         except Exception:
             pass
-        return {"step": step, "epoch": epoch, "learning_rate": lr, "loss": loss, "batch_rows": batch_rows}
+        return {"step": step, "epoch": epoch, "learning_rate": lr, "loss": loss, "batch_rows": len(batch)}
 
     def persist_losses():
         write_jsonl(losses_path, losses)
@@ -442,8 +446,15 @@ async def execute_job(args, train_rows, scenarios, template, eval_sha256, templa
             epoch, batch_indices, batch = batches[step]
             lr = cosine_lr(args.learning_rate, step, total_steps)
             fwd_future = training_client.forward_backward(batch, loss_fn="cross_entropy")
-            optim_future = training_client.optim_step(AdamParams(learning_rate=lr))
-            current = (step, epoch, lr, len(batch), fwd_future, optim_future)
+            optim_future = training_client.optim_step(AdamParams(
+                learning_rate=lr,
+                beta1=0.9,
+                beta2=0.999,
+                eps=1e-8,
+                weight_decay=0.0,
+                grad_clip_norm=1.0,
+            ))
+            current = (step, epoch, lr, batch, fwd_future, optim_future)
 
             if pending is not None:
                 record = await finish_pending(pending)
@@ -600,6 +611,7 @@ async def execute_job(args, train_rows, scenarios, template, eval_sha256, templa
         },
         "hashes": eval_hashes,
         "training_manifest_sha256": sha256_file(out_dir / "training_manifest.json"),
+        "training_losses_sha256": sha256_file(losses_path) if losses_path.exists() else None,
         "endpoint_metrics_withheld_from_stdout": True,
     }
     write_json(out_dir / "artifact_manifest.json", artifact_manifest)

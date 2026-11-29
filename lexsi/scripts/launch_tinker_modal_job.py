@@ -28,6 +28,7 @@ def main(argv=None) -> int:
     parser.add_argument("--base-eval-cache-dir", default="")
     parser.add_argument("--modal-timeout-seconds", type=int, default=8 * 60 * 60)
     parser.add_argument("--execute", action="store_true", help="actually launch; default is a validation-only dry run")
+    parser.add_argument("--validate-remote", action="store_true", help="remote Modal dependency/data validation only; no Tinker training or sampling")
     args = parser.parse_args(argv)
 
     if args.epochs != 1:
@@ -58,9 +59,11 @@ def main(argv=None) -> int:
         "LEXSI_TINKER_CHECKPOINT_TTL_SECONDS": str(args.checkpoint_ttl_seconds),
         "LEXSI_TINKER_BASE_EVAL_CACHE_DIR": args.base_eval_cache_dir,
         "LEXSI_TINKER_MODAL_TIMEOUT_SECONDS": str(args.modal_timeout_seconds),
+        "LEXSI_TINKER_VALIDATE_ONLY": "1" if args.validate_remote else "",
     })
     plan = {
         "execute": args.execute,
+        "validate_remote": args.validate_remote,
         "app": args.app,
         "out": args.out,
         "missing": missing,

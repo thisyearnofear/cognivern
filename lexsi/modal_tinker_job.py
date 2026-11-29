@@ -29,10 +29,24 @@ STATE_CHECKPOINT_EVERY = int(os.environ.get("LEXSI_TINKER_STATE_CHECKPOINT_EVERY
 CHECKPOINT_TTL_SECONDS = int(os.environ.get("LEXSI_TINKER_CHECKPOINT_TTL_SECONDS", str(7 * 24 * 3600)))
 BASE_EVAL_CACHE_DIR = os.environ.get("LEXSI_TINKER_BASE_EVAL_CACHE_DIR", "")
 TIMEOUT_SECONDS = int(os.environ.get("LEXSI_TINKER_MODAL_TIMEOUT_SECONDS", str(8 * 60 * 60)))
+VALIDATE_ONLY = os.environ.get("LEXSI_TINKER_VALIDATE_ONLY", "").lower() in {"1", "true", "yes"}
 
-for path in [TRAIN_DATA_PATH, EVAL_DATA_PATH, PROMPT_PATH, "tinker_heldout.py"]:
-    if not Path(path).exists():
-        raise FileNotFoundError(f"required input file is missing while building Modal image: {path}")
+FUNCTION_ENV = {
+    "LEXSI_TINKER_APP": APP_NAME,
+    "LEXSI_TINKER_TRAIN": TRAIN_DATA_PATH,
+    "LEXSI_TINKER_EVAL": EVAL_DATA_PATH,
+    "LEXSI_TINKER_PROMPT": PROMPT_PATH,
+    "LEXSI_TINKER_OUT": OUT,
+    "LEXSI_TINKER_HELDOUT_FAMILY": HELDOUT_FAMILY,
+    "LEXSI_TINKER_SEED": str(SEED),
+    "LEXSI_TINKER_EPOCHS": str(EPOCHS),
+    "LEXSI_TINKER_EVAL_CONCURRENCY": str(EVAL_CONCURRENCY),
+    "LEXSI_TINKER_STATE_CHECKPOINT_EVERY": str(STATE_CHECKPOINT_EVERY),
+    "LEXSI_TINKER_CHECKPOINT_TTL_SECONDS": str(CHECKPOINT_TTL_SECONDS),
+    "LEXSI_TINKER_BASE_EVAL_CACHE_DIR": BASE_EVAL_CACHE_DIR,
+    "LEXSI_TINKER_MODAL_TIMEOUT_SECONDS": str(TIMEOUT_SECONDS),
+    "LEXSI_TINKER_VALIDATE_ONLY": "1" if VALIDATE_ONLY else "",
+}
 
 app = modal.App(APP_NAME)
 ART = "/artifacts"
@@ -42,8 +56,17 @@ tinker_secret = modal.Secret.from_name("tinker-api-key")
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install(
+        "torch==2.15.0+cpu",
+        extra_index_url="https://download.pytorch.org/whl/cpu",
+    )
+    .pip_install(
         "tinker==0.40.1",
         "tinker-cookbook==0.7.1",
+        "pydantic==2.14.4",
+        "pydantic-core==2.50.5",
+        "numpy==2.5.5",
+        "transformers==5.24.1",
+        "tokenizers==0.23.3",
     )
     .add_local_file("tinker_heldout.py", "/opt/lexsi/tinker_heldout.py", copy=True)
     .add_local_file(TRAIN_DATA_PATH, "/data/train.jsonl", copy=True)
@@ -59,6 +82,7 @@ image = (
     secrets=[tinker_secret],
     volumes={ART: volume},
     timeout=TIMEOUT_SECONDS,
+    env=FUNCTION_ENV,
 )
 def run_job() -> str:
     import json
@@ -105,6 +129,25 @@ def run_job() -> str:
         cmd += ["--base-eval-cache-dir", BASE_EVAL_CACHE_DIR]
 
     env = os.environ.copy()
+    if VALIDATE_ONLY:
+        validation_cmd = [part for part in cmd if part != "--execute"] + ["--validation-rows", "8"]
+        write_status("validating_remote_image", command=validation_cmd)
+        volume.commit()
+        proc = subprocess.run(
+            validation_cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            env={**env, "PYTHONUNBUFFERED": "1"},
+            timeout=min(1800, TIMEOUT_SECONDS),
+        )
+        (out_dir / "remote_validation_stdout.json").write_text(proc.stdout)
+        (out_dir / "remote_validation_stderr.txt").write_text(proc.stderr)
+        write_status("validation_complete" if proc.returncode == 0 else "validation_failed", returncode=proc.returncode)
+        volume.commit()
+        if proc.returncode != 0:
+            raise RuntimeError(f"remote validation failed with exit code {proc.returncode}; see volume artifacts")
+        return f"validation complete: {OUT}"
     env["PYTHONUNBUFFERED"] = "1"
     proc = subprocess.Popen(
         cmd,
