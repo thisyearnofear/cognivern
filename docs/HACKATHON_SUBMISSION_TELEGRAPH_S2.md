@@ -36,6 +36,7 @@ paid evaluator miners into a cost-per-verified-answer leaderboard.
 | Judge re-runnability                     | `tooling/scripts/agents/telegraph-demo.ts` — dependency-free CLI over the live API (`ledger`, `evidence`, `compliant-call`, `anjoman-task`, `verify-sample`, `report`, `screen-round`, `reveal`)                                                                                                                                                                             |
 | Demo video | Combined unlisted YouTube demo: <https://youtu.be/HnZIJM33--0> (2:21, 720p). It concatenates the original product walkthrough, supplier recovery walkthrough, and terminal devnet evidence; combined artifact SHA-256 `fba5cd752ff0ed37e3d73aedb7cf6d3ce4b20e9c1ce03bbea22fa2bb865d1382` |
 | Anjoman submission | Confirmed server-side as `Cognivern` / Track 3 Apps, submission id `57548219-d7dd-4e58-a2f4-48dc89013485`, created `2026-11-29T12:23:49.295Z`; repository, reviewer, demo, live links, missions, and long-form fields were read back exactly |
+| Public Apps listing | Updated after submission with the final evidence narrative; saved successfully and currently `In review`, so it is temporarily off the public Apps page pending re-review |
 
 Workspace auth: a workspace JWT (`Authorization: Bearer`) or workspace API key
 (`x-api-key`). API base: `https://api.cognivern.persidian.com` · UI:
@@ -169,8 +170,9 @@ commercial payment.
 server-side as submission id `57548219-d7dd-4e58-a2f4-48dc89013485` with the
 repository, reviewer link, demo link, live link, missions, entry metadata, and
 long-form answers read back exactly. The required GitHub star check now
-passes. The stale public Apps listing was not edited because saving it would
-temporarily remove that listing pending re-review.
+passes. The separate public Apps listing has also been updated with the same
+final evidence narrative and saved; it is currently `In review`, so it is
+temporarily off the public Apps page pending re-review.
 
 **How to read the incident history below.** The failed interpreter,
 endpoint-routing, corroboration, stale-collector, provider-availability, and
@@ -408,9 +410,8 @@ consumed; do not execute or replay again under that intent.
 1. Preserve the private evidence bundle and intermediate funding-wallet
    control until judging is complete; do not publish private operational
    material wholesale.
-2. Optionally publish a public X/thread summary and update the separate Apps
-   listing, understanding that saving the listing may temporarily remove it
-   pending re-review.
+2. Optionally publish a public X/thread summary; monitor the Apps listing
+   re-review state but do not edit it again unless a reviewer asks.
 3. Treat production hardening as follow-up work, not submission evidence:
    independent source-freshness proofs or immutable provider revisions,
    reduced provider correlation, configured model pricing, broader evaluator
@@ -659,3 +660,4 @@ Showcase gates are now satisfied for the hackathon evidence chain: a cluster-lab
 - [x] Venue tech is the wedge — every paid call flows through Telegraph miners/evaluators
 - [x] Form fields pasted and proofread — server readback matched the intended final fields exactly
 - [x] Submitted for judging — Anjoman submission `57548219-d7dd-4e58-a2f4-48dc89013485` confirmed server-side at `2026-11-29T12:23:49.295Z`
+- [x] Public Apps listing updated — saved and currently `In review`
