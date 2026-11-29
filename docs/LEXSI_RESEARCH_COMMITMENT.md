@@ -93,19 +93,20 @@ This update extends the private research chain again before confirmatory executi
 Updated private research branch tip:
 
 ```text
-b728101ebe8b0fbd2e0a9c11625052b47668cc2c
+9ba0d3724c6a33bf73fde0831f0495e6ccfde6b6
 ```
 
 Updated private research branch tree:
 
 ```text
-f542e92ece9f92c6b1ac85ed384b6059bb9ae1a3
+8f7568f2a327b9e2c21d04fe16835e9072f249b7
 ```
 
-Additional private commit since the previous public commitment:
+Additional private commits since the previous public commitment:
 
 ```text
 b728101ebe8b0fbd2e0a9c11625052b47668cc2c
+9ba0d3724c6a33bf73fde0831f0495e6ccfde6b6
 ```
 
 Updated SHA-256 digest for `lexsi/config/heldout_preregistration_draft.json`:
