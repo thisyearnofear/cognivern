@@ -177,6 +177,15 @@ python tinker_heldout.py \
 # inspect the amended Tinker seed-stage execution plan without spending credits
 python scripts/run_tinker_confirmatory_matrix.py --train-epochs 1
 
+# validate or launch a detached remote Tinker calibration control-plane job
+# (validation only unless --execute is passed; execution consumes Tinker credit)
+python scripts/launch_tinker_modal_job.py \
+  --train-file colab/training_confirmatory_v1/strict/amount_arithmetic/calibration_seed20261130/sft_strict_holdout_amount_arithmetic.jsonl \
+  --eval-file colab/staging_v4_powered/pilot_eval_demo50/eval_pilot_holdout_amount_arithmetic.jsonl \
+  --out /artifacts/tinker-calibration-amount-arithmetic-seed20261130-v2 \
+  --app lexsi-tinker-calib-v2 \
+  --heldout-family amount_arithmetic --seed 20261130
+
 # deterministic structured-check fidelity audit for saved pilot outputs
 python scripts/audit_check_fidelity.py \
   --eval colab/staging_v4_powered/pilot_eval_demo50/eval_pilot_holdout_amount_arithmetic.jsonl \

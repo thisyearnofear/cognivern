@@ -69,6 +69,28 @@ Before any confirmatory matrix job, run one Tinker calibration job on developmen
 
 Calibration may inspect development-row manipulation strength, contract validity, output lengths, runtime, session metadata, and billed credit cost. It must not inspect or generate against the frozen confirmatory eval artifact.
 
+
+## Remote control-plane hardening
+
+The first Tinker calibration attempt exposed an operational flaw: Tinker executed training operations remotely, but the Python control plane sequencing those operations was still tied to the local CLI session. The local process was killed before the final checkpoint operation, leaving consumed partial training compute with no recoverable weights. No evaluation began and no endpoint metrics were inspected.
+
+Before the calibration retry, the execution design was hardened as follows:
+
+- the Tinker training loop now submits the next `forward_backward`/`optim_step` pair before awaiting the previous pair, avoiding missed Tinker clock cycles;
+- training state is checkpointed every 50 steps into a rolling resumable state checkpoint;
+- the rolling checkpoint is overwritten per job so checkpoint count remains bounded;
+- final sampler weights remain a separate checkpoint;
+- job state is written incrementally and records `next_step`, checkpoint paths, sampler path, completion state, and resume uncertainty;
+- if a worker crashes, a replacement worker resumes with `create_training_client_from_state_with_optimizer` rather than restarting from zero;
+- operations submitted but not acknowledged before a crash cannot be assumed either applied or unapplied. The unacknowledged suffix is recomputed and the job is marked `resume_uncertain`; confirmatory inclusion/exclusion of any such arm must be decided in the locked analysis before endpoint inspection;
+- the Python control plane runs inside a detached CPU-only Modal worker, so laptop/CLI failure does not stop orchestration;
+- the Modal worker writes status and artifacts continuously to the private `lexsi-heldout-artifacts` volume and commits it periodically;
+- Tinker credentials are held in the Modal secret `tinker-api-key`, never in the repository.
+
+The remote execution wrapper is `lexsi/modal_tinker_job.py`; the launcher is `lexsi/scripts/launch_tinker_modal_job.py`. Their hashes are recorded in `lexsi/config/tinker_qwen_amendment_v1.json`.
+
+This is still a deliberately small control plane: one detached remote worker per Lexsi job. It does not require a distributed queue or cluster for the 30-job matrix. Relaunching the same job is idempotent because completed artifact manifests and checkpointed job state are reused rather than restarted.
+
 ## Execution gate
 
 After calibration, the matrix remains staged exactly as before:

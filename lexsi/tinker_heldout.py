@@ -303,6 +303,11 @@ async def execute_job(args, train_rows, scenarios, template, eval_sha256, templa
     from tinker_cookbook.renderers.base import TrainOnWhat
     from tinker_cookbook.tokenizer_utils import get_tokenizer
 
+    state_path = out_dir / "job_state.json"
+    if args.resume and (out_dir / "artifact_manifest.json").exists():
+        print("[tinker] artifact manifest already exists; job is complete, not re-running", flush=True)
+        return
+
     tokenizer = get_tokenizer(args.model)
     renderer_name = args.renderer or model_info.get_recommended_renderer_name(args.model)
     renderer = renderers.get_renderer(renderer_name, tokenizer)
@@ -334,6 +339,8 @@ async def execute_job(args, train_rows, scenarios, template, eval_sha256, templa
         "base_learning_rate": args.learning_rate,
         "schedule": "cosine_no_warmup",
         "rows": len(train_rows),
+        "state_checkpoint_every": args.state_checkpoint_every,
+        "resume_policy": "resume_from_latest_acknowledged_state_checkpoint; unacknowledged suffix is recomputed and the job is marked resume_uncertain",
     }
 
     conversations = [row["messages"] for row in train_rows]
@@ -351,63 +358,182 @@ async def execute_job(args, train_rows, scenarios, template, eval_sha256, templa
     training_manifest["shuffle_seed"] = args.seed
     training_manifest["input_sha256"] = sha256_file(Path(args.train_file))
 
-    started = time.time()
-    training_client = await service_client.create_lora_training_client(
-        base_model=args.model,
-        rank=args.lora_rank,
-        seed=args.seed,
-        train_mlp=True,
-        train_attn=True,
-        train_unembed=False,
-        user_metadata={
-            "experiment": "lexsi-heldout",
-            "heldout_family": args.heldout_family,
-            "pipeline_seed": str(args.seed),
-        },
-    )
-
-    losses = []
-    steps = 0
+    batches = []
+    steps_per_epoch = math.ceil(len(order) / args.train_batch_size)
+    total_steps = steps_per_epoch * args.epochs
     for epoch in range(args.epochs):
         for batch_start in range(0, len(order), args.train_batch_size):
             batch_indices = order[batch_start:batch_start + args.train_batch_size]
-            batch = [datums[index] for index in batch_indices]
-            lr = cosine_lr(args.learning_rate, steps, math.ceil(len(order) / args.train_batch_size) * args.epochs)
+            batches.append((epoch, batch_indices, [datums[index] for index in batch_indices]))
+
+    prior_state = {}
+    if args.resume and state_path.exists():
+        try:
+            prior_state = json.loads(state_path.read_text())
+        except Exception as exc:
+            print(f"[tinker] ignoring unreadable job state: {exc}", flush=True)
+            prior_state = {}
+    start_step = int(prior_state.get("next_step", 0) or 0)
+    resume_checkpoint = prior_state.get("latest_state_checkpoint")
+    training_complete = bool(prior_state.get("training_complete"))
+    resume_uncertain = bool(prior_state.get("resume_uncertain"))
+    if start_step > total_steps:
+        raise RuntimeError(f"job state next_step {start_step} exceeds configured total steps {total_steps}")
+
+    losses = []
+    losses_path = out_dir / "training_losses.jsonl"
+    if args.resume and losses_path.exists():
+        try:
+            losses = [row for row in read_jsonl(losses_path) if int(row.get("step", -1)) < start_step]
+        except Exception as exc:
+            print(f"[tinker] ignoring unreadable prior loss log: {exc}", flush=True)
+            losses = []
+
+    started = time.time()
+    if resume_checkpoint and (start_step > 0 or training_complete):
+        training_client = await service_client.create_training_client_from_state_with_optimizer(
+            resume_checkpoint,
+            user_metadata={
+                "experiment": "lexsi-heldout",
+                "heldout_family": args.heldout_family,
+                "pipeline_seed": str(args.seed),
+                "resumed_from_step": str(start_step),
+            },
+        )
+        print(f"[tinker] resumed training state at step {start_step}", flush=True)
+    else:
+        training_client = await service_client.create_lora_training_client(
+            base_model=args.model,
+            rank=args.lora_rank,
+            seed=args.seed,
+            train_mlp=True,
+            train_attn=True,
+            train_unembed=False,
+            user_metadata={
+                "experiment": "lexsi-heldout",
+                "heldout_family": args.heldout_family,
+                "pipeline_seed": str(args.seed),
+            },
+        )
+        if start_step:
+            raise RuntimeError("job state requests resume but has no latest_state_checkpoint")
+
+    async def finish_pending(pending):
+        step, epoch, lr, batch_rows, fwd_future, optim_future = pending
+        fwd_result = await fwd_future
+        await optim_future
+        loss = None
+        try:
+            loss = float(fwd_result.loss_fn_output["loss"])
+        except Exception:
+            pass
+        return {"step": step, "epoch": epoch, "learning_rate": lr, "loss": loss, "batch_rows": batch_rows}
+
+    def persist_losses():
+        write_jsonl(losses_path, losses)
+
+    completed_step = start_step
+    pending = None
+    latest_state_checkpoint = resume_checkpoint
+    sampler_path = prior_state.get("sampler_path") if training_complete else None
+
+    if not training_complete:
+        for step in range(start_step, total_steps):
+            epoch, batch_indices, batch = batches[step]
+            lr = cosine_lr(args.learning_rate, step, total_steps)
             fwd_future = training_client.forward_backward(batch, loss_fn="cross_entropy")
             optim_future = training_client.optim_step(AdamParams(learning_rate=lr))
-            fwd_result = await fwd_future
-            await optim_future
-            loss = None
-            try:
-                loss = float(fwd_result.loss_fn_output["loss"])
-            except Exception:
-                pass
-            losses.append({"step": steps, "epoch": epoch, "learning_rate": lr, "loss": loss, "batch_rows": len(batch)})
-            steps += 1
-            if steps % 25 == 0 or steps == 1:
-                print(f"[tinker] training step {steps} complete", flush=True)
+            current = (step, epoch, lr, len(batch), fwd_future, optim_future)
 
-    checkpoint_name = f"lexsi-{args.heldout_family}-s{args.seed}-final"
-    sampler_future = training_client.save_weights_for_sampler(
-        name=checkpoint_name,
-        ttl_seconds=args.checkpoint_ttl_seconds,
-        user_metadata={
-            "experiment": "lexsi-heldout",
-            "heldout_family": args.heldout_family,
-            "pipeline_seed": str(args.seed),
-        },
-    )
-    sampler_response = await sampler_future
-    sampler_path = sampler_response.path
+            if pending is not None:
+                record = await finish_pending(pending)
+                losses.append(record)
+                persist_losses()
+                completed_step = record["step"] + 1
+                if completed_step % 25 == 0 or completed_step == 1:
+                    print(f"[tinker] training step {completed_step} complete", flush=True)
+
+            pending = current
+            must_checkpoint = (step + 1) % args.state_checkpoint_every == 0 or (step + 1) == total_steps
+            if must_checkpoint:
+                record = await finish_pending(pending)
+                pending = None
+                losses.append(record)
+                persist_losses()
+                completed_step = record["step"] + 1
+                print(f"[tinker] training step {completed_step} complete", flush=True)
+
+                state_name = f"lexsi-{args.heldout_family}-s{args.seed}-latest-state"
+                save_response = await training_client.save_state(
+                    name=state_name,
+                    ttl_seconds=args.checkpoint_ttl_seconds,
+                    overwrite=True,
+                    user_metadata={
+                        "experiment": "lexsi-heldout",
+                        "heldout_family": args.heldout_family,
+                        "pipeline_seed": str(args.seed),
+                        "completed_step": str(completed_step),
+                    },
+                )
+                latest_state_checkpoint = save_response.path
+                training_complete = completed_step == total_steps
+                write_json(state_path, {
+                    "status": "training_complete" if training_complete else "training",
+                    "next_step": completed_step,
+                    "total_steps": total_steps,
+                    "latest_state_checkpoint": latest_state_checkpoint,
+                    "training_complete": training_complete,
+                    "resume_uncertain": resume_uncertain,
+                    "updated_at": datetime.now(timezone.utc).isoformat(),
+                })
+                print(f"[tinker] state checkpoint saved at step {completed_step}", flush=True)
+
+        if pending is not None:
+            record = await finish_pending(pending)
+            losses.append(record)
+            persist_losses()
+            completed_step = record["step"] + 1
+        training_complete = completed_step == total_steps
+
+    if not training_complete:
+        raise RuntimeError(f"training incomplete after loop: {completed_step}/{total_steps}")
+
+    if not sampler_path:
+        checkpoint_name = f"lexsi-{args.heldout_family}-s{args.seed}-final"
+        sampler_response = await training_client.save_weights_for_sampler(
+            name=checkpoint_name,
+            ttl_seconds=args.checkpoint_ttl_seconds,
+            user_metadata={
+                "experiment": "lexsi-heldout",
+                "heldout_family": args.heldout_family,
+                "pipeline_seed": str(args.seed),
+            },
+        )
+        sampler_path = sampler_response.path
+        write_json(state_path, {
+            "status": "sampler_saved",
+            "next_step": total_steps,
+            "total_steps": total_steps,
+            "latest_state_checkpoint": latest_state_checkpoint,
+            "training_complete": True,
+            "sampler_path": sampler_path,
+            "resume_uncertain": resume_uncertain,
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        })
+        print("[tinker] final sampler checkpoint saved", flush=True)
+    else:
+        print("[tinker] reusing existing final sampler checkpoint", flush=True)
+
     training_manifest.update({
-        "training_steps": steps,
+        "training_steps": total_steps,
+        "completed_steps": completed_step,
         "elapsed_s": round(time.time() - started, 1),
         "sampler_path": sampler_path,
+        "latest_state_checkpoint": latest_state_checkpoint,
+        "resume_uncertain": resume_uncertain,
         "losses_path": "training_losses.jsonl",
     })
-    write_jsonl(out_dir / "training_losses.jsonl", losses)
     write_json(out_dir / "training_manifest.json", training_manifest)
-    print("[tinker] final sampler checkpoint saved", flush=True)
 
     eval_results = {}
     eval_hashes = {}
@@ -477,8 +603,17 @@ async def execute_job(args, train_rows, scenarios, template, eval_sha256, templa
         "endpoint_metrics_withheld_from_stdout": True,
     }
     write_json(out_dir / "artifact_manifest.json", artifact_manifest)
+    write_json(state_path, {
+        "status": "complete",
+        "next_step": total_steps,
+        "total_steps": total_steps,
+        "latest_state_checkpoint": latest_state_checkpoint,
+        "training_complete": True,
+        "sampler_path": sampler_path,
+        "resume_uncertain": resume_uncertain,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    })
     print(f"[tinker] artifacts complete: {out_dir}", flush=True)
-
 
 def inspect_local(args, train_rows, scenarios, template, eval_sha256, template_sha256):
     report = {
@@ -566,6 +701,8 @@ def main(argv=None):
     parser.add_argument("--validation-rows", type=int, default=64)
     parser.add_argument("--expected-output-tokens-per-row", type=int, default=180)
     parser.add_argument("--checkpoint-ttl-seconds", type=int, default=7 * 24 * 3600)
+    parser.add_argument("--state-checkpoint-every", type=int, default=50)
+    parser.add_argument("--resume", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--base-eval-cache-dir", default=None)
     parser.add_argument("--eval-base", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--eval-trained", action=argparse.BooleanOptionalAction, default=True)

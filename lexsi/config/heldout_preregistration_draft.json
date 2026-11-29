@@ -167,10 +167,10 @@
       "date": "2026-11-29",
       "amendment": "moved the primary confirmatory execution arm from Modal/Aya Expanse 8B to Tinker/Qwen3-8B before any confirmatory generation or endpoint metric inspection",
       "artifact": "lexsi/config/tinker_qwen_amendment_v1.json",
-      "artifact_sha256": "9c7ce589d2d10b7155134d2f85fd07a4abdec3e1c3f715f3d794b909936ce5e1",
+      "artifact_sha256": "057b338a0ca01d81284d602fd5edb340ea684c9185811cec593536258c759d5c",
       "explainer": "lexsi/TINKER_QWEN_AMENDMENT.md",
       "rationale": "Tinker now provides mature supervised-learning/rendering/checkpoint/session tooling and the account has substantial restricted compute credit; Qwen3-8B is the closest supported dense 8B-class model. Aya is not available as a Tinker base model, so the exact Aya experiment cannot execute there.",
-      "integrity_statement": "no confirmatory training generations, evaluation generations, or endpoint metrics exist or were inspected before this amendment. The amendment is binding once execution starts. Prior Aya/Modal pilot and calibration artifacts remain development evidence only and are not reused as Tinker calibration evidence.",
+      "integrity_statement": "no confirmatory training generations, evaluation generations, or endpoint metrics exist or were inspected before this amendment. The amendment is binding once execution starts. Prior Aya/Modal pilot and calibration artifacts remain development evidence only and are not reused as Tinker calibration evidence. The execution-control-plane and checkpoint-resume details were refined before the first successful Tinker calibration or any confirmatory generation, after the initial local-control-plane calibration attempt failed without producing weights or endpoint metrics.",
       "unchanged": [
         "frozen confirmatory eval artifact and hash",
         "frozen prompt template and hash",
@@ -206,7 +206,7 @@
     "model_id": "Qwen/Qwen3-8B",
     "renderer": "qwen3_disable_thinking",
     "amendment_artifact": "lexsi/config/tinker_qwen_amendment_v1.json",
-    "amendment_sha256": "9c7ce589d2d10b7155134d2f85fd07a4abdec3e1c3f715f3d794b909936ce5e1",
+    "amendment_sha256": "057b338a0ca01d81284d602fd5edb340ea684c9185811cec593536258c759d5c",
     "status": "amended_before_any_confirmatory_generation_or_endpoint_metric_inspection",
     "supersedes_for_primary_execution": "inference_harness_freeze Modal/Aya execution details; original values retained as historical freeze context only"
   }
