@@ -556,18 +556,22 @@ Linux, and on macOS only with an explicit `--allow-macos` opt-in plus a
 mounted, capacity-limited scratch filesystem. Proofs land at
 `.artifacts/supplier-local-validator-proof.json`, and `--governed` →
 `.artifacts/supplier-worker-local-proof.json` covering held-denial,
-crash-mid-flight pending recovery, and replay idempotence; a read-only
-devnet preflight (`devnet-preflight.ts` →
-`.artifacts/supplier-devnet-preflight.json`) currently reports
-`ready:false` — unfunded keys. A dedicated CI job
+crash-mid-flight pending recovery, and replay idempotence. A dedicated CI job
 (`.github/workflows/supplier-worker-isolation.yml`) proves two-UID signer
 isolation on an ephemeral runner — a mechanism check, not deployment
-evidence. It remains unwired from the API:
-no route can reach it, signer isolation is not OS-enforced yet, and a real
-funded devnet rehearsal remains the gate before any live claim. See
+evidence. The one-shot isolated devnet rehearsal then completed on Nov 29:
+exactly `10000` base units (`0.01` USDC) moved under signature
+`41cvagX8Gz83SGYftFaZGJGHrWz4Agi99XdDZcqsgusfm7RC3uE2uXvqSCEEJnu7eFH13aRKg9sKeUbi1DhqDfDX`;
+the first execute returned `pending` rather than redispatching, same-envelope
+reconcile confirmed the issued receipt, identical-envelope replay returned
+`replayed` with no second payer transaction, and the worker VM was destroyed
+after evidence preservation. It remains unwired from the API: no route can
+reach it, the original intent is consumed, and any future rehearsal requires a
+fresh mandate, envelope, funding decision, and explicit approval. See
 `internals/supplier-payment-executor.md` for the activation gates, recovery
-model, and what is synthetic versus actual. The offline verifier is not a
-payment authorization API and offers no way around those gates.
+model, terminal evidence, and what is synthetic versus actual. The offline
+verifier is not a payment authorization API and offers no way around those
+gates.
 
 ### Registry intent matching
 

@@ -348,14 +348,14 @@ Before a paid run, rerun `pnpm exec tsx tooling/scripts/agents/supplier-source-p
 
 The formerly documented catalog-inquiry route is broken: `zkasuran/telegraph-catalog-miners` and the raw YAML URLs for `710637`/`7396` returned 404 on Nov 28. The external ask is therefore preserved as a draft only in [`telegraph-provider-inquiry-draft.md`](./telegraph-provider-inquiry-draft.md); do not post or send it without choosing a route explicitly.
 
-`pnpm exec tsx tooling/scripts/agents/telegraph-diligence.ts --dry-run` now validates the substituted topology without network or spend: step 1 is registry `7393` gated by `7310099` sanctions screening; conditional step 2 is `7310099` vendor-verify gated by `710637` as the supplemental screen. Plan only `registered-clear` with `pnpm telegraph:diligence --dry-run --only registered-clear --max-spend-usd 0.06`. This plans two guarded specialist calls, not a supplier transfer; model costs are separate. Three bounded live collections ran on Nov 28 and held fail-closed: the first because production still used the generic interpreter, the second because multi-endpoint routing sent the VulnRank sanctions screen to `/vuln-triage`, and the third because DataWire's optional cross-check gap was treated as a required unavailable source. The first two defects are deployed fixes; the third is fixed in published commit `ca2bed0c` but not deployed. The approved continuation and policy-complete model rerun have completed and written explicit report artifacts. Commit `a8d21ddf` added factual approval/settlement metadata to the governed evidence view; exactly one final model-only rerun reused both settled CRE evidence steps and made no additional x402 purchase. All three governed model rows proceeded on the first attempt. Offline Gate 1 review of the exact internal report returned `eligible_for_rehearsal` with report hash `efcf18085961da9d102ae124a28a1d84bb92d222ecd4ea827589bfdb916fd580` and subject hash `00ac940e8bb5792f3e25c2df09fc3c21dc9ab2ba0bc4a554925b64c27afcbf84`. Artifact hashes: internal JSON `373026ed0d2dbb63b96031640a28d57e64444c2a43e3204bf4febd09c6c10d20`, Markdown `99235633c6ee1741b77983443f5a56277e5cc9af5dc7a441da8dcf0c27366b27`, public JSON `8075fba1531433dfa00acbe562b39862b65427ca7692ee3930d50072f9c0d5fa`, log `583356627234937c69c1550f07c5ef354353cb0e00f231850ecbbd7e3b7a681f`. This is payment-rehearsal authorization evidence only, not production-grade compliance or a completed payment. Worker provisioning, claims migration, evidence staging, devnet funding, and rehearsal remain separate approval gates. Do not weaken the all-models-proceed Gate 1 rule. A devnet rehearsal payee must be separately controlled and pinned; it is not a Siemens wallet or evidence of a commercial payment.
+`pnpm exec tsx tooling/scripts/agents/telegraph-diligence.ts --dry-run` now validates the substituted topology without network or spend: step 1 is registry `7393` gated by `7310099` sanctions screening; conditional step 2 is `7310099` vendor-verify gated by `710637` as the supplemental screen. Plan only `registered-clear` with `pnpm telegraph:diligence --dry-run --only registered-clear --max-spend-usd 0.06`. This plans two guarded specialist calls, not a supplier transfer; model costs are separate. Three bounded live collections ran on Nov 28 and held fail-closed: the first because production still used the generic interpreter, the second because multi-endpoint routing sent the VulnRank sanctions screen to `/vuln-triage`, and the third because DataWire's optional cross-check gap was treated as a required unavailable source. All three defects were corrected and deployed before the successful continuation. The approved continuation and policy-complete model rerun have completed and written explicit report artifacts. Commit `a8d21ddf` added factual approval/settlement metadata to the governed evidence view; exactly one final model-only rerun reused both settled CRE evidence steps and made no additional x402 purchase. All three governed model rows proceeded on the first attempt. Offline Gate 1 review of the exact internal report returned `eligible_for_rehearsal` with report hash `efcf18085961da9d102ae124a28a1d84bb92d222ecd4ea827589bfdb916fd580` and subject hash `00ac940e8bb5792f3e25c2df09fc3c21dc9ab2ba0bc4a554925b64c27afcbf84`. Artifact hashes: internal JSON `373026ed0d2dbb63b96031640a28d57e64444c2a43e3204bf4febd09c6c10d20`, Markdown `99235633c6ee1741b77983443f5a56277e5cc9af5dc7a441da8dcf0c27366b27`, public JSON `8075fba1531433dfa00acbe562b39862b65427ca7692ee3930d50072f9c0d5fa`, log `583356627234937c69c1550f07c5ef354353cb0e00f231850ecbbd7e3b7a681f`. This remained payment-rehearsal authorization evidence only, not production-grade compliance or a commercial payment. The isolated-worker rehearsal described below later consumed that authorization exactly once. Do not weaken the all-models-proceed Gate 1 rule. A devnet rehearsal payee must be separately controlled and pinned; it is not a Siemens wallet or evidence of a commercial payment.
 
 ## Manual funding and activation gates
 
-The governed worker has passed hold, crash recovery, and replay on a
-local validator. A single funded devnet rehearsal has now completed through
-the isolated-worker path; replay on the real deployment remains a separate
-terminal check.
+The governed worker passed hold, crash recovery, and replay on a local
+validator, then completed a single funded devnet rehearsal through the
+isolated-worker path. The approved real-deployment replay check also completed;
+the original intent is consumed and must not be executed or replayed again.
 
 **2026-11-29 funded devnet rehearsal.** A dedicated single-purpose VM ran the
 worker as non-root `supplier-worker` with a distinct backend uid, private
@@ -399,6 +399,13 @@ updated evidence video (`supplier-devnet-rehearsal-evidence.mp4`, SHA-256
 `supplier-devnet-final-evidence-manifest.json` (SHA-256
 `5adea6f108faa3f7ec8206aea87baeed5b4babd800d0a3ab9b01b1a2d253c7ee`).
 
+The terminal evidence package was incorporated into the confirmed Anjoman
+Track 3 Apps submission (`57548219-d7dd-4e58-a2f4-48dc89013485`, created
+`2026-11-29T12:23:49.295Z`) and the unlisted combined demo video at
+<https://youtu.be/HnZIJM33--0>. The submission evidence remains a devnet
+rehearsal only; no production supplier clearance, commercial payment, or
+mainnet readiness is claimed.
+
 **2026-11-28 read-only devnet recheck.** The pinned devnet genesis matched,
 the canonical USDC mint remained present with the expected token-program
 owner and six decimals, and the payer, payee, and both derived token accounts
@@ -407,7 +414,9 @@ still manual funding, but this recheck does not reduce the provider evidence
 freshness, isolated-worker deployment, claims migration, staged-evidence, or
 separate funding-approval gates below.
 
-Before activation all of the following must hold:
+The Nov 29 rehearsal satisfied these gates once under the consumed intent.
+Before any future activation all of the following must hold again, with fresh
+approval and a fresh intent/envelope:
 
 1. `config.enabled` — hard gate, defaults to refusal.
 2. A separately deployed worker with an isolated signer. The devnet worker
