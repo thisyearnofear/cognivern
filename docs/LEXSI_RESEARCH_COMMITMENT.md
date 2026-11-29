@@ -47,3 +47,41 @@ lexsi/colab/staging_confirmatory_v1/eval_suite_confirmatory_v1.jsonl
 If these artifacts are later published, the published commit and file bytes
 should reproduce these hashes. A mismatch means the artifact was changed after
 this commitment or is not the artifact being referenced.
+
+## Commitment update — 2026-11-29
+
+This update extends the private research chain before confirmatory execution.
+It does not disclose additional methods, endpoints, results, or experiment
+design; it only records the new object hashes.
+
+Updated private research branch tip:
+
+```text
+2d62c3f47738d62330cd7c7da67032b27cec882e
+```
+
+Updated private research branch tree:
+
+```text
+40285c8816ec42ccd86b341da78f5a5920f393db
+```
+
+Additional private commit since the initial commitment:
+
+```text
+2d62c3f47738d62330cd7c7da67032b27cec882e
+```
+
+Updated SHA-256 digest for `lexsi/config/heldout_preregistration_draft.json`:
+
+```text
+78d5e42855547a31738adf53b7ef079ca9cdc2aadfc81b4e293f931175648c26
+```
+
+The previously committed inference-harness and confirmatory-eval SHA-256
+digests remain unchanged:
+
+```text
+fb2054c33bf12f5cc8b1b22ce11e1ce32043a37724cb931b1f2d71a6755bb718
+1aef53f0bd546e5bfb251d9b37b833398d7e6d33587e30dec5fc7f80733370dd
+```
