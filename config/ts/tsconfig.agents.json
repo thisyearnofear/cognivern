@@ -11,6 +11,7 @@
     "../../tooling/supplier-payment/migrate-devnet-db.ts",
     "../../tooling/supplier-payment/create-devnet-mandate.ts",
     "../../tooling/supplier-payment/sign-devnet-envelope.ts",
+    "../../tooling/supplier-payment/export-cre-snapshot.ts",
     "../../tooling/supplier-payment/generate-devnet-keys.ts",
     "../../tooling/supplier-payment/devnet-preflight.ts",
     "../../tooling/supplier-payment/ata-of.ts",
