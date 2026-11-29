@@ -298,6 +298,51 @@ a clean host — it is not proof of any specific deployment.
    systemd unit, or equivalent); never run project code as root.
 6. Stop before funding. Verify the target's administrative boundary (including privileged groups and shared credentials), repeat signer isolation and the read-only devnet preflight there, and require separate funding approval.
 
+### Isolated worker VM packaging runbook (Nov 29 artifact)
+
+The deployable worker package is the ordinary immutable backend artifact, but the VM must run only the supplier worker CLI — never the backend HTTP service. The validated local artifact is:
+
+```text
+cognivern-backend-20261129T010422Z-53f99ce5.tgz
+sha256: 9a27b6f6b6d28d50c78f4859849f123a61f096ae5a6305e95c620e7d80a42c21
+source commit: 53f99ce5 (hotfix/backend-solana-runtime-deps lineage)
+```
+
+It contains the plain-Node compiled entry points under `dist/tooling/supplier-payment/`: `worker.js`, `migrate-devnet-db.js`, `create-devnet-mandate.js`, `sign-devnet-envelope.js`, `export-cre-snapshot.js`, `generate-devnet-keys.js`, `devnet-preflight.js`, `ata-of.js`, and `signer-check.js`. The packaging smoke tests ran the migration, fixed-mandate activation, signer load, and invalid-envelope denial under plain `node` with no `tsx` or module-alias runtime. A correctly bound test envelope against the final Siemens report reviewed as `eligible_for_rehearsal` offline.
+
+Use a fresh VM with no backend, database, wallet, or production secret on it. Ubuntu 24.04 x64 with Node 22 LTS, pnpm 9.15.0, and enough RAM to rebuild `better-sqlite3` is sufficient. Do not create the VM until the provider size and price have been explicitly approved. Once approved, the target layout is:
+
+```text
+/opt/supplier-worker/releases/<release-id>/   immutable artifact contents
+/opt/supplier-worker/current                  symlink to the release
+/srv/supplier-worker/private/                 0700, worker-owned
+/srv/supplier-worker/reports/                 0700, worker-owned
+```
+
+The VM provisioning sequence is:
+
+1. Create two non-root users: `supplier-worker` for the worker and a disabled non-login `cognivern-backend` reference user whose uid is pinned as `distinctBackendUid`. The backend user exists only to make the isolation boundary explicit; no backend service is installed or started.
+2. Copy the artifact and its SHA-256 to the VM. Verify the hash before extraction, extract into a new immutable release directory, install production dependencies with `pnpm install --prod --frozen-lockfile --config.confirmModulesPurge=false`, then run `pnpm rebuild better-sqlite3`. Do not run `dist/src/index.js` or pm2.
+3. Create `/srv/supplier-worker/private` and `/srv/supplier-worker/reports` as worker-owned `0700` directories. All worker inputs must be regular files in those private locations or in the signer directory created by the key generator.
+4. As `supplier-worker`, run `node /opt/supplier-worker/current/dist/tooling/supplier-payment/generate-devnet-keys.js`. Record only the printed payer/payee public keys. The worker needs the payer secret; the payee secret is not a worker input and should be exported off-box or left unused according to the operator's key-custody decision.
+5. Prove isolation before staging evidence: `signer-check.js` as `supplier-worker` must print the payer public key; the same command as the backend-reference user must fail. A disabled worker config must refuse before signer/DB/RPC access.
+6. Copy the backend CRE JSONL ledger read-only out of the live host; do not mutate live data. Export exactly the four runs required by the final Siemens report into a fresh private snapshot:
+   - `94cdf60a-10f0-4a3c-8355-e229de47518a` (step 1 screening)
+   - `f733bd9a-184d-46fa-8a95-238c84acc720` (step 1 parent/gate)
+   - `0787d431-4486-4c9b-a51b-d82b57aaaeff` (step 2 screening)
+   - `dc78092b-fc81-405b-9302-caefebd64479` (step 2 parent/gate)
+
+   Use `export-cre-snapshot.js`; it preserves last-write-wins JSONL semantics, requires exactly one `telegraph.signal` artifact per selected run, and writes a no-clobber `0600` output.
+7. Stage the final internal diligence report under the report root using the canonical report hash as the filename: `<reportHash>.json`, where the current eligible report hash is `efcf18085961da9d102ae124a28a1d84bb92d222ecd4ea827589bfdb916fd580`. This is not the file SHA-256; it is the canonical-json hash recomputed by Gate 1. Keep the report private and byte-identical to the reviewed artifact.
+8. Generate the issuer Ed25519 key off-box. Only the public PEM goes to the worker at `/srv/supplier-worker/private/issuer-public.pem` (`0600`, worker-owned). The issuer private key never goes to the worker VM.
+9. As `supplier-worker`, run `migrate-devnet-db.js --db /srv/supplier-worker/private/worker.db`, then `create-devnet-mandate.js --db /srv/supplier-worker/private/worker.db --workspace e7c4a84b-7b86-4481-8130-912787b9387f --mandate-id telegraph-supplier-diligence`. The mandate id is deliberately fixed: Gate 1 compares it with the diligence report's execution mandate, so a random mandate id can never authorize this report. The helper creates only the isolated activation mirror rows needed by SQLite foreign keys and the exact 10,000-base-unit USDC budget line.
+10. Write the worker config as `0600` in a `0700` parent with `enabled:true` only after every input above is staged. Required pins are: real `workerUid`, distinct backend uid, workspace `e7c4a84b-7b86-4481-8130-912787b9387f`, mandate `telegraph-supplier-diligence`, case `registered-clear`, generated payee, subject-payee pin `00ac940e8bb5792f3e25c2df09fc3c21dc9ab2ba0bc4a554925b64c27afcbf84 → payee`, issuer public key path, report root, payer signer path/pubkey, journal path, worker DB path, and CRE snapshot path. Network, mint, genesis, endpoint, cluster, env, and wallet keys are forbidden in the devnet config.
+11. Run `devnet-preflight.js --payer <payer> --payee <payee>` read-only. Before funding it must show the canonical devnet genesis/mint and is expected to fail only on the manual funding gates. Any mint, genesis, owner, malformed-account, or excess-balance blocker stops activation.
+12. Stop. Funding is a separate explicit approval. If approved later, fund exactly 10,000 base units of the pinned devnet USDC (0.01 USDC) plus at least the documented SOL fee reserve. More USDC than the exact rehearsal cap is a blocker, not convenience.
+13. Only after funding approval, sign a fresh short-lived devnet envelope off-box with `sign-devnet-envelope.js` using the final report, exact workspace/mandate/case, generated payee, and issuer private key. Transfer the signed envelope to the worker and run `worker.js execute --config <config> --envelope <envelope>` as `supplier-worker`. If the result is pending, never redispatch; use `worker.js reconcile` and the adapter-issued receipt path.
+
+The current final report was generated at 2026-11-28T22:38 UTC. The executor's maximum evidence age is 24 hours, so this particular report cannot authorize execution after 2026-11-29T22:38 UTC even if every other gate passes. After that deadline the correct path is a fresh evidence collection decision, not extending the window.
+
 ## Supplier evidence readiness
 
 The Nov 24 `registered-clear` case (Siemens Aktiengesellschaft) is a comparison fixture, not a payment approval. All three governed model arms held. Keep that report immutable; a fresh collection is a new observation, not a replacement or a release of the hold.
