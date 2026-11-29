@@ -108,7 +108,7 @@ def main(argv=None):
 
     if args.train_epochs != 1:
         raise SystemExit("the amended confirmatory regime requires --train-epochs 1")
-    if args.execute and not os.environ.get("TINKER_API_KEY") and not (Path.home() / ".config" / "tinker").exists():
+    if args.execute and not os.environ.get("TINKER_API_KEY") and not (Path.home() / ".tinker" / "credentials.json").exists():
         raise SystemExit("Tinker credentials are not configured; run tinker auth login or set TINKER_API_KEY")
 
     all_jobs = matrix_jobs(args.train_epochs)
