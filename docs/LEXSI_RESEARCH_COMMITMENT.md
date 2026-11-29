@@ -188,3 +188,32 @@ The previously committed confirmatory-eval SHA-256 digest remains unchanged:
 ```text
 1aef53f0bd546e5bfb251d9b37b833398d7e6d33587e30dec5fc7f80733370dd
 ```
+
+## Commitment update — 2026-11-29, fifth revision
+
+This update extends the private research chain before the amended confirmatory execution arm begins. It does not disclose additional methods, endpoints, results, or experiment design; it only records the new object hashes.
+
+Updated private research branch tip:
+
+```text
+afae2063d4b921d30128a2f011a20da1e118a74a
+```
+
+Updated private research branch tree:
+
+```text
+c11ecd3f98ac7feb3b2ddf844dbfbfa32c51999f
+```
+
+Additional private commit since the previous public commitment:
+
+```text
+afae2063d4b921d30128a2f011a20da1e118a74a
+```
+
+The previously committed pre-registration-draft and confirmatory-eval SHA-256 digests remain unchanged:
+
+```text
+81fa38fcb524f8f31e685ae2335ed3562792af0f193074ff1be2f1cc56638cf0
+1aef53f0bd546e5bfb251d9b37b833398d7e6d33587e30dec5fc7f80733370dd
+```
