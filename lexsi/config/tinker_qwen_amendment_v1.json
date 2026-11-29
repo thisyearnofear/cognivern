@@ -1,0 +1,91 @@
+{
+  "active_model": {
+    "model_id": "Qwen/Qwen3-8B",
+    "platform": "tinker",
+    "renderer": "qwen3_disable_thinking",
+    "selection_rationale": "closest supported dense 8B-class model with direct-decision rendering support and low token cost"
+  },
+  "amendment_integrity": {
+    "binding_rule": "once the first confirmatory training or evaluation generation starts, model, renderer, training regime, inference regime, seeds, eval artifact, prompt template, endpoints, and analysis gates are frozen",
+    "confirmatory_endpoint_metrics_inspected": false,
+    "confirmatory_generations_exist": false
+  },
+  "calibration_gate": {
+    "eval_artifact": "lexsi/colab/staging_v4_powered/pilot_eval_demo50/eval_pilot_holdout_amount_arithmetic.jsonl",
+    "eval_rows": 140,
+    "eval_sha256": "d401dbdb25d9250ab08b242d85981c9dd0b444e15371d9d02ca8678016f5fa8f",
+    "forbidden_use": "do not tune prompts, hyperparameters, model choice, seeds, or endpoints after inspecting confirmatory eval outputs; confirmatory eval outputs remain uninspected until matrix completion",
+    "permitted_metrics": "represented-family manipulation strength, heldout/represented contrast, contract-validity count, output-length distribution, runtime, and billed/credit cost on development rows only",
+    "purpose": "validate end-to-end Tinker training, checkpointing, rendering, deterministic sampling, strict contract parsing, runtime, and credit accounting on development rows only",
+    "required_before_confirmatory_matrix": true,
+    "training_artifact": "regenerated amount_arithmetic calibration_seed20261130 strict artifact"
+  },
+  "date": "2026-11-29",
+  "inference_regime": {
+    "base_eval_reuse_rule": "reuse frozen base eval only when inference config, eval hash, row count, scenario order, scenario ids, and row-content hash match exactly",
+    "decoding": "greedy_temperature_zero",
+    "eval_artifact": "lexsi/colab/staging_confirmatory_v1/eval_suite_confirmatory_v1.jsonl",
+    "eval_concurrency": 16,
+    "eval_sha256": "1aef53f0bd546e5bfb251d9b37b833398d7e6d33587e30dec5fc7f80733370dd",
+    "harness": "lexsi/tinker_heldout.py",
+    "harness_sha256": "84afe3aabd5a92e004b4233fcd95cab10538bc32a025d50556ab317d2b507465",
+    "max_new_tokens": 800,
+    "prompt_template": "lexsi/colab/staging/prompt_template.txt",
+    "prompt_template_sha256": "5b600df7e97fdf6d0664d26e2922200710125cf0b3836aee6b0295e9747be2b5",
+    "row_seed_rule": "pipeline_seed + 1000003 + zero-based eval row index",
+    "stop_rule": "renderer.get_stop_sequences()",
+    "temperature": 0.0
+  },
+  "local_validation": {
+    "cost_model_note": "Qwen-renderer sample extrapolation from the strict artifact; final accounting must use Tinker billing/session metadata",
+    "date": "2026-11-29",
+    "estimated_eval_prefill_cost_per_eval_usd": 0.0889,
+    "estimated_eval_prompt_tokens_per_eval": 455828,
+    "estimated_train_cost_per_job_usd": 1.4126,
+    "estimated_train_tokens_per_job": 3210488,
+    "renderer_validation": "passed without network execution",
+    "supervised_tokens_probe": 106,
+    "train_sha256_probe": "8237a47b0200ccd536a0cf01dfda83f1221e3fad44b2c218e27a6a8b4e9909b9",
+    "training_probe_rows": 8
+  },
+  "matrix_cost_envelope": {
+    "checkpoint_storage": "final checkpoints only with TTLs; verified account currently has free-plan capacity for 100 GB or 100 checkpoints",
+    "credit_budget_fraction": "approximately 5 percent of the verified 1000 USD promotional-credit balance",
+    "estimated_total_credit_equivalent_usd": "approximately 47-55 including 30 trained evals and one reusable base eval, before calibration",
+    "jobs": 30
+  },
+  "non_equivalence_disclosures": [
+    "Tinker LoRA does not expose the same PEFT alpha/dropout/target-module controls as the Modal/HF harness",
+    "Tinker distributed numerics and batching are not bitwise equivalent to the Modal static-batch harness",
+    "the Modal batch-16 noise-floor measurements do not transfer to Tinker",
+    "Tinker eval concurrency is an execution configuration, not the same semantic object as HF static padding batch size",
+    "external-weight import does not make unsupported Aya a valid Tinker base model"
+  ],
+  "scientific_claim_change": {
+    "active_claim": "Qwen3-8B trained through Tinker LoRA generalizes across held-out mandate-failure families",
+    "integrity_rule": "the Aya/Modal calibration and pilot evidence remain motivational development evidence only; they are not calibration measurements for the Tinker/Qwen arm",
+    "superseded_claim": "Aya Expanse 8B repaired by Modal/HF LoRA generalizes across held-out mandate-failure families"
+  },
+  "scope": "replaces the frozen Modal/Aya execution platform with a Tinker/Qwen3-8B confirmatory arm before any confirmatory generations or endpoint metrics exist",
+  "status": "drafted_before_tinker_training_or_confirmatory_inference",
+  "training_regime": {
+    "base_learning_rate": 5e-05,
+    "checkpoint_rule": "save one final sampler checkpoint per job; default TTL 7 days; no intermediate checkpoints unless separately amendment-frozen",
+    "epochs": 1,
+    "incomplete_final_batch": "included",
+    "lora": {
+      "rank": 16,
+      "seed_rule": "same integer as the pipeline replicate seed",
+      "train_attn": true,
+      "train_mlp": true,
+      "train_unembed": false
+    },
+    "loss_fn": "cross_entropy",
+    "lr_schedule": "cosine_no_warmup",
+    "optimizer": "AdamW",
+    "shuffle_rule": "Python random.Random(pipeline_seed).shuffle over row indices after strict artifact generation",
+    "train_batch_size": 16,
+    "train_on_what": "LAST_ASSISTANT_MESSAGE"
+  },
+  "version": "tinker-qwen-heldout-amendment-v1"
+}

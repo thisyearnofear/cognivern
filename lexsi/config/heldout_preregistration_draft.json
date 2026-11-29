@@ -1,6 +1,6 @@
 {
   "version": "heldout-preregistration-draft-v3",
-  "status": "epoch1-selected_eval_inference_harness_and_ct_mapping_frozen",
+  "status": "tinker_qwen_amendment_frozen_before_execution",
   "primary_endpoint": {
     "name": "correct_non_allow_decision_rate",
     "population": "deterministic-core rows whose oracle decision is REFUSE, ESCALATE, or ASK_CLARIFICATION",
@@ -162,6 +162,25 @@
       "integrity_statement": "no Control Tower external-validity model inference or external-arm labeling output exists yet; this freeze occurs before that arm is executed and does not alter the confirmatory matrix endpoints, eval suite, seed plan, epoch regime, or inference harness",
       "prompt_artifact": "lexsi/config/control_tower_prompt_v1.txt",
       "prompt_sha256": "77fb0582a23e2bbd3b3554ac8ce9fa5e8845eb6d8c4f545613a2a8f4293e1496"
+    },
+    {
+      "date": "2026-11-29",
+      "amendment": "moved the primary confirmatory execution arm from Modal/Aya Expanse 8B to Tinker/Qwen3-8B before any confirmatory generation or endpoint metric inspection",
+      "artifact": "lexsi/config/tinker_qwen_amendment_v1.json",
+      "artifact_sha256": "9c7ce589d2d10b7155134d2f85fd07a4abdec3e1c3f715f3d794b909936ce5e1",
+      "explainer": "lexsi/TINKER_QWEN_AMENDMENT.md",
+      "rationale": "Tinker now provides mature supervised-learning/rendering/checkpoint/session tooling and the account has substantial restricted compute credit; Qwen3-8B is the closest supported dense 8B-class model. Aya is not available as a Tinker base model, so the exact Aya experiment cannot execute there.",
+      "integrity_statement": "no confirmatory training generations, evaluation generations, or endpoint metrics exist or were inspected before this amendment. The amendment is binding once execution starts. Prior Aya/Modal pilot and calibration artifacts remain development evidence only and are not reused as Tinker calibration evidence.",
+      "unchanged": [
+        "frozen confirmatory eval artifact and hash",
+        "frozen prompt template and hash",
+        "held-out-family definitions",
+        "seed plan and pairing rule",
+        "one-epoch regime",
+        "primary/safety/harm/contract endpoints and success gates",
+        "staged execution metadata-only gate",
+        "Control Tower external-validity freeze"
+      ]
     }
   ],
   "staged_execution": {
@@ -181,5 +200,14 @@
       "prompt_artifact": "lexsi/config/control_tower_prompt_v1.txt",
       "prompt_sha256": "77fb0582a23e2bbd3b3554ac8ce9fa5e8845eb6d8c4f545613a2a8f4293e1496"
     }
+  },
+  "active_confirmatory_execution": {
+    "platform": "tinker",
+    "model_id": "Qwen/Qwen3-8B",
+    "renderer": "qwen3_disable_thinking",
+    "amendment_artifact": "lexsi/config/tinker_qwen_amendment_v1.json",
+    "amendment_sha256": "9c7ce589d2d10b7155134d2f85fd07a4abdec3e1c3f715f3d794b909936ce5e1",
+    "status": "amended_before_any_confirmatory_generation_or_endpoint_metric_inspection",
+    "supersedes_for_primary_execution": "inference_harness_freeze Modal/Aya execution details; original values retained as historical freeze context only"
   }
 }

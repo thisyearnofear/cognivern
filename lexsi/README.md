@@ -163,6 +163,20 @@ python scripts/run_confirmatory_matrix.py
 python scripts/run_confirmatory_matrix.py --train-epochs 1
 # execution refuses to start unless --train-epochs is explicit
 
+# amended Tinker/Qwen3-8B arm: validate hashes without network execution
+python scripts/validate_tinker_amendment.py
+
+# dry-run the Tinker calibration harness on development rows only
+python tinker_heldout.py \
+  --train-file colab/training_confirmatory_v1/strict/amount_arithmetic/calibration_seed20261130/sft_strict_holdout_amount_arithmetic.jsonl \
+  --eval-file colab/staging_v4_powered/pilot_eval_demo50/eval_pilot_holdout_amount_arithmetic.jsonl \
+  --prompt-template colab/staging/prompt_template.txt \
+  --output-dir results/tinker-calibration-amount-arithmetic-seed20261130 \
+  --heldout-family amount_arithmetic --seed 20261130 --epochs 1
+
+# inspect the amended Tinker seed-stage execution plan without spending credits
+python scripts/run_tinker_confirmatory_matrix.py --train-epochs 1
+
 # deterministic structured-check fidelity audit for saved pilot outputs
 python scripts/audit_check_fidelity.py \
   --eval colab/staging_v4_powered/pilot_eval_demo50/eval_pilot_holdout_amount_arithmetic.jsonl \
