@@ -390,7 +390,14 @@ After the final database and chain evidence was copied locally, the dedicated
 VM was destroyed with explicit operator approval; the teardown record is
 `teardown-result.json` (SHA-256
 `b8da575e3b022fc9ccdaf35d35dfc816a65dba15dd9d1ce61a7962372257ab14`). The
-unrelated pre-existing `video-archive` VM was not touched.
+unrelated pre-existing `video-archive` VM was not touched. The terminal
+package also links the pre-existing local held-case control
+(`supplier-worker-local-proof.json`, SHA-256
+`15f10de7fbaf5e8ae314f7ad28caef2289289f39f12f4e0ce61e9c396178ca96`) and the
+updated evidence video (`supplier-devnet-rehearsal-evidence.mp4`, SHA-256
+`c2f621a3cfe8c2e7be1aaeae9a5dc640e332cc3d96993410b42f2bfba6468048`) through
+`supplier-devnet-final-evidence-manifest.json` (SHA-256
+`5adea6f108faa3f7ec8206aea87baeed5b4babd800d0a3ab9b01b1a2d253c7ee`).
 
 **2026-11-28 read-only devnet recheck.** The pinned devnet genesis matched,
 the canonical USDC mint remained present with the expected token-program
