@@ -23,6 +23,7 @@ import path from 'node:path';
 import { createPublicKey, type KeyObject } from 'node:crypto';
 import { isAddress } from '@solana/kit';
 import type { SupplierPaymentExecutorResult } from '../../src/backend/services/telegraph/SupplierPaymentExecutor.js';
+import type { CreRun } from '../../src/backend/cre/types.js';
 
 const HEX64 = /^[0-9a-f]{64}$/;
 
@@ -319,6 +320,37 @@ export function readEnvelopeInput(envelopePath: string | undefined): unknown {
   }
 }
 
+
+/**
+ * Read-only CRE snapshot adapter for the worker. The executor needs only
+ * get/refresh; importing the production store here would pull in Mongo and
+ * logging dependencies even though the worker is explicitly forbidden from
+ * reading live persistence.
+ */
+function loadCreSnapshotStore(filePath: string): {
+  get(runId: string): Promise<CreRun | undefined>;
+  refresh(): Promise<void>;
+} {
+  let runs = new Map<string, CreRun>();
+  try {
+    for (const line of fs.readFileSync(filePath, 'utf8').split('\n')) {
+      if (!line.trim()) continue;
+      const run = JSON.parse(line) as CreRun;
+      if (typeof run.runId === 'string') runs.set(run.runId, run);
+    }
+  } catch {
+    fail('CRE snapshot is not readable JSONL');
+  }
+  return {
+    async get(runId: string) {
+      return runs.get(runId);
+    },
+    async refresh() {
+      // Snapshots are immutable operator-staged inputs, never live stores.
+    },
+  };
+}
+
 export interface WorkerDeps {
   config: Record<string, unknown>;
   rail: unknown;
@@ -344,15 +376,11 @@ export async function runWorker(opts: {
   const [
     { initSupplierPaymentClaims },
     { getDb },
-    { CreRunStore },
-    { JsonlCreRunPersistence },
     { createLocalSupplierExecutor, executeSupplierPayment, reconcileSupplierPayment },
     railModule,
   ] = await Promise.all([
     import('../../src/backend/services/telegraph/SupplierPaymentStore.js'),
     import('../../src/backend/db/index.js'),
-    import('../../src/backend/cre/storage/CreRunStore.js'),
-    import('../../src/backend/cre/persistence/CreRunPersistence.js'),
     import('../../src/backend/services/telegraph/SupplierPaymentExecutor.js'),
     import('./rail.js'),
   ]);
@@ -408,9 +436,7 @@ export async function runWorker(opts: {
 
   const trustedPublicKey = loadIssuerPublicKey(config.issuerPublicKeyPath);
 
-  const creStore = new CreRunStore({
-    persistence: new JsonlCreRunPersistence({ filePath: config.creSnapshotPath }),
-  });
+  const creStore = loadCreSnapshotStore(config.creSnapshotPath);
 
   const envLimits = {
     maxTransferUsd: TRANSFER_USD,

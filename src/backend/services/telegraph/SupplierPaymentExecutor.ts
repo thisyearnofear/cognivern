@@ -43,8 +43,8 @@ import type { KeyObject } from 'node:crypto';
 import { isAddress } from '@solana/kit';
 import type { CreRunStore } from '@backend/cre/storage/CreRunStore.js';
 import type { CreRun } from '@backend/cre/types.js';
-import { FundedMandateService } from '@backend/services/governance/FundedMandateService.js';
-import { resolveSettlementPolicy } from '@backend/services/blockchain/solana/SettlementPolicy.js';
+import { FundedMandateService } from '../governance/FundedMandateService.js';
+import { resolveSettlementPolicy } from '../blockchain/solana/SettlementPolicy.js';
 import type { SettlementLimits } from '@backend/services/blockchain/solana/SolanaSettlementService.js';
 import { sha256CanonicalJson, telegraphArtifactDataHash } from './stableJson.js';
 import {

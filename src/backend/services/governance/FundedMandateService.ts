@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { getDb } from '@backend/db/index.js';
+import { getDb } from '../../db/index.js';
 import { normalizeOutcomeSources, type OutcomeSource } from '../outcomes/outcomeSourceConfig.js';
 
 export type FundedMandateStatus = 'draft' | 'active' | 'paused' | 'closed';

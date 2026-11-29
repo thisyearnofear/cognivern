@@ -14,11 +14,11 @@
  * trusted — finalization re-reads the claim inside the transaction.
  */
 import type Database from 'better-sqlite3';
-import { getDb } from '@backend/db/index.js';
+import { getDb } from '../../db/index.js';
 import {
   FundedMandateService,
   findUsdcAsset,
-} from '@backend/services/governance/FundedMandateService.js';
+} from '../governance/FundedMandateService.js';
 
 export interface SupplierPaymentClaim {
   workspaceId: string;

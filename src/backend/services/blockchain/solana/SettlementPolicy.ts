@@ -18,7 +18,7 @@ import {
   findUsdcAsset,
   remainingForAsset,
   type FundedMandate,
-} from '@backend/services/governance/FundedMandateService.js';
+} from '../../governance/FundedMandateService.js';
 import type { SettlementLimits } from './SolanaSettlementService.js';
 
 export interface SettlementPolicyResolution {

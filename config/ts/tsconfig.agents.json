@@ -5,6 +5,20 @@
     "outDir": "../../dist",
     "noEmit": false
   },
-  "include": ["../../tooling/scripts/agents/telegraph-signal-digest.ts"],
-  "exclude": ["../../node_modules", "../../dist", "../../src/frontend"]
+  "include": [
+    "../../tooling/scripts/agents/telegraph-signal-digest.ts",
+    "../../tooling/supplier-payment/worker.ts",
+    "../../tooling/supplier-payment/migrate-devnet-db.ts",
+    "../../tooling/supplier-payment/create-devnet-mandate.ts",
+    "../../tooling/supplier-payment/sign-devnet-envelope.ts",
+    "../../tooling/supplier-payment/generate-devnet-keys.ts",
+    "../../tooling/supplier-payment/devnet-preflight.ts",
+    "../../tooling/supplier-payment/ata-of.ts",
+    "../../tooling/supplier-payment/signer-check.ts"
+  ],
+  "exclude": [
+    "../../node_modules",
+    "../../dist",
+    "../../src/frontend"
+  ]
 }
