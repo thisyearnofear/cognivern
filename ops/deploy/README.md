@@ -30,6 +30,10 @@ pnpm deploy:rollback
 - `regen-backend-lockfile.sh` — Regenerate `ops/deploy/pnpm-lock.backend.yaml`
   after **any** edit to `ops/deploy/package.backend.json` (frozen installs fail
   loudly if the manifest drifts from the lockfile)
+- `build-worker-artifact.sh` — Build the isolated supplier-payment worker
+  artifact with only its compiled runtime dependency closure
+- `regen-worker-lockfile.sh` — Regenerate `ops/deploy/pnpm-lock.worker.yaml`
+  after **any** edit to `ops/deploy/package.worker.json`
 
 ## Dependency discipline
 
@@ -41,6 +45,10 @@ pnpm deploy:rollback
 - `pnpm audit --prod` against this manifest is the security bar: currently zero
   advisories; the `pnpm.overrides` block documents the protected transitive
   deps (axios via `open-jsonrpc-provider`, ws, uuid).
+- `package.worker.json` is narrower by design: it must contain only the
+  supplier worker's compiled runtime closure. Do not broaden it to the full
+  backend manifest just to make installation convenient; the isolated worker
+  must not carry backend-only services or experimental payment dependencies.
 - `rollback-hetzner.sh` — Health-gated application rollback
 - `list-releases-hetzner.sh` — Show the active and retained releases
 

@@ -95,6 +95,10 @@ export class PrivaraPayrollService {
     this.config = config;
   }
 
+  isAvailable(): boolean {
+    return this.sdk !== null;
+  }
+
   /**
    * Initialize the Privara SDK.
    * Must be called before any payroll operations.
@@ -145,27 +149,8 @@ export class PrivaraPayrollService {
       `PrivaraPayroll: processing confidential payroll for ${request.contractorWallet}, amount=${request.amountUsd} ${request.currency}`,
     );
 
-    // If SDK is not initialized, return a simulated result for demo/dev
     if (!this.sdk) {
-      logger.warn(
-        "PrivaraPayrollService: SDK not initialized, returning simulated result",
-      );
-
-      const simulatedTx =
-        "0x" +
-        Array.from({ length: 64 }, () =>
-          Math.floor(Math.random() * 16).toString(16),
-        ).join("");
-
-      return {
-        escrowId: `sim-${Date.now()}`,
-        privatransferTx: simulatedTx,
-        decisionId: request.decisionId,
-        contractorWallet: request.contractorWallet,
-        amountUsd: request.amountUsd,
-        timestamp: new Date().toISOString(),
-        note: `Privara simulated confidential transfer — decisionId ${request.decisionId} carried as compliance proof. Set PRIVARA_PRIVATE_KEY env var for real execution.`,
-      };
+      throw new Error("Privara payroll SDK is unavailable");
     }
 
     try {

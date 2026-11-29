@@ -61,9 +61,6 @@ importers:
       '@opentelemetry/semantic-conventions':
         specifier: 1.43.0
         version: 1.43.0
-      '@reineira-os/sdk':
-        specifier: 0.3.2
-        version: 0.3.2(bufferutil@4.1.0)(utf-8-validate@5.0.10)(viem@2.56.1(bufferutil@4.1.0)(utf-8-validate@5.0.10)(zod@3.25.76))
 
       '@solana-program/token':
         specifier: 0.9.0
@@ -803,10 +800,6 @@ packages:
 
   '@protobufjs/utf8@1.1.2':
     resolution: {integrity: sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==}
-
-  '@reineira-os/sdk@0.3.2':
-    resolution: {integrity: sha512-Ot/kTjCERhxbrGh3wdXxq8bzFP71dyGM/oQYoNxKIHGCFNM99WIvFmHlvsP048caR3y2h7e9HQS1Y9hk0B4Erg==}
-    engines: {node: '>=20.0.0'}
 
   '@scure/base@1.2.6':
     resolution: {integrity: sha512-g/nm5FgUa//MCj1gV09zTJTaM6KBAHqLN907YVQqf7zC49+DcO4B1so4ZX07Ef10Twr6nuqYEH9GEggFXA4Fmg==}
@@ -3488,21 +3481,6 @@ snapshots:
   '@protobufjs/pool@1.1.0': {}
 
   '@protobufjs/utf8@1.1.2': {}
-
-  '@reineira-os/sdk@0.3.2(bufferutil@4.1.0)(utf-8-validate@5.0.10)(viem@2.56.1(bufferutil@4.1.0)(utf-8-validate@5.0.10)(zod@3.25.76))':
-    dependencies:
-      '@cofhe/sdk': 0.5.2(ethers@6.17.0(bufferutil@4.1.0)(utf-8-validate@5.0.10))(viem@2.56.1(bufferutil@4.1.0)(utf-8-validate@5.0.10)(zod@3.25.76))
-      ethers: 6.17.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)
-    transitivePeerDependencies:
-      - '@nomicfoundation/hardhat-ethers'
-      - '@types/react'
-      - '@wagmi/core'
-      - bufferutil
-      - hardhat
-      - react
-      - use-sync-external-store
-      - utf-8-validate
-      - viem
 
   '@scure/base@1.2.6': {}
 

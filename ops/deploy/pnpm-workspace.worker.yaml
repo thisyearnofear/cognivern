@@ -1,0 +1,5 @@
+allowBuilds:
+  better-sqlite3: true
+autoInstallPeers: true
+nodeLinker: hoisted
+engineStrict: false

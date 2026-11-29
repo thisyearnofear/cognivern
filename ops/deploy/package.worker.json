@@ -1,0 +1,25 @@
+{
+  "name": "cognivern-supplier-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "worker": "node dist/tooling/supplier-payment/worker.js"
+  },
+  "dependencies": {
+    "@scure/base": "2.4.0",
+    "@solana-program/token": "0.9.0",
+    "@solana/kit": "5.5.1",
+    "better-sqlite3": "12.10.0",
+    "drizzle-orm": "0.45.2",
+    "zod": "3.25.76"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "better-sqlite3"
+    ]
+  }
+}

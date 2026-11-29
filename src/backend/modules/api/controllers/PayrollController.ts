@@ -16,6 +16,10 @@ import { Logger } from "@backend/shared/logging/Logger.js";
 
 const logger = new Logger("PayrollController");
 
+function privaraPayrollEnabled(): boolean {
+  return process.env.PRIVARA_ENABLED === "true";
+}
+
 const confidentialPayrollSchema = z.object({
   /** Fhenix decisionId from ConfidentialSpendPolicy */
   decisionId: z.string().min(1),
@@ -40,12 +44,17 @@ export class PayrollController {
    * Initialize the PayrollController (initializes the Privara SDK)
    */
   async initialize(): Promise<void> {
+    if (!privaraPayrollEnabled()) {
+      logger.info("PayrollController: Privara payroll disabled");
+      return;
+    }
+
     try {
       await this.payrollService.initialize();
       logger.info("PayrollController: Privara SDK initialized");
     } catch (error) {
       logger.warn(
-        "PayrollController: Privara SDK initialization failed — payroll will use simulated mode",
+        "PayrollController: Privara SDK initialization failed — payroll unavailable",
         error instanceof Error ? error : undefined,
       );
     }
@@ -59,6 +68,15 @@ export class PayrollController {
    * The Fhenix decisionId is carried as compliance proof.
    */
   async executeConfidentialPayroll(req: Request, res: Response) {
+    if (!privaraPayrollEnabled()) {
+      res.status(503).json({
+        success: false,
+        error: "Privara payroll is disabled",
+        timestamp: new Date().toISOString(),
+      });
+      return;
+    }
+
     try {
       const parse = confidentialPayrollSchema.safeParse(req.body);
       if (!parse.success) {
@@ -76,6 +94,15 @@ export class PayrollController {
       logger.info(
         `PayrollController: confidential payroll for ${contractorWallet}, amount=${amountUsd} ${currency}, decisionId=${decisionId}`,
       );
+
+      if (!this.payrollService.isAvailable()) {
+        res.status(503).json({
+          success: false,
+          error: "Privara payroll SDK is unavailable",
+          timestamp: new Date().toISOString(),
+        });
+        return;
+      }
 
       const result = await this.payrollService.executeConfidentialPayroll({
         decisionId,

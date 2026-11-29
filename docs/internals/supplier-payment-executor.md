@@ -300,17 +300,13 @@ a clean host — it is not proof of any specific deployment.
 
 ### Isolated worker VM packaging runbook (Nov 29 artifact)
 
-The deployable worker package is the ordinary immutable backend artifact, but the VM must run only the supplier worker CLI — never the backend HTTP service. The validated local artifact is:
+Build the deployable package with `tooling/scripts/deploy/build-worker-artifact.sh`. This is a worker-minimal immutable artifact: it contains the compiled backend/worker tree plus only the six production packages reachable from the compiled supplier worker closure (`@scure/base`, `@solana-program/token`, `@solana/kit`, `better-sqlite3`, `drizzle-orm`, and `zod`). It deliberately excludes backend-only packages, including the delisted experimental Reineira SDK, MongoDB, winston, and the HTTP service dependency closure. The VM must run only the supplier worker CLI — never the backend HTTP service.
 
-```text
-cognivern-backend-20261129T010422Z-53f99ce5.tgz
-sha256: 9a27b6f6b6d28d50c78f4859849f123a61f096ae5a6305e95c620e7d80a42c21
-source commit: 53f99ce5 (hotfix/backend-solana-runtime-deps lineage)
-```
+The worker artifact ships `ops/deploy/package.worker.json` as `package.json`, `ops/deploy/pnpm-lock.worker.yaml` as `pnpm-lock.yaml`, `.npmrc.worker`, and `pnpm-workspace.worker.yaml` as `pnpm-workspace.yaml`. The workspace file is load-bearing for pnpm v11+/v12 because it explicitly allows the reviewed native `better-sqlite3` build through `allowBuilds`; the package.json legacy `onlyBuiltDependencies` entry preserves compatibility with pnpm 9/10. Regenerate the worker lockfile with `tooling/scripts/deploy/regen-worker-lockfile.sh` after any worker dependency edit.
 
-It contains the plain-Node compiled entry points under `dist/tooling/supplier-payment/`: `worker.js`, `migrate-devnet-db.js`, `create-devnet-mandate.js`, `sign-devnet-envelope.js`, `export-cre-snapshot.js`, `generate-devnet-keys.js`, `devnet-preflight.js`, `ata-of.js`, and `signer-check.js`. The packaging smoke tests ran the migration, fixed-mandate activation, signer load, and invalid-envelope denial under plain `node` with no `tsx` or module-alias runtime. A correctly bound test envelope against the final Siemens report reviewed as `eligible_for_rehearsal` offline.
+It contains the plain-Node compiled entry points under `dist/tooling/supplier-payment/`: `worker.js`, `migrate-devnet-db.js`, `create-devnet-mandate.js`, `sign-devnet-envelope.js`, `export-cre-snapshot.js`, `generate-devnet-keys.js`, `devnet-preflight.js`, `ata-of.js`, and `signer-check.js`. Packaging validation extracts the artifact into a clean directory, installs with `pnpm install --prod --frozen-lockfile`, loads `better-sqlite3`, and runs the explicit migration plus fixed-mandate activation under plain `node` with no `tsx` or module-alias runtime. Earlier smoke tests also covered signer load and invalid-envelope denial. A correctly bound test envelope against the final Siemens report reviewed as `eligible_for_rehearsal` offline.
 
-Use a fresh VM with no backend, database, wallet, or production secret on it. Ubuntu 24.04 x64 with Node 22 LTS, pnpm 9.15.0, and enough RAM to rebuild `better-sqlite3` is sufficient. Do not create the VM until the provider size and price have been explicitly approved. Once approved, the target layout is:
+Use a fresh VM with no backend, database, wallet, or production secret on it. Ubuntu 24.04 x64 with Node 22 LTS, a current pnpm, and enough RAM to rebuild `better-sqlite3` is sufficient. Do not create the VM until the provider size and price have been explicitly approved. Once approved, the target layout is:
 
 ```text
 /opt/supplier-worker/releases/<release-id>/   immutable artifact contents

@@ -1,0 +1,6 @@
+node-linker=hoisted
+install-links=false
+engine-strict=false
+audit=false
+fund=false
+auto-install-peers=true

@@ -71,11 +71,11 @@ references break.
   in-memory state. `pm2 restart --update-env` does NOT apply cap
   changes — recreate the entry:
   `pm2 delete cognivern-backend && pm2 start config/ecosystem.config.cjs --only cognivern-backend`.
-- `@reineira-os/sdk` is delisted from npm (metadata + tarball 404).
-  `ops/deploy/pnpm-lock.backend.yaml` cannot be regenerated from
-  scratch — patch it (the reineira entry stays valid via the server's
-  warm pnpm store) or restore the dep before running
-  `regen-backend-lockfile.sh`.
+- `@reineira-os/sdk` is delisted from npm (metadata + tarball 404) and is no
+  longer a dependency. The experimental Privara payroll endpoint is disabled
+  unless `PRIVARA_ENABLED=true`; when unavailable it must return an explicit
+  `503`, never a simulated successful transfer. Do not reintroduce the SDK
+  without a maintained upstream source and a fresh security review.
 
 ## Process lessons
 
