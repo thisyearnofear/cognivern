@@ -109,15 +109,17 @@ def run_job(job, matrix):
             proc = subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
             log.write(f"--- matrix harness exit {utcnow()} rc={proc.returncode} ---\n")
         last_returncode = proc.returncode
-        if proc.returncode == 0 and artifact_complete(job):
+        if artifact_complete(job):
             update_job(
                 family,
                 status="complete",
                 attempts=attempt,
                 elapsed_s=round(time.time() - started, 1),
                 artifact_manifest_sha256=sha256_file(output_dir_for(job) / "artifact_manifest.json"),
+                harness_returncode=proc.returncode,
+                note="artifact manifest present; harness post-completion nonzero exit does not rerun generation" if proc.returncode != 0 else None,
             )
-            return {"family": family, "ok": True, "attempts": attempt, "already_complete": False}
+            return {"family": family, "ok": True, "attempts": attempt, "already_complete": False, "harness_returncode": proc.returncode}
         update_job(
             family,
             status="retry_wait" if attempt < MAX_ATTEMPTS else "failed",
