@@ -401,8 +401,8 @@ updated evidence video (`supplier-devnet-rehearsal-evidence.mp4`, SHA-256
 
 The terminal evidence package was incorporated into the confirmed Anjoman
 Track 3 Apps submission (`57548219-d7dd-4e58-a2f4-48dc89013485`, created
-`2026-11-29T12:23:49.295Z`) and the unlisted combined demo video at
-<https://youtu.be/HnZIJM33--0>. The submission evidence remains a devnet
+`2026-11-29T12:23:49.295Z`) and the rebuilt unlisted demo video at
+<https://youtu.be/rGnSpgInzsw>. The submission evidence remains a devnet
 rehearsal only; no production supplier clearance, commercial payment, or
 mainnet readiness is claimed.
 

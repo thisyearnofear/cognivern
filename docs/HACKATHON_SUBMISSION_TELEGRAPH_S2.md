@@ -34,7 +34,7 @@ paid evaluator miners into a cost-per-verified-answer leaderboard.
 | Independent benchmark                    | `tooling/scripts/agents/telegraph-benchmark.ts` — paid production fixture run: 3/3 pass, `$0.03` measured spend, two paid calls, 5,083ms average latency, 100% hit precision/recall, no review/unknown responses; all three gate runs expose authenticated evidence bundles |
 | Anjoman delegated screening → award gate | `POST /api/vendor/sealed-bid/rounds/:id/screen-bidders` — one governed Anjoman task per bidder → `sealed_bid.vendor_screened` events on the round's hash-signed timeline → `/reveal` with `requireScreened` refuses to award an unscreened or hit vendor (403 + verdict map). Code + 27 tests landed; production API key configured/reachable; governed smoke tasks reached Anjoman and held fail-safe, while two $0.50-capped paid tasks hit provider 504s ($0.03 provider-reported unbilled) — paid specialist delegation still unproven |
 | Judge re-runnability                     | `tooling/scripts/agents/telegraph-demo.ts` — dependency-free CLI over the live API (`ledger`, `evidence`, `compliant-call`, `anjoman-task`, `verify-sample`, `report`, `screen-round`, `reveal`)                                                                                                                                                                             |
-| Demo video | Combined unlisted YouTube demo: <https://youtu.be/HnZIJM33--0> (2:21, 720p). It concatenates the original product walkthrough, supplier recovery walkthrough, and terminal devnet evidence; combined artifact SHA-256 `fba5cd752ff0ed37e3d73aedb7cf6d3ce4b20e9c1ce03bbea22fa2bb865d1382` |
+| Demo video | Rebuilt unlisted YouTube demo: <https://youtu.be/rGnSpgInzsw> (1:23, 1080p). It presents the corrected supplier-diligence/payment-control narrative with live verification-report footage and payment rehearsal proof; final artifact SHA-256 `e3e9e12dc9f93cde3b740a58b3be4c34ed558579d1646f9a8ee4f56750652ace` |
 | Anjoman submission | Confirmed server-side as `Cognivern` / Track 3 Apps, submission id `57548219-d7dd-4e58-a2f4-48dc89013485`, created `2026-11-29T12:23:49.295Z`; repository, reviewer, demo, live links, missions, and long-form fields were read back exactly |
 | Public Apps listing | Updated after submission with the final evidence narrative; saved successfully and currently `In review`, so it is temporarily off the public Apps page pending re-review |
 
@@ -165,9 +165,17 @@ preservation. This is strong evidence for the control loop; it remains
 devnet/testnet evidence, not production-grade supplier compliance or a
 commercial payment.
 
-**Submission state.** The final combined demo is unlisted at
-<https://youtu.be/HnZIJM33--0>. The Anjoman submission was confirmed
-server-side as submission id `57548219-d7dd-4e58-a2f4-48dc89013485` with the
+**Public verification artifact correction, November 30.** The public
+`supplier-diligence` report was corrected to the final policy-complete artifact
+(SHA-256 `8075fba1531433dfa00acbe562b39862b65427ca7692ee3930d50072f9c0d5fa`).
+The earlier multi-case iteration is preserved separately as
+`supplier-diligence-20261124`; the primary reviewer link now reflects the final
+one-case report in which qwen, gemini, and groq all proceed on exactly
+`$0.0400` of specialist evidence inside the `$0.06` cap.
+
+**Submission state.** The rebuilt final demo is unlisted at
+<https://youtu.be/rGnSpgInzsw>. The Anjoman submission was updated with the rebuilt demo and
+confirmed server-side as submission id `57548219-d7dd-4e58-a2f4-48dc89013485` with the
 repository, reviewer link, demo link, live link, missions, entry metadata, and
 long-form answers read back exactly. The required GitHub star check now
 passes. The separate public Apps listing has also been updated with the same
