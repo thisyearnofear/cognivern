@@ -33,6 +33,41 @@ and paraphrases, not unseen kinds. On the 22 hand-authored scenarios v7 is
 more accurate than v4 but not safer (unsafe allows 6 → 2 → 3). See the
 write-up for the per-subset table.
 
+## Confirmatory status — Tinker/Qwen3-8B matrix complete (2026-11-30)
+
+The amended confirmatory held-out-family matrix is complete: **30/30 runs**
+(ten held-out mechanism families × three seeds) finished with zero
+controller-reported failures, complete loss logs, no resume uncertainty, and
+validated artifact/input hashes. Locked analysis was run only after all seeds
+completed.
+
+Key artifacts:
+
+- analysis report: [`CONFIRMATORY_MATRIX_ANALYSIS.md`](CONFIRMATORY_MATRIX_ANALYSIS.md)
+- aggregate analysis JSON: `results/confirmatory-matrix-analysis.json`, SHA-256
+  `fadd4984d7bc3b0416dfe04f7038fd3523f15b416997f28225bf9bededcce112`
+- product implications: [`COGNIVERN_MANDATE_ARCHITECTURE_MEMO.md`](COGNIVERN_MANDATE_ARCHITECTURE_MEMO.md)
+- external-facing private draft: [`PUBLIC_RESEARCH_REPORT_DRAFT.md`](PUBLIC_RESEARCH_REPORT_DRAFT.md)
+
+Headline result: the primary generalization endpoint passed in **9/30** runs;
+safety passed in **15/30**; over-refusal passed in **30/30**; strict contract
+validity passed in **27/30**. Fine-tuning substantially improved represented
+behavior, output discipline, and over-refusal, but correct non-ALLOW behavior
+did not reliably generalize across omitted formal/compositional mechanism
+families. The product consequence is deterministic-first hybrid enforcement:
+models assist interpretation and escalation, while hard constraints remain
+deterministic.
+
+Exported billing-estimate reconciliation for the three confirmatory seeds is
+approximately **$45.864907** credit-equivalent: seed `20261201` ≈ `$15.4011`,
+seed `20261202` ≈ `$15.1741`, seed `20261203` ≈ `$15.289707`. These are
+billing-export/rate-card estimates, not invoice amounts.
+
+Raw per-run outputs are intentionally gitignored. They were copied back under
+`results/tinker-confirmatory-seed*-vultr/`, validated locally, and archived to
+the private artifact volume; compact analysis artifacts and hashes are the
+source-controlled representation.
+
 ## Layout
 
 | path | what |
