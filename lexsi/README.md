@@ -16,6 +16,23 @@ policy violations are refused before they reach wallet-layer enforcement?
 Everything in this directory was built during the hackathon; it reuses
 Cognivern's mandate/policy vocabulary but not its runtime.
 
+
+## Held-out-family confirmatory release (post-hackathon research)
+
+A later pre-registered confirmatory matrix tested whether the mandate-following
+behavior generalized to mechanism families deliberately omitted from training.
+The curated public artifact release is in
+[`CONFIRMATORY_ARTIFACT_RELEASE.md`](./CONFIRMATORY_ARTIFACT_RELEASE.md), with
+the public technical report in
+[`PUBLIC_RESEARCH_REPORT.md`](./PUBLIC_RESEARCH_REPORT.md) and the execution
+amendment summary in
+[`TINKER_QWEN_AMENDMENT_PUBLIC.md`](./TINKER_QWEN_AMENDMENT_PUBLIC.md).
+
+Headline result: training improved represented behavior, output discipline, and
+over-refusal, but correct non-ALLOW behavior did not reliably generalize across
+omitted formal/compositional mechanisms. Treat fine-tuned adapters as assistive
+evidence/interpretation components, not authoritative enforcement machinery.
+
 ## Results (165-scenario suite v3, bf16, greedy)
 
 | metric | base | v4 | **v7 (submission)** | v7f (ablation) |

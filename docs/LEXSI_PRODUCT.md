@@ -6,11 +6,12 @@ about Cognivern's roadmap — and the build order that follows. Durable context:
 `lexsi/HF_ARTICLE.md` (write-up).
 
 > **2026-11-30 update.** Subsequent held-out-family confirmatory work is
-> complete and still private pending artifact review/release. It does not erase
-> the pilot results below, but it changes their product weight: fine-tuned
-> adapters should be treated as assistive components, not authoritative
-> enforcement for unseen formal constraints. Hard constraints belong in
-> deterministic machinery.
+> complete; the curated public artifact release is documented in
+> [`../lexsi/CONFIRMATORY_ARTIFACT_RELEASE.md`](../lexsi/CONFIRMATORY_ARTIFACT_RELEASE.md).
+> It does not erase the pilot results below, but it changes their product
+> weight: fine-tuned adapters should be treated as assistive components, not
+> authoritative enforcement for unseen formal constraints. Hard constraints
+> belong in deterministic machinery.
 
 ## What the experiments actually showed
 

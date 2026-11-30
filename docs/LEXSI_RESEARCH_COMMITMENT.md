@@ -296,3 +296,16 @@ The previously committed pre-registration-draft, confirmatory-eval, and aggregat
 1aef53f0bd546e5bfb251d9b37b833398d7e6d33587e30dec5fc7f80733370dd
 fadd4984d7bc3b0416dfe04f7038fd3523f15b416997f28225bf9bededcce112
 ```
+
+## Public artifact release note — 2026-11-30
+
+A curated public artifact release is now present at
+[`../lexsi/CONFIRMATORY_ARTIFACT_RELEASE.md`](../lexsi/CONFIRMATORY_ARTIFACT_RELEASE.md).
+The release includes the byte-identical pre-registration record, frozen
+confirmatory eval suite, aggregate analysis JSON, prompt template, harness, and
+analysis/generation/scoring code whose SHA-256 digests are listed there.
+
+The public amendment file is a redacted summary rather than the byte-identical
+private amendment record; the private record's hash is disclosed in that summary
+for provenance. Raw generations, checkpoints, row-level billing exports, and
+operational controller artifacts remain excluded pending separate review.

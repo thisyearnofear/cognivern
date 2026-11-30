@@ -16,7 +16,8 @@ commit it or copy its contents into public docs.
 
 - [PRODUCT_MODEL.md](./PRODUCT_MODEL.md) — product promise, loop, and entity glossary
 - [PRODUCT_STRATEGY.md](./PRODUCT_STRATEGY.md) — funded-mandate thesis, GTM, and capital-allocation roadmap (merges the former thesis / GTM canvas / go-to-market docs)
-- [LEXSI_PRODUCT.md](./LEXSI_PRODUCT.md) — Lexsi governed-spend findings → product roadmap (decision contract, unsafe-enforcement metrics, per-tenant eval, adapter rail)
+- [LEXSI_PRODUCT.md](./LEXSI_PRODUCT.md) — Lexsi governed-spend findings → deterministic-first hybrid product roadmap
+- [LEXSI_RESEARCH_COMMITMENT.md](./LEXSI_RESEARCH_COMMITMENT.md) — hash-only Lexsi pre-registration/confirmatory integrity chain; curated artifacts live in [`../lexsi/CONFIRMATORY_ARTIFACT_RELEASE.md`](../lexsi/CONFIRMATORY_ARTIFACT_RELEASE.md)
 - [AGENTIC_CAPITAL_IMPLEMENTATION_SPEC.md](./AGENTIC_CAPITAL_IMPLEMENTATION_SPEC.md) — mandate, outcome, statement, and evidence invariants
 - [OUTCOME_EVIDENCE_PLAN.md](./OUTCOME_EVIDENCE_PLAN.md) — outcome connectors, Capital UI, WebMCP, and server MCP (absorbs the former capital-agent-surfaces plan)
 - [ARCHITECTURE_RAILS.md](./ARCHITECTURE_RAILS.md) — how the rails fit together
