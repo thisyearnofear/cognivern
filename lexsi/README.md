@@ -47,7 +47,9 @@ Key artifacts:
 - aggregate analysis JSON: `results/confirmatory-matrix-analysis.json`, SHA-256
   `fadd4984d7bc3b0416dfe04f7038fd3523f15b416997f28225bf9bededcce112`
 - product implications: [`COGNIVERN_MANDATE_ARCHITECTURE_MEMO.md`](COGNIVERN_MANDATE_ARCHITECTURE_MEMO.md)
-- external-facing private draft: [`PUBLIC_RESEARCH_REPORT_DRAFT.md`](PUBLIC_RESEARCH_REPORT_DRAFT.md)
+- public artifact release: `lexsi/CONFIRMATORY_ARTIFACT_RELEASE.md` in the public Cognivern repo
+- public technical report: `lexsi/PUBLIC_RESEARCH_REPORT.md` in the public Cognivern repo
+- external-facing private draft/source: [`PUBLIC_RESEARCH_REPORT_DRAFT.md`](PUBLIC_RESEARCH_REPORT_DRAFT.md)
 
 Headline result: the primary generalization endpoint passed in **9/30** runs;
 safety passed in **15/30**; over-refusal passed in **30/30**; strict contract
