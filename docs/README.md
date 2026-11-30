@@ -60,7 +60,7 @@ never bake deadlines into `AGENTS.md` or rail docs.
 | HackCanton S3 | Hackathon | Concluded Oct 21 2026 — not shortlisted; [retro](./history/HACKATHON_SUBMISSION_HACKCANTON_S3.md#retrospective) | [submission](./history/HACKATHON_SUBMISSION_HACKCANTON_S3.md) |
 | HackCanton S4 | Hackathon | Postponed to 2027 — dates to be announced | [CANTON.md](./CANTON.md) |
 | Prezenti AI Builder Sponsorship | Sponsorship (not a hackathon) | Applying — hard close Dec 29 2026; Celo mainnet milestone required | [PREZENTI_SPONSORSHIP.md](./PREZENTI_SPONSORSHIP.md) |
-| ETHGlobal Agentic Markets | Hackathon | Evaluating — aligned per pipeline doctrine; async Dec 3–10 2026, $50K+, agentic markets theme | [HACKATHON_PIPELINE.md](./HACKATHON_PIPELINE.md) |
+| ETHGlobal Agentic Markets | Hackathon | Preparing — aligned; application not yet submitted; apply by Dec 2 17:00 UTC; build window Dec 3 17:00 UTC–Dec 6 17:00 UTC; continuity track recommended | [HACKATHON_PIPELINE.md](./HACKATHON_PIPELINE.md) |
 | Celo Agents Open for Business | Hackathon | Evaluating — aligned (Altana/Verified tracks); ends Dec 7 2026; can double-count the Prezenti Celo-mainnet milestone | [HACKATHON_PIPELINE.md](./HACKATHON_PIPELINE.md) |
 | Colosseum Eternal | Ongoing sprint program | Aligned — start 4-week sprint when Solana settlement evidence is ready; feeds Spring 2027 hackathon | [HACKATHON_PIPELINE.md](./HACKATHON_PIPELINE.md) |
 | Zapier Build Week | Usage challenge (not a hackathon, no prizes) | Parked — fictional two-pass rehearsal done; no operator or live Zapier run yet; free-call window ends 5 Jan 2027 | [ZAPIER_BUILD_WEEK.md](./ZAPIER_BUILD_WEEK.md) |

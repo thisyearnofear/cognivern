@@ -1,6 +1,6 @@
 # Hackathon & Program Pipeline — selection doctrine and live evaluation
 
-> Status as of **2026-11-26**. Update when opportunities are evaluated, entered,
+> Status as of **2026-11-30**. Update when opportunities are evaluated, entered,
 > or concluded. Entered programs graduate to the program status table in
 > [`README.md`](./README.md); concluded submission material archives to
 > [`history/`](./history/) per repo convention.
@@ -46,23 +46,61 @@ enter when at least loop advancement and rail permanence are strong passes.
 
 ### 1. ETHGlobal Agentic Markets — **aligned; primary candidate**
 
-- **What:** async online hackathon, Dec 3–10 2026, $50,000+ prize pool. Theme:
-  AI agents, onchain markets, and autonomous financial applications.
-- **Loop advancement: strong.** "Autonomous financial applications" is the
-  north star nearly verbatim. Agents participating in onchain markets *under
-  bounded mandates with evidence* is the direction of the roadmap itself
-  (governed capital allocation), not a detour.
-- **Rail permanence: strong.** The work would produce an agentic-markets rail
-  — policy-bounded market participation with attributable evidence — a
-  capability the product does not yet have and the strategy implies.
-- **Eligibility: pass with care.** ETHGlobal requires code written during the
-  event. Entry must be a **new module built in the window** on top of the
-  existing open infrastructure (standard, legitimate pattern) — never a
-  resubmission of existing work.
-- **Distribution: strong.** ETHGlobal partner prizes (up to 3 selectable)
-  multiply shots; the audience is exactly the buyer/builder overlap.
-- **Verdict: enter.** Starts Dec 3 — use the week before to scope the module
-  tightly so the window is spent building, not deciding.
+- **What:** async online hackathon, officially dated Dec 3–10 2026. The build
+  window is much shorter than the dates imply: hacking begins Dec 3 at 17:00
+  UTC and project submissions are due **Dec 6 at 12:00 EST / 17:00 UTC**.
+  Later dates are judging/post-event, not extra build time.
+- **Application deadline:** Dec 2 at 17:00 UTC. ETHGlobal generally requires a
+  small refundable ETH stake; it is returned after a project submission. The
+  operator account is not yet logged in/applied from this workspace.
+- **Prize surface:** $50K+ total. Published partner pools currently include
+  Hedera $15K, Uniswap Foundation $5K, ENS $5K, Tachi $1.75K, plus finalist
+  prizes/perks. Uniswap/ENS/Tachi detailed tracks were still marked "coming
+  soon" when reviewed on Nov 30.
+- **Tracks:** ETHGlobal's new Continuity format has three paths: Classic From
+  Scratch, Extend Open Source, and Ship a Feature. Cognivern should use
+  **Extend Open Source**: the repo is public and maintained, existing code is
+  allowed as a base, but judges evaluate the new feature/functionality built
+  during the event. Pre-existing work must be clearly separated from in-window
+  work; large single commits or missing histories can be disqualifying.
+- **AI-tool rule:** AI coding tools are permitted, but submissions must say
+  where/how they were used. If spec-driven workflows are used, specs, prompts,
+  and planning artifacts must be included in the submission repository. This
+  is compatible with our agent-built workflow if documented honestly.
+- **Submission requirements:** public repo, clear description, up to three
+  partner prizes selected, and a 2–4 minute demo video. Video must be at least
+  720p, not sped up, not mobile-phone-recorded, and not use AI voiceover/text-
+  to-speech. Partner-prize demos may have shorter sponsor-specific limits.
+- **Best sponsor fit:** Hedera's **AI & Agentic Payments** track ($6K shared)
+  is unusually aligned: host a live x402-gated service on Hedera testnet or
+  mainnet through the Blocky402 facilitator, consume it from a platform/agent,
+  complete at least one real paid request end-to-end, and provide public README
+  plus demo. Extra credit includes verifiable payment audit trails on HCS,
+  ERC-8004/HCS-14 identity, discovery, streaming/recurring payments, and
+  metering. Blocky402 testnet already advertises `hedera:testnet` support with
+  fee payer `0.0.7162784`; this was verified live on Nov 30.
+- **Cognivern angle:** a continuity feature around **mandate-governed x402
+  agent payments on Hedera**. The strongest narrow candidate is a paid
+  mandate-decision/policy-check endpoint: an external agent pays a tiny HBAR
+  amount through x402 to ask whether a proposed action is allowed, while the
+  consuming side is itself bounded by Cognivern mandate limits and records the
+  payment plus decision as CRE evidence. This is north-star work, not a
+  hackathon-shaped detour, and it uses the Lexsi result correctly: deterministic
+  policy evaluation is the authoritative service; model assistance is not the
+  hard-constraint oracle.
+- **Dependency note:** the repo already uses `@x402/fetch`, `@x402/evm`, and
+  `@x402/svm` at `2.24.0`; `@x402/hedera@2.24.0` exists and was published in
+  August 2026, so it is the safest initial version-alignment candidate. Any
+  dependency or implementation change should still be made inside the event
+  window if it is part of the submitted feature.
+- **Timeline cost: acceptable only if tightly scoped.** The real build window
+  is approximately 72 hours. Pre-window work should be limited to research,
+  operational account preparation, dependency documentation, baseline tagging,
+  and scope definition. Do **not** implement the feature before hacking begins;
+  only in-window work should be presented as hackathon work.
+- **Verdict: enter through Extend Open Source.** Apply before Dec 2, choose
+  continuity transparently, baseline the repo before the start, and build one
+  narrow end-to-end feature in the window rather than a broad marketplace.
 
 ### 2. Celo Agents Open for Business — **aligned; parallel small bet**
 
