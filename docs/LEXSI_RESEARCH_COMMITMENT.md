@@ -309,3 +309,37 @@ The public amendment file is a redacted summary rather than the byte-identical
 private amendment record; the private record's hash is disclosed in that summary
 for provenance. Raw generations, checkpoints, row-level billing exports, and
 operational controller artifacts remain excluded pending separate review.
+
+## Post-public-release integrity update — 2026-11-30
+
+After the curated public artifact release commit was prepared, the private
+research branch received one documentation-only commit linking that release.
+This update anchors the resulting private branch state without changing any
+scientific artifact hashes.
+
+Private research branch tip:
+
+```text
+6b316f2ae9d7f4283b10f36cfdbc7ac9c457bebf
+```
+
+Private research branch tree:
+
+```text
+38fe7e833becf1ee3e18a1f761124c17ac83351e
+```
+
+Additional private commit since the previous post-completion commitment:
+
+```text
+6b316f2ae9d7f4283b10f36cfdbc7ac9c457bebf
+```
+
+The previously committed pre-registration-draft, confirmatory-eval, and
+aggregate-analysis SHA-256 digests remain unchanged:
+
+```text
+81fa38fcb524f8f31e685ae2335ed3562792af0f193074ff1be2f1cc56638cf0
+1aef53f0bd546e5bfb251d9b37b833398d7e6d33587e30dec5fc7f80733370dd
+fadd4984d7bc3b0416dfe04f7038fd3523f15b416997f28225bf9bededcce112
+```
