@@ -184,23 +184,32 @@ def main(argv=None):
         return 0
 
     results = []
-    first, rest = incomplete[0], incomplete[1:]
-    first_result = run_job(first, matrix)
-    results.append(first_result)
-    if not first_result["ok"]:
-        update_state("failed", warmup_job=first["family"], note="first incomplete job failed before parallel stage")
-        return 1
 
-    cache_ready = (ROOT / "base_eval_cache" / "cache_manifest.json").exists() and (ROOT / "base_eval_cache" / "eval_base.jsonl").exists()
-    if rest and not cache_ready:
-        update_state("failed", note="base eval cache missing after first completed job; refusing duplicate base eval spend")
-        return 1
-
-    if rest:
+    def run_parallel(jobs):
         with ThreadPoolExecutor(max_workers=args.parallel) as pool:
-            futures = [pool.submit(run_job, job, matrix) for job in rest]
+            futures = [pool.submit(run_job, job, matrix) for job in jobs]
             for future in as_completed(futures):
                 results.append(future.result())
+
+    cache_ready = (ROOT / "base_eval_cache" / "cache_manifest.json").exists() and (ROOT / "base_eval_cache" / "eval_base.jsonl").exists()
+    if cache_ready:
+        update_state("running", note="preseeded base eval cache present; skipping warmup serialization")
+        run_parallel(incomplete)
+    else:
+        first, rest = incomplete[0], incomplete[1:]
+        first_result = run_job(first, matrix)
+        results.append(first_result)
+        if not first_result["ok"]:
+            update_state("failed", warmup_job=first["family"], note="first incomplete job failed before parallel stage")
+            return 1
+
+        cache_ready = (ROOT / "base_eval_cache" / "cache_manifest.json").exists() and (ROOT / "base_eval_cache" / "eval_base.jsonl").exists()
+        if rest and not cache_ready:
+            update_state("failed", note="base eval cache missing after first completed job; refusing duplicate base eval spend")
+            return 1
+
+        if rest:
+            run_parallel(rest)
 
     failures = [result for result in results if not result["ok"]]
     artifact_hashes = {}
