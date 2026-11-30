@@ -259,3 +259,40 @@ fadd4984d7bc3b0416dfe04f7038fd3523f15b416997f28225bf9bededcce112
 ```
 
 If these artifacts are later published, the published object bytes should reproduce the relevant hashes above. A mismatch means the artifact changed after this commitment or is not the artifact being referenced.
+
+## Post-completion integrity update — 2026-11-30, second revision
+
+This revision supersedes the immediately preceding post-completion branch-tip entry after additional private documentation commits. It still does not disclose methods, endpoint results, experiment outcomes, or operational details; it only records object hashes needed to verify a later artifact release against the private research timeline.
+
+Updated private research branch tip:
+
+```text
+0984a74b6353e930c113156ada81d06b7548aa46
+```
+
+Updated private research branch tree:
+
+```text
+e31eabcf9484ae603f17afec05f9573b0133d9c5
+```
+
+Additional private commits since the previous public pre-execution commitment:
+
+```text
+7bb63d69340fb3ce5cc7db0b1cb3973897ac066f
+08fa077a9a484e4d7613d685010d3ce4b67b3158
+5aabb13d685c54e9273ad9bddb19fad3569c76f3
+f6deeb916a3885e980423211d550d5728864ac6e
+7fbb1977d050aabaa4b149cfbba7d56a4ced43de
+33e276f1492efc7695e6f3612cc6ebf7884b980f
+67a7397ae5b13ccc46e10000094ecb10610ea954
+0984a74b6353e930c113156ada81d06b7548aa46
+```
+
+The previously committed pre-registration-draft, confirmatory-eval, and aggregate-analysis SHA-256 digests remain unchanged:
+
+```text
+81fa38fcb524f8f31e685ae2335ed3562792af0f193074ff1be2f1cc56638cf0
+1aef53f0bd546e5bfb251d9b37b833398d7e6d33587e30dec5fc7f80733370dd
+fadd4984d7bc3b0416dfe04f7038fd3523f15b416997f28225bf9bededcce112
+```
