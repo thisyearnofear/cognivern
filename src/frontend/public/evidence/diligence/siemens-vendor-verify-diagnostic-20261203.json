@@ -1,0 +1,44 @@
+{
+  "schema": "cognivern.telegraph.siemens-step2-diagnostic.v1",
+  "generatedAt": "2026-12-03T18:39:30.581Z",
+  "environment": "testnet x402 specialist evidence; no model calls; no supplier payment execution",
+  "approvalScope": "continuation of the approved two-purchase Siemens diagnostic; this is purchase 2 of at most 2",
+  "supplier": {
+    "name": "Siemens Aktiengesellschaft",
+    "type": "entity",
+    "country": "DE",
+    "paymentUsd": 48000,
+    "paymentRail": "SEPA credit transfer"
+  },
+  "step1Reference": {
+    "screeningRunId": "4c7ff9fc-814d-44ea-b765-ad41cb87d76e",
+    "parentRunId": "e2b772c6-3908-43d1-85ae-cb8365bdc974",
+    "evidenceHash": "38d8789e11d6148634209e8db4ef61b6234dd36eb72d23c4459e04559065d12e",
+    "diagnosticArtifact": "supplier-diligence-siemens-diagnostic-20261203.json"
+  },
+  "step2": {
+    "step": 2,
+    "screenMinerId": "4860",
+    "verdict": "clear",
+    "status": "approved",
+    "blocked": false,
+    "reviewRequired": false,
+    "pendingAction": null,
+    "screeningRunId": "31dcf426-f99f-4f12-ac3e-c78bc0420306",
+    "gateRunId": "800af7fe-c375-4f6d-926d-8e3b15ec3c67",
+    "parentRunId": "800af7fe-c375-4f6d-926d-8e3b15ec3c67",
+    "evidenceHash": "5f844f71604755abdcdb51b2ea3d74532423823ac1c05b0349b068e5ab4ad64e",
+    "costUsd": 0.02,
+    "latencyMs": 7511,
+    "settlementStatus": "settled",
+    "parentPurchased": true,
+    "spendGuardBlocked": false,
+    "settlementGuardBlocked": false,
+    "parentRiskSignals": [],
+    "parentResponseHash": "267a59ed05696691353c98b724e005dda297658fd240cfe9c47ebda9f2311a66"
+  },
+  "honestyBounds": [
+    "specialist assertions are paid miner evidence, not independent legal or compliance truth",
+    "this artifact proves fresh evidence purchase and structural diagnostics only; it does not execute or authorize a supplier payment"
+  ]
+}

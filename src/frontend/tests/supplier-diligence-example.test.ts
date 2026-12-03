@@ -84,3 +84,65 @@ describe("supplier-diligence open-models evidence", () => {
     expect(openModelsReport.summary.run.casesProceeded).toBe(0);
   });
 });
+
+const siemensDiagnosticReport = parsePublicDiligenceReport(
+  JSON.parse(
+    readFileSync(
+      join(__dirname, "../public/evidence/diligence/supplier-diligence-siemens-diagnostic-20261203.json"),
+      "utf8",
+    ),
+  ),
+);
+if (!siemensDiagnosticReport) throw new Error("Siemens diagnostic report must parse");
+
+describe("supplier-diligence Siemens diagnostic evidence", () => {
+  it("preserves the first fresh diagnostic as a cross-check capability diagnostic", () => {
+    expect(siemensDiagnosticReport.cases).toHaveLength(1);
+    const siemens = siemensDiagnosticReport.cases[0];
+    expect(siemens.id).toBe("registered-clear");
+    expect(siemens.evidence.specialistSpendUsd).toBeCloseTo(0.02);
+    expect(siemens.evidence.steps).toHaveLength(1);
+    expect(siemens.gate?.decision).toBe("hold");
+    expect(siemens.gate?.reasons).toContain("source_unavailable_at:payload.cross_check");
+  });
+});
+
+const siemensFreshChain = JSON.parse(
+  readFileSync(
+    join(__dirname, "../public/evidence/diligence/siemens-fresh-evidence-chain-20261203.json"),
+    "utf8",
+  ),
+) as {
+  schema: string;
+  evidenceChain: {
+    complete: boolean;
+    steps: Array<{ evidenceHash?: string; parentPurchased?: boolean; currentStructuralRiskSignals?: string[] }>;
+  };
+  costAccounting: { specialistCostUsd: number; modelCostUsd: number; purchases: number };
+  decisionReadiness: { releaseEligibility: string; supplierPaymentExecuted: boolean };
+  evidenceAuthenticity: { trustLevel: string; artifactHashValidCount: number; artifactCount: number; signaturePresentCount: number };
+};
+
+describe("Siemens fresh evidence chain", () => {
+  it("records two structurally sufficient fresh specialist purchases for $0.04", () => {
+    expect(siemensFreshChain.schema).toBe("cognivern.telegraph.siemens-fresh-evidence-chain.v1");
+    expect(siemensFreshChain.evidenceChain.complete).toBe(true);
+    expect(siemensFreshChain.evidenceChain.steps).toHaveLength(2);
+    expect(siemensFreshChain.evidenceChain.steps.every((step) => step.evidenceHash && step.parentPurchased)).toBe(true);
+    expect(siemensFreshChain.evidenceChain.steps.every((step) => step.currentStructuralRiskSignals?.length === 0)).toBe(true);
+    expect(siemensFreshChain.costAccounting.specialistCostUsd).toBeCloseTo(0.04);
+    expect(siemensFreshChain.costAccounting.modelCostUsd).toBe(0);
+    expect(siemensFreshChain.costAccounting.purchases).toBe(2);
+  });
+
+  it("states the evidence trust and payment boundaries explicitly", () => {
+    expect(siemensFreshChain.decisionReadiness.releaseEligibility).toBe("evidence_complete_not_payment_authorized");
+    expect(siemensFreshChain.decisionReadiness.supplierPaymentExecuted).toBe(false);
+    expect(siemensFreshChain.evidenceAuthenticity).toMatchObject({
+      trustLevel: "unsigned_hash_linked_evidence",
+      artifactHashValidCount: 4,
+      artifactCount: 4,
+      signaturePresentCount: 0,
+    });
+  });
+});

@@ -937,6 +937,34 @@ describe('stepEvidenceFrom → gateOutcome parent evidence', () => {
     );
   });
 
+
+  it('does not treat an unsupported optional registry cross-check as a source outage', () => {
+    const registryPayload = {
+      legal_name: supplier.name,
+      entity_status: 'ACTIVE',
+      found: true,
+      source: 'Global LEI Index (GLEIF, CC0)',
+      cross_check: {
+        available: false,
+        reason: 'No supported keyless national profile for this jurisdiction and identifier',
+      },
+    };
+    const s1 = stepEvidenceFrom(compliantResponse(registryPayload), 1, 10, '4471', supplier.name);
+    expect(s1.parentRiskSignals).toEqual([]);
+  });
+
+  it('still treats a real registry cross-check error as unavailable evidence', () => {
+    const registryPayload = {
+      legal_name: supplier.name,
+      entity_status: 'ACTIVE',
+      found: true,
+      cross_check: { available: false, reason: 'upstream timeout' },
+    };
+    const s1 = stepEvidenceFrom(compliantResponse(registryPayload), 1, 10, '4471', supplier.name);
+    expect(s1.parentRiskSignals).toContain('source_unavailable');
+    expect(s1.parentRiskSignals).toContain('source_unavailable_at:payload.cross_check');
+  });
+
   it('explains which registry identity field is missing', () => {
     const s1 = stepEvidenceFrom(compliantResponse({ found: true }), 1, 10, '7393', supplier.name);
     expect(s1.parentRiskSignals).toContain('incomplete_evidence_field:legal_name');

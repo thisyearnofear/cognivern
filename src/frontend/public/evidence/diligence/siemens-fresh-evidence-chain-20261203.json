@@ -1,0 +1,115 @@
+{
+  "schema": "cognivern.telegraph.siemens-fresh-evidence-chain.v1",
+  "generatedAt": "2026-12-03T18:40:59.530537Z",
+  "environment": "Monad-independent Telegraph testnet x402 specialist evidence; no model calls; no supplier payment execution",
+  "supplier": {
+    "name": "Siemens Aktiengesellschaft",
+    "type": "entity",
+    "country": "DE",
+    "paymentUsd": 48000,
+    "paymentRail": "SEPA credit transfer"
+  },
+  "evidenceChain": {
+    "complete": true,
+    "steps": [
+      {
+        "step": 1,
+        "kind": "screenA_then_corporate_registry",
+        "screenMinerId": "6161",
+        "parentMinerId": "4471",
+        "screeningRunId": "4c7ff9fc-814d-44ea-b765-ad41cb87d76e",
+        "parentRunId": "e2b772c6-3908-43d1-85ae-cb8365bdc974",
+        "evidenceHash": "38d8789e11d6148634209e8db4ef61b6234dd36eb72d23c4459e04559065d12e",
+        "costUsd": 0.02,
+        "latencyMs": 9768,
+        "verdict": "clear",
+        "providerVerdict": "no_match",
+        "settlementStatus": "settled",
+        "parentPurchased": true,
+        "originalRuntimeRiskSignals": [
+          "source_unavailable",
+          "source_unavailable_at:payload.cross_check"
+        ],
+        "currentStructuralRiskSignals": [],
+        "parserCorrection": "the only unavailable location was the optional cross_check capability boundary; current evidence parsing does not treat that unsupported optional profile as an upstream source outage",
+        "parentResponseHash": "09a2467da18f2d9da969d15b4b68da6693d2e58218139d8fae5a67fcf95be794"
+      },
+      {
+        "step": 2,
+        "kind": "screenB_then_vendor_verify",
+        "screenMinerId": "4860",
+        "parentMinerId": "6161",
+        "screeningRunId": "31dcf426-f99f-4f12-ac3e-c78bc0420306",
+        "parentRunId": "800af7fe-c375-4f6d-926d-8e3b15ec3c67",
+        "evidenceHash": "5f844f71604755abdcdb51b2ea3d74532423823ac1c05b0349b068e5ab4ad64e",
+        "costUsd": 0.02,
+        "latencyMs": 7511,
+        "verdict": "clear",
+        "providerVerdict": null,
+        "settlementStatus": "settled",
+        "parentPurchased": true,
+        "currentStructuralRiskSignals": [],
+        "parentResponseHash": "267a59ed05696691353c98b724e005dda297658fd240cfe9c47ebda9f2311a66"
+      }
+    ]
+  },
+  "decisionReadiness": {
+    "evidenceComplete": true,
+    "bothSanctionsScreensClear": true,
+    "registryStructurallySufficient": true,
+    "vendorVerificationStructurallySufficient": true,
+    "releaseEligibility": "evidence_complete_not_payment_authorized",
+    "humanApproval": "not_evaluated_in_this_diagnostic",
+    "supplierPaymentExecuted": false
+  },
+  "costAccounting": {
+    "specialistCostUsd": 0.04,
+    "approvedReservationCapUsd": 0.06,
+    "modelCostUsd": 0,
+    "currency": "testnet USDC equivalent reported by evidence bundle",
+    "purchases": 2
+  },
+  "evidenceAuthenticity": {
+    "verificationMethod": "verify_evidence_authenticity over recorder-created CRE artifacts returned by workspace-authenticated CRE API",
+    "trustLevel": "unsigned_hash_linked_evidence",
+    "artifactHashValidCount": 4,
+    "artifactCount": 4,
+    "signaturePresentCount": 0,
+    "limitation": "artifact hashes recompute, but these CRE artifacts are unsigned; this is hash-linked evidence, not trusted signer authentication",
+    "runs": [
+      {
+        "runId": "4c7ff9fc-814d-44ea-b765-ad41cb87d76e",
+        "role": "step1_screen",
+        "hashValid": true,
+        "signaturePresent": false
+      },
+      {
+        "runId": "e2b772c6-3908-43d1-85ae-cb8365bdc974",
+        "role": "step1_registry_parent",
+        "hashValid": true,
+        "signaturePresent": false
+      },
+      {
+        "runId": "31dcf426-f99f-4f12-ac3e-c78bc0420306",
+        "role": "step2_screen",
+        "hashValid": true,
+        "signaturePresent": false
+      },
+      {
+        "runId": "800af7fe-c375-4f6d-926d-8e3b15ec3c67",
+        "role": "step2_vendor_parent",
+        "hashValid": true,
+        "signaturePresent": false
+      }
+    ]
+  },
+  "sourceArtifacts": [
+    "supplier-diligence-siemens-diagnostic-20261203.json",
+    "siemens-vendor-verify-diagnostic-20261203.json"
+  ],
+  "honestyBounds": [
+    "specialist assertions are paid miner evidence, not independent legal or compliance truth",
+    "this artifact proves fresh evidence purchase, structural sufficiency, cost, lineage, and hash consistency; it does not execute or authorize a supplier payment",
+    "the first diagnostic artifact was generated before the narrow optional-cross-check parser correction and is preserved unchanged as diagnostic history"
+  ]
+}

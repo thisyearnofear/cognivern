@@ -127,6 +127,35 @@ function MonadX402ProofStrip() {
   );
 }
 
+
+function FreshSiemensEvidenceStrip() {
+  return (
+    <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
+        <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
+          Fresh Siemens evidence chain
+        </span>
+        <span className="text-muted-foreground">
+          2 specialist purchases · $0.04 testnet · structurally sufficient · no model cost
+        </span>
+        <a
+          href="/evidence/diligence/siemens-fresh-evidence-chain-20261203.json"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 font-mono text-primary hover:underline"
+        >
+          evidence artifact
+          <ArrowUpRight className="h-3 w-3" aria-hidden />
+        </a>
+      </div>
+      <p className="mt-1.5 text-[11px] text-muted-foreground">
+        Registry and vendor verification completed with clear screens. CRE artifacts are unsigned hash-linked evidence, not trusted-signer authentication; no supplier payment was authorized or executed.
+      </p>
+    </div>
+  );
+}
+
 /**
  * Telegraph signals page.
  *
@@ -167,6 +196,7 @@ export function TelegraphPage() {
           <span className="text-[11px]">Recorded testnet example · No new charge</span>
         </div>
         <MonadX402ProofStrip />
+        <FreshSiemensEvidenceStrip />
 
         {isLoading ? (
           <div className="space-y-8">

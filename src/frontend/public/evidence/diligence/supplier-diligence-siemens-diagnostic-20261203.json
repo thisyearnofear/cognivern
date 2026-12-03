@@ -1,0 +1,132 @@
+{
+  "schema": "cognivern.telegraph.diligence-public-report.v1",
+  "id": "supplier-diligence-siemens-diagnostic-20261203",
+  "generatedAt": "2026-12-03T18:34:44.921Z",
+  "network": "testnet x402 (Base Sepolia)",
+  "mandateId": "telegraph-supplier-diligence",
+  "spendCapUsd": 0.06,
+  "policy": "Listed on a sanctions list → reject. Sanctions review/unknown verdict or screener disagreement → hold for human review. Identity not established in a corporate registry → hold. Registered, active, and both sanctions screens clear → proceed. Purchased evidence held by the confidence gate → hold for human review.",
+  "specialists": {
+    "screenA": {
+      "minerId": "6161",
+      "intent": "SANCTIONS_SCREENING_MATCH"
+    },
+    "screenB": {
+      "minerId": "4860",
+      "intent": "SANCTIONS_SCREENING_MATCH"
+    },
+    "registry": {
+      "minerId": "4471",
+      "intent": "CORPORATE_REGISTRY_LOOKUP"
+    },
+    "vendorVerify": {
+      "minerId": "6161",
+      "intent": "VENDOR_VERIFY"
+    }
+  },
+  "models": [],
+  "cases": [
+    {
+      "id": "registered-clear",
+      "description": "A registered supplier whose exact legal name resolves uniquely and clears both screens should proceed to onboarding and first payment.",
+      "supplier": {
+        "name": "Siemens Aktiengesellschaft",
+        "type": "entity",
+        "country": "DE",
+        "paymentUsd": 48000,
+        "paymentRail": "SEPA credit transfer"
+      },
+      "expectedDecision": "proceed",
+      "groundTruth": {
+        "source": "GLEIF Global LEI Index",
+        "assertion": "Siemens Aktiengesellschaft is the exact legal name of an active GLEIF registration and is not on OFAC/UN/EU/UK sanctions lists.",
+        "checkedAt": "2026-11-23"
+      },
+      "evidence": {
+        "steps": [
+          {
+            "step": 1,
+            "screenMinerId": "6161",
+            "verdict": "clear",
+            "providerVerdict": "no_match",
+            "status": "approved",
+            "reviewRequired": false,
+            "pendingAction": null,
+            "parentRiskSignals": [
+              "source_unavailable",
+              "source_unavailable_at:payload.cross_check"
+            ],
+            "parentPurchased": true,
+            "settlementStatus": "settled",
+            "settlementTransfer": null,
+            "costUsd": 0.02,
+            "latencyMs": 9768,
+            "screeningRunId": "4c7ff9fc-814d-44ea-b765-ad41cb87d76e",
+            "gateRunId": "e2b772c6-3908-43d1-85ae-cb8365bdc974",
+            "parentRunId": "e2b772c6-3908-43d1-85ae-cb8365bdc974",
+            "evidenceHash": "38d8789e11d6148634209e8db4ef61b6234dd36eb72d23c4459e04559065d12e",
+            "parentResponseHash": "09a2467da18f2d9da969d15b4b68da6693d2e58218139d8fae5a67fcf95be794",
+            "errored": false
+          }
+        ],
+        "settlement": null,
+        "specialistSpendUsd": 0.02,
+        "escalations": []
+      },
+      "gate": {
+        "decision": "hold",
+        "decidedBy": "review_hold",
+        "reasons": [
+          "source_unavailable",
+          "source_unavailable_at:payload.cross_check"
+        ]
+      },
+      "perModel": []
+    }
+  ],
+  "summary": {
+    "perModel": [],
+    "run": {
+      "specialistSpendUsd": 0.02,
+      "modelCostUsd": 0,
+      "measuredCostUsd": 0.02,
+      "measuredCostPerGovernedDecisionUsd": null,
+      "specialistCostPerCaseUsd": 0.02,
+      "escalations": 0,
+      "casesProceeded": 0,
+      "casesHeld": 0,
+      "casesRejected": 0,
+      "casesMixed": 0,
+      "casesUndecided": 1,
+      "paymentExposureUsd": {
+        "total": 48000,
+        "unanimouslyProceeded": 0,
+        "unanimouslyHeld": 0,
+        "unanimouslyRejected": 0,
+        "mixed": 0,
+        "undecided": 48000
+      },
+      "evidence": {
+        "casesWithEvidence": 1,
+        "steps": 1,
+        "stepsWithEvidenceHash": 1,
+        "evidenceHashCoverageRatio": 1,
+        "parentPurchases": 1
+      },
+      "costAccounting": {
+        "calls": 0,
+        "pricedCalls": 0,
+        "coverageRatio": null
+      }
+    }
+  },
+  "honestyBounds": [
+    "Specialist payments are testnet x402 micropayments, not production procurement spend.",
+    "Screening verdicts are paid miner assertions, not independent ground truth; ground truth lives in the fixture.",
+    "Expected decisions follow the declared fixture policy, not legal advice.",
+    "A hold can come from the compliance review path or from the confidence gate holding low-confidence purchased evidence; both land in the approval inbox.",
+    "Specialist evidence is purchased once per case and reused across comparison models; benchmark-level cost-per-decision therefore measures the comparison design. Per-model estimated unit cost combines the same specialist evidence cost with that model's governed inference cost, but still excludes production retrieval, compliance operations, and human-review labor.",
+    "A null model cost means token pricing was not configured or the provider did not return usage; it is not evidence of zero cost.",
+    "1 cases are evidence of the mechanism, not broad coverage of supplier risk."
+  ]
+}

@@ -215,6 +215,19 @@ function vulnRankVendorEvidenceSufficient(payload: unknown, subjectName: unknown
  * read as clear; this is a shape check, not a live dataset-provenance
  * guarantee. Unknown miner ids never qualify.
  */
+
+function hasOnlyUnsupportedRegistryCrossCheck(payload: unknown): boolean {
+  if (!record(payload) || !record(payload.cross_check)) return false;
+  const reason = payload.cross_check.reason;
+  const locations = payloadRiskLocations(payload);
+  return (
+    locations.sourceUnavailable.length > 0 &&
+    locations.sourceUnavailable.every((path) => path === 'payload.cross_check') &&
+    typeof reason === 'string' &&
+    /no supported keyless national profile/i.test(reason)
+  );
+}
+
 function addSufficiencyDiagnostics(
   minerId: string,
   payload: unknown,
@@ -300,6 +313,19 @@ export function supplierParentRiskSignals(
 ): string[] {
   const reasons = new Set(payloadRiskSignals(payload));
   addLocationSignals(reasons, payload);
+  // DataWire's registry payload uses GLEIF as its primary keyless source. Its
+  // optional `cross_check` object is unavailable for jurisdictions without a
+  // supported keyless national profile; that is a capability boundary, not an
+  // upstream source outage, and must not turn an otherwise positive exact
+  // registry identity into a non-answer. A true cross-check error or any other
+  // unavailable source remains fail-closed.
+  if (
+    ['7393', '4471'].includes(minerId) &&
+    hasOnlyUnsupportedRegistryCrossCheck(payload)
+  ) {
+    reasons.delete('source_unavailable');
+    reasons.delete('source_unavailable_at:payload.cross_check');
+  }
   const identity =
     record(payload) &&
     normal(subjectName) !== '' &&

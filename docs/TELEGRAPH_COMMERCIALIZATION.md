@@ -66,6 +66,18 @@ the governed decision.
   `trusted_signed_cre_artifact`. Signer trust remains caller-pinned policy;
   unsigned bundles are only hash-linked evidence, and miner/upstream truth is
   still not implied.
+- **Fresh Siemens diagnostic chain executed:** a targeted no-model run first
+  spent `$0.0200` testnet USDC and diagnosed the prior registry hold precisely
+  as `source_unavailable_at:payload.cross_check`. Inspection showed the primary
+  GLEIF registry evidence positively identified active Siemens; the unavailable
+  field was an optional unsupported national cross-check profile, not an
+  upstream outage. Evidence parsing was corrected narrowly, the second approved
+  vendor-verification purchase completed cleanly for another `$0.0200`, and the
+  combined `siemens-fresh-evidence-chain-20261203.json` artifact now records two
+  structurally sufficient fresh specialist purchases for `$0.0400` total with
+  zero model cost. CRE artifact hashes recompute, but the artifacts are
+  unsigned, so the trust level is explicitly `unsigned_hash_linked_evidence`;
+  no supplier payment was authorized or executed.
 - **Tencent remains parallel-track:** support ticket `202612038694` is open;
   Hunyuan should be added to the same evidence matrix if service access is
   repaired. The submission should not remain blocked on it.
@@ -99,6 +111,13 @@ Those artifacts preserve the earlier plan-only response shape and therefore prov
 
 - `src/frontend/public/evidence/diligence/monad-x402-supplier-payment-assurance.json` — fail-closed high-value control, transaction `0x2a3b848821cba8985f7085b3e518ff267ee3e0211e802240396defc3e47c0553`, amount `$0.001` testnet USDC, latency `849ms`, evidence hash `70b82d5e73fbad224494dd2fe19af9322243d7f13552247119f699a3b2b9db93`. It used historical paid Siemens compliant-call attestations, found complete evidence lineage, and held the `$48,000` payment as unapproved. The capture exposed a human-approval passthrough defect that is now fixed and tested.
 - `src/frontend/public/evidence/diligence/monad-x402-supplier-payment-assurance-approved.json` — approved high-value proceed-path proof, transaction `0x0f048e9e25f19a9c5924977d87047cc15e23ba31eb8ec052b091c27a843ee9bc`, payer `0x688441bA6a6952c039E0836eDB5B46db090aBc3B`, payee `0x189f9dfaFD6c326ac19382B71434e2BC566dD843`, amount `$0.001` testnet USDC, latency `868ms`, evidence hash `fa9e0b6220201758cdb414edb135fbaa3e50239ae6fe82e3c7bd30fa70414308`, artifact SHA-256 `518a5611c0d17d39a477048c0176be9972190986b8637c6bf037f39c05613bfe`. It validated complete attestation lineage, accepted the referenced operator approval, and returned `proceed` / `eligible_not_executed` with `$0.04` historical specialist evidence cost. It did not execute the supplier payment.
+
+
+Fresh Siemens evidence artifacts:
+
+- `src/frontend/public/evidence/diligence/supplier-diligence-siemens-diagnostic-20261203.json` — first targeted registry diagnostic, SHA-256 `d64a38817240fa9fcbb9844a0d4f5b5ac4894d24b0e3a19f687ac530a8e682f4`. Preserved unchanged as evidence of the original optional-cross-check false-positive hold.
+- `src/frontend/public/evidence/diligence/siemens-vendor-verify-diagnostic-20261203.json` — second-step vendor-verification diagnostic, SHA-256 `7a27e3e4d36e612a270953a5a0f92d6fb0e7ccacfb05139f1155c402ff070bba`.
+- `src/frontend/public/evidence/diligence/siemens-fresh-evidence-chain-20261203.json` — combined two-step fresh evidence chain, SHA-256 `38c84b03d337ba4ed05ba2d53af03b16bdb852ce4812183eb0c26db81eaead6a`, cost `$0.0400` testnet specialist spend, `evidence_complete_not_payment_authorized`, trust level `unsigned_hash_linked_evidence`.
 
 ## First wedge: Supplier Payment Assurance
 
