@@ -11,8 +11,8 @@ import type { NextFunction, Request, Response } from 'express';
 import { paymentMiddleware, x402ResourceServer } from '@x402/express';
 import { HTTPFacilitatorClient } from '@x402/core/server';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
-import { paymentScreeningPlan } from './McpTelegraphVerificationController.js';
 import { sha256CanonicalJson } from '@backend/services/telegraph/stableJson.js';
+import { evaluateSupplierPaymentAssurance } from '@backend/services/telegraph/supplierPaymentAssurance.js';
 
 export const MONAD_X402_DEFAULTS = {
   network: 'eip155:10143',
@@ -48,7 +48,8 @@ export class MonadX402Controller {
         amountAtomic: config.amount,
         facilitator: config.facilitator,
         route: MONAD_X402_DEFAULTS.route,
-        settlementExecutedByThisEndpoint: false,
+        accessPaymentSettlement: 'x402_exact_evm_required_before_response',
+        supplierPaymentExecuted: false,
       },
       ...(config.enabled ? {} : { error: 'MONAD_X402_PAY_TO is not configured' }),
     });
@@ -80,7 +81,7 @@ export class MonadX402Controller {
             },
             maxTimeoutSeconds: 120,
           },
-          description: 'Cognivern deterministic supplier-payment verification evidence',
+          description: 'Cognivern deterministic supplier-payment assurance evidence',
           mimeType: 'application/json',
           serviceName: 'Cognivern Telegraph Verification',
           tags: ['telegraph', 'verification', 'supplier-payment-assurance', 'monad'],
@@ -95,19 +96,28 @@ export class MonadX402Controller {
 
   paidEvidence(req: Request, res: Response): void {
     const startedAt = new Date().toISOString();
-    const plan = paymentScreeningPlan({
+    const config = monadX402Config();
+    const assessment = evaluateSupplierPaymentAssurance({
       supplier: typeof req.body?.supplier === 'object' ? req.body.supplier : {},
       payment: typeof req.body?.payment === 'object' ? req.body.payment : {},
+      evidence: typeof req.body?.evidence === 'object' ? req.body.evidence : {},
     });
     const evidence = {
-      artifactType: 'monad_x402_supplier_payment_evidence',
+      artifactType: 'monad_x402_supplier_payment_assurance',
       generatedAt: startedAt,
-      executionMode: 'deterministic_evidence_after_x402_verification',
-      network: monadX402Config().network,
-      asset: monadX402Config().asset,
-      facilitator: monadX402Config().facilitator,
-      amountAtomic: monadX402Config().amount,
-      plan,
+      executionMode: 'deterministic_assurance_after_x402_verification',
+      network: config.network,
+      environment: config.environment,
+      asset: config.asset,
+      facilitator: config.facilitator,
+      accessPayment: {
+        amountAtomic: config.amount,
+        estimatedUsd: Number(config.amount) / 1_000_000,
+        asset: config.asset,
+        network: config.network,
+        settledBeforeEvidenceRelease: true,
+      },
+      assessment,
     };
     res.json({
       success: true,

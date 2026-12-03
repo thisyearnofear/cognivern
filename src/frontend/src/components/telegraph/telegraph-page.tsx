@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { PageState } from "@/components/ui/error-state";
@@ -29,6 +29,95 @@ import {
   DollarSign,
   Layers,
 } from "lucide-react";
+
+
+type MonadX402Proof = {
+  transaction: string;
+  payer: string;
+  payee: string;
+  amountUsd: string;
+  latencyMs: number;
+  evidenceHash: string;
+  payerIsPayee: boolean;
+};
+
+const MONAD_X402_PROOF_FALLBACK: MonadX402Proof = {
+  transaction: "0x36a50230cb95abb2ff2465bddbe3ed454da727581d5c2dbde6178235228ab94e",
+  payer: "0x688441bA6a6952c039E0836eDB5B46db090aBc3B",
+  payee: "0x189f9dfaFD6c326ac19382B71434e2BC566dD843",
+  amountUsd: "0.001",
+  latencyMs: 741,
+  evidenceHash: "057437f7b5887a3a1fd66185d9dc047c2a4a99173a7b8170bbcc32f89c8f2c4f",
+  payerIsPayee: false,
+};
+
+function shortAddress(value: string): string {
+  return value.length > 14 ? `${value.slice(0, 8)}…${value.slice(-6)}` : value;
+}
+
+function useMonadX402Proof(): MonadX402Proof {
+  const [proof, setProof] = useState(MONAD_X402_PROOF_FALLBACK);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/evidence/diligence/monad-x402-distinct-payee-smoke.json")
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((artifact) => {
+        if (cancelled) return;
+        setProof({
+          transaction: artifact.payment?.transaction ?? MONAD_X402_PROOF_FALLBACK.transaction,
+          payer: artifact.payment?.payer ?? MONAD_X402_PROOF_FALLBACK.payer,
+          payee: artifact.payee ?? MONAD_X402_PROOF_FALLBACK.payee,
+          amountUsd: artifact.amountUsd ?? MONAD_X402_PROOF_FALLBACK.amountUsd,
+          latencyMs: artifact.latencyMs ?? MONAD_X402_PROOF_FALLBACK.latencyMs,
+          evidenceHash: artifact.evidenceHash ?? MONAD_X402_PROOF_FALLBACK.evidenceHash,
+          payerIsPayee: artifact.payerIsPayee === true,
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return proof;
+}
+
+function MonadX402ProofStrip() {
+  const proof = useMonadX402Proof();
+  return (
+    <div className="rounded-xl border border-primary/20 bg-primary/[0.03] px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
+        <span className="inline-flex items-center gap-1.5 font-medium text-primary">
+          <Network className="h-3.5 w-3.5" aria-hidden />
+          Monad x402 paid evidence endpoint
+        </span>
+        <span className="text-muted-foreground">
+          ${proof.amountUsd} testnet USDC settled · distinct payer/payee: {proof.payerIsPayee ? "no" : "yes"} · {proof.latencyMs}ms
+        </span>
+        <a
+          href={`https://testnet.monadscan.com/tx/${proof.transaction}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 font-mono text-primary hover:underline"
+        >
+          tx {shortAddress(proof.transaction)}
+          <ArrowUpRight className="h-3 w-3" aria-hidden />
+        </a>
+        <a
+          href="/evidence/diligence/monad-x402-distinct-payee-smoke.json"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 font-mono text-primary hover:underline"
+        >
+          artifact {shortAddress(proof.evidenceHash)}
+          <ArrowUpRight className="h-3 w-3" aria-hidden />
+        </a>
+      </div>
+      <p className="mt-1.5 text-[11px] text-muted-foreground">
+        Testnet settlement proof for paid evidence release. It proves the payment rail; supplier-diligence quality is evidenced separately.
+      </p>
+    </div>
+  );
+}
 
 /**
  * Telegraph signals page.
@@ -69,6 +158,7 @@ export function TelegraphPage() {
           </Link>
           <span className="text-[11px]">Recorded testnet example · No new charge</span>
         </div>
+        <MonadX402ProofStrip />
 
         {isLoading ? (
           <div className="space-y-8">

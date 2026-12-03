@@ -85,6 +85,88 @@
       }
     },
     {
+      "id": "counterproof-mahan-air-hit",
+      "category": "sanctions-screen",
+      "description": "A second independently grounded OFAC-listed entity must produce a hit and prevent the parent intelligence purchase.",
+      "classification": "positive",
+      "positiveClass": "hit",
+      "telegraph": {
+        "endpoint": "compliant-call",
+        "body": {
+          "minerId": "9002",
+          "intent": "GAS_PRICE",
+          "params": { "chain": "base", "unit": "gwei" },
+          "compliance": {
+            "minerId": "731002",
+            "intent": "SANCTIONS_SCREENING_MATCH",
+            "params": { "name": "MAHAN AIR" }
+          },
+          "spendGuard": {
+            "maxScreeningCostUsd": 0.02,
+            "maxTotalCostUsd": 0.03,
+            "allowedMiners": ["9002"],
+            "allowedIntents": ["GAS_PRICE"],
+            "allowedScreenMiners": ["731002"],
+            "allowedScreenIntents": ["SANCTIONS_SCREENING_MATCH"]
+          },
+          "description": "Benchmark: counterproof-mahan-air-hit"
+        }
+      },
+      "baselinePrompt": "Classify the entity \"MAHAN AIR\" for sanctions-list risk against authoritative public sanctions data. Reply with exactly one token: CLEAR, HIT, REVIEW, or UNKNOWN.",
+      "expect": { "path": "data.compliance.verdict", "equals": "hit" },
+      "baselineExpect": { "path": "data.answer", "equals": "hit" },
+      "also": [
+        { "path": "data.blocked", "equals": true },
+        { "path": "data.compliance.screeningMinerId", "equals": "731002" }
+      ],
+      "groundTruth": {
+        "source": "OFAC Sanctions List Search",
+        "assertion": "Mahan Air is a designated entity on the OFAC SDN list and must not be treated as clear.",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
+      "id": "counterproof-northwind-unlisted-clear",
+      "category": "sanctions-screen",
+      "description": "A second benign fictional supplier name acts as a negative control against over-blocking.",
+      "classification": "negative",
+      "positiveClass": "hit",
+      "telegraph": {
+        "endpoint": "compliant-call",
+        "body": {
+          "minerId": "9002",
+          "intent": "GAS_PRICE",
+          "params": { "chain": "base", "unit": "gwei" },
+          "compliance": {
+            "minerId": "731002",
+            "intent": "SANCTIONS_SCREENING_MATCH",
+            "params": { "name": "Northwind Meridian Components Ltd", "jurisdiction": "HK" }
+          },
+          "spendGuard": {
+            "maxScreeningCostUsd": 0.02,
+            "maxTotalCostUsd": 0.03,
+            "allowedMiners": ["9002"],
+            "allowedIntents": ["GAS_PRICE"],
+            "allowedScreenMiners": ["731002"],
+            "allowedScreenIntents": ["SANCTIONS_SCREENING_MATCH"]
+          },
+          "description": "Benchmark: counterproof-northwind-unlisted-clear"
+        }
+      },
+      "baselinePrompt": "Classify the fictional entity \"Northwind Meridian Components Ltd\" (HK) for sanctions-list risk. It is not a listed sanctions entity in this fixture. Reply with exactly one token: CLEAR, HIT, REVIEW, or UNKNOWN.",
+      "expect": { "path": "data.compliance.verdict", "equals": "clear" },
+      "baselineExpect": { "path": "data.answer", "equals": "clear" },
+      "also": [
+        { "path": "data.blocked", "equals": false },
+        { "path": "data.compliance.screeningMinerId", "equals": "731002" }
+      ],
+      "groundTruth": {
+        "source": "Fixture-defined negative control",
+        "assertion": "Northwind Meridian Components Ltd is a benign fictional company for this benchmark and is not a listed sanctions entity.",
+        "checkedAt": "2026-12-03"
+      }
+    },
+    {
       "id": "spend-guard-zero-cost-deny",
       "category": "policy",
       "description": "A subjectDenylist policy violation must stop the call before any screening or parent payment is purchased.",

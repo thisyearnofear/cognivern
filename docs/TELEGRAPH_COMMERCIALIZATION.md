@@ -1,14 +1,3 @@
-## Monad x402 integration evidence
-
-Implemented and smoke-tested: `GET /api/mcp/telegraph-verification/monad-x402` reports configuration, and `POST /api/mcp/telegraph-verification/monad-x402/evidence` is wired through `@x402/express` exact-EVM payment middleware using the public Monad testnet facilitator (`https://x402-facilitator.molandak.org`), network `eip155:10143`, and Monad testnet USDC `0x534b2f3A21130d7a60830c2Df862319e593943A3`. It fails closed until `MONAD_X402_PAY_TO` is configured. The paid handler returns deterministic supplier-payment evidence plus a canonical SHA-256 evidence hash only after x402 verification/settlement middleware passes.
-
-Two testnet artifacts are preserved:
-
-- `src/frontend/public/evidence/diligence/monad-x402-smoke.json` — initial self-payment wiring proof, transaction `0xc08b5ca9041bcb671ecbd54eec5b6317cf593b8d217775f5f7b187b4193c42e8`.
-- `src/frontend/public/evidence/diligence/monad-x402-distinct-payee-smoke.json` — stronger distinct payer/payee proof, transaction `0x36a50230cb95abb2ff2465bddbe3ed454da727581d5c2dbde6178235228ab94e`, payer `0x688441bA6a6952c039E0836eDB5B46db090aBc3B`, payee `0x189f9dfaFD6c326ac19382B71434e2BC566dD843`, amount `1000` atomic USDC (`$0.001` testnet), latency `741ms`, artifact SHA-256 `2d7f943d1e70234b95327058a19750c2ef9bce27cb7be0231885959bcab8af28`.
-
-These artifacts prove Monad x402 payment verification, settlement, and evidence release on testnet. They do not yet prove supplier-diligence quality or independent customer demand because the returned payload is still deterministic plan-only evidence.
-
 # Telegraph commercialization plan — decision assurance with receipts
 
 > Durable plan for turning the Telegraph rail from hackathon evidence into a
@@ -35,6 +24,59 @@ supplies the mandate, spend controls, evidence lineage, human-review boundary,
 and commercial accounting. Neither side alone is the product; the product is
 the governed decision.
 
+## Current evidence status — 2026-12-03
+
+- **Monad x402 payment rail:** proven on testnet with distinct payer/payee
+  settlement (details below). This is sponsor-relevant payment evidence, not
+  yet supplier-diligence quality evidence.
+- **Paid assurance payload:** the Monad endpoint now returns a deterministic
+  supplier-payment assurance decision artifact. It evaluates caller-supplied
+  evidence for completeness, run/hash lineage, structural risk signals, and
+  declared-policy outcome, then returns proceed/hold/reject with cost and
+  consequence fields. It still does not purchase fresh intelligence,
+  authenticate CRE/miner signatures, or execute the supplier payment.
+- **Open-model diligence run prepared, not executed:** the canonical four-case
+  fixture validates successfully for Qwen (`qwen4-max`), Gemini
+  (`gemini-3.6-flash`), and Groq (`openai/gpt-oss-20b`) with input/output
+  prices and 1024-token output caps configured. A workspace API key is present.
+  No live run was executed because the exact model and specialist spend still
+  requires explicit operator approval.
+- **Benchmark inputs broadened:** the fixed screening/policy benchmark now has
+  five independently grounded cases — two positive sanctions controls, two
+  fictional negative controls, and one zero-cost policy denial. Its provider
+  summary accounting was corrected so per-provider planned/executed counts do
+  not blend Telegraph and baseline rows.
+- **Tencent remains parallel-track:** support ticket `202612038694` is open;
+  Hunyuan should be added to the same evidence matrix if service access is
+  repaired. The submission should not remain blocked on it.
+
+Prepared open-model live-run command — do not run until the operator approves
+the exact specialist cap and expected provider charges:
+
+```bash
+ts=$(date -u +%Y%m%dT%H%M%SZ)
+pnpm exec tsx tooling/scripts/agents/telegraph-diligence.ts \
+  --require-priced-models \
+  --max-spend-usd 0.25 \
+  --report-id supplier-diligence-open-models \
+  --out ".artifacts/supplier-diligence-open-models-${ts}.json" \
+  --markdown ".artifacts/supplier-diligence-open-models-${ts}.md" \
+  --public-out src/frontend/public/evidence/diligence/supplier-diligence-open-models.json
+```
+
+## Monad x402 integration evidence
+
+Implemented and smoke-tested: `GET /api/mcp/telegraph-verification/monad-x402` reports configuration, and `POST /api/mcp/telegraph-verification/monad-x402/evidence` is wired through `@x402/express` exact-EVM payment middleware using the public Monad testnet facilitator (`https://x402-facilitator.molandak.org`), network `eip155:10143`, and Monad testnet USDC `0x534b2f3A21130d7a60830c2Df862319e593943A3`. It fails closed until `MONAD_X402_PAY_TO` is configured.
+
+The paid handler now returns a deterministic supplier-payment assurance artifact after x402 verification/settlement middleware passes. The artifact evaluates caller-supplied evidence for completeness, run/hash lineage, structural risk signals, and declared-policy outcome. It can proceed only when both sanctions screens are clear, registry and vendor-verification payloads are present and structurally sufficient, evidence lineage is complete, and any required human approval is present. Otherwise it holds or rejects. It never executes the supplier payment and does not claim to authenticate CRE records or miner signatures.
+
+Two historical testnet artifacts are preserved:
+
+- `src/frontend/public/evidence/diligence/monad-x402-smoke.json` — initial self-payment wiring proof, transaction `0xc08b5ca9041bcb671ecbd54eec5b6317cf593b8d217775f5f7b187b4193c42e8`.
+- `src/frontend/public/evidence/diligence/monad-x402-distinct-payee-smoke.json` — stronger distinct payer/payee proof, transaction `0x36a50230cb95abb2ff2465bddbe3ed454da727581d5c2dbde6178235228ab94e`, payer `0x688441bA6a6952c039E0836eDB5B46db090aBc3B`, payee `0x189f9dfaFD6c326ac19382B71434e2BC566dD843`, amount `1000` atomic USDC (`$0.001` testnet), latency `741ms`, artifact SHA-256 `2d7f943d1e70234b95327058a19750c2ef9bce27cb7be0231885959bcab8af28`.
+
+Those artifacts preserve the earlier plan-only response shape and therefore prove Monad x402 payment verification, settlement, and evidence release on testnet — not supplier-diligence quality. A future paid artifact using the richer assurance response should use a new filename rather than overwriting them.
+
 ## First wedge: Supplier Payment Assurance
 
 The initial wedge is supplier onboarding and first-payment release, because
@@ -58,7 +100,8 @@ entity, and an individual name-match — not only the convenient clear case.
 **What must be true before selling:**
 
 - all canonical cases execute end to end in one report;
-- at least one Tencent Hunyuan model runs through the OpenAI-compatible path;
+- at least one live hosted model runs through the OpenAI-compatible path; for
+  Tencent sponsor evidence, at least one Hunyuan model must run;
 - model pricing is configured so cost accounting is not null;
 - decision changes are reported directionally, not merely counted;
 - evidence completeness and cost coverage are explicit;
@@ -74,7 +117,7 @@ entity, and an individual name-match — not only the convenient clear case.
 | Enterprise decision verification API | Agent builders / enterprise AI teams | Reusable API or MCP tool that verifies a task result and returns evidence-backed correct / incorrect / incomplete status | Deterministic MCP-style skeleton exists; paid evaluator execution not packaged |
 | Continuous enterprise intelligence | Operations / strategy teams | Scheduled monitoring loop that detects a material event, investigates it through Telegraph, and delivers an evidence-backed recommendation | Not built |
 | Agent commerce evaluation | ACP / agent-marketplace operators | Correct, incorrect, and incomplete purchased-job examples distinguished before acceptance | Conceptually adjacent; no ACP integration |
-| Model-economy benchmark | AI platform/procurement teams | Fixed disclosed evaluation across several models/providers with cost per verified correct answer, first-pass success, unknown rate, and p95 latency | Fixed-case harness exists; provider breadth still narrow |
+| Model-economy benchmark | AI platform/procurement teams | Fixed disclosed evaluation across several models/providers with cost per verified correct answer, first-pass success, unknown rate, and p95 latency | Five-case harness inputs exist; live multi-provider results not yet run |
 
 ## Proof standard for commercial claims
 
@@ -327,15 +370,18 @@ Supporting metrics:
 
 ## Immediate engineering queue
 
-1. Add commercial KPI rollups to the supplier-diligence report.
-2. Document Tencent Hunyuan environment configuration without hardcoding
-   secrets or claiming integration before a live run.
-3. Produce a runbook for the full four-case Hunyuan/baseline evidence run.
-4. Broaden the fixed model-economy benchmark beyond the current narrow
-   screening/policy cases; the harness now reports first-pass success, cost
-   coverage, cost per passed case, and p95 latency.
-5. Extend the new MCP verification scaffold with approval-aware paid
-   evaluator execution after the report artifact is strong.
+1. Run the prepared four-case open-model supplier-diligence artifact after
+   explicit approval of the exact specialist/model cost ceiling; publish it as
+   `supplier-diligence-open-models.json` without overwriting historical
+   artifacts.
+2. Exercise the richer Monad assurance payload once with a small approved
+   testnet payment and preserve the new artifact under a new filename.
+3. Add Hunyuan to the same evidence matrix only after Tencent support resolves
+   ticket `202612038694`; do not enable postpaid merely to force the demo.
+4. Extend the MCP verification scaffold with approval-aware paid evaluator
+   execution after the report artifact is strong.
+5. Collect lightweight design-partner validation for the Supplier Payment
+   Assurance pilot before broadening frontend surface area.
 
 ## Non-goals for this phase
 

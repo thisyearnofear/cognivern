@@ -617,6 +617,14 @@ export function IntegratePage() {
                 evidence hashing, or a non-executing payment-screening plan.
                 These tools never purchase intelligence or settle payment.
               </li>
+              <li>
+                <code className="bg-blue-100 dark:bg-blue-900 px-1 rounded">/api/mcp/telegraph-verification/monad-x402/evidence</code>{" "}
+                — x402-paid Monad testnet endpoint returning a deterministic
+                supplier-payment assurance artifact from caller-supplied
+                evidence. It evaluates completeness and policy outcome after
+                payment verification; it does not execute the supplier payment
+                or authenticate miner signatures.
+              </li>
             </ul>
           </div>
 

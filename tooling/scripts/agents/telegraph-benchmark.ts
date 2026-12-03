@@ -453,9 +453,10 @@ function percentile(values: number[], fraction: number): number | null {
 
 export function summarizeProvider(
   provider: string,
-  results: ProviderResult[],
+  allResults: ProviderResult[],
   casesById: Map<string, BenchmarkCase>,
 ): ProviderSummary {
+  const results = allResults.filter((result) => result.provider === provider);
   const executed = results.filter((result) => result.passed !== null || result.error);
   const passed = executed.filter((result) => result.passed === true).length;
   const failed = executed.filter((result) => result.passed === false && !result.error).length;

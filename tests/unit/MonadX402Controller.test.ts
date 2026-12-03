@@ -49,9 +49,11 @@ describe('MonadX402Controller', () => {
     );
     const body = res.body as { success: boolean; data: Record<string, unknown> };
     expect(body.success).toBe(true);
-    expect(body.data.executionMode).toBe('deterministic_evidence_after_x402_verification');
+    expect(body.data.executionMode).toBe('deterministic_assurance_after_x402_verification');
     expect(body.data.evidenceHash).toMatch(/^[a-f0-9]{64}$/);
     expect(body.data.network).toBe('eip155:10143');
+    expect(body.data.artifactType).toBe('monad_x402_supplier_payment_assurance');
+    expect((body.data.assessment as { decision?: { decision?: string } }).decision?.decision).toBe('hold');
   });
 });
 

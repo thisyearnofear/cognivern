@@ -656,6 +656,27 @@ purchase Telegraph intelligence, invoke a paid evaluator, or execute settlement.
 Current tools: `compare_model_outcomes`, `cost_per_verified_answer`,
 `hash_evidence_bundle`, and `payment_screening_plan`.
 
+### Monad x402 Supplier-Payment Assurance
+
+Monad x402 is a separate paid evidence-release rail. The configuration endpoint
+is free; the assurance endpoint is protected by exact EVM x402 payment and
+fails closed until `MONAD_X402_PAY_TO` is configured.
+
+| Endpoint | Method | Description |
+| --- | --- | --- |
+| `/api/mcp/telegraph-verification/monad-x402` | GET | Monad x402 configuration/status |
+| `/api/mcp/telegraph-verification/monad-x402/evidence` | POST | Paid deterministic supplier-payment assurance artifact |
+
+The paid request accepts `supplier`, `payment`, and optional caller-supplied
+`evidence` legs (`screenA`, `screenB`, `registry`, `vendorVerify`, plus optional
+`humanApproval`). The response evaluates evidence completeness, run/hash
+lineage, structural payload risk signals, high-value/individual human-review
+requirements, and declared-policy outcome. It returns `proceed`, `hold`, or
+`reject`, cost accounting, and a canonical evidence hash. It never purchases
+fresh intelligence, authenticates CRE/miner signatures, or executes the
+supplier payment. See `docs/TELEGRAPH_COMMERCIALIZATION.md` for the testnet
+settlement artifacts and their limits.
+
 ### Current Limitations
 
 - Funded mandates, outcome ingestion, statement generation/publish/export, and the bounded next-allocation recommendation are implemented; the GitHub outcome connector (`services/outcomes/`) ingests `verified_external_state` outcomes from merged PRs / branch commits via `POST /api/mandates/:mandateId/outcomes/sync` — see [OUTCOME_EVIDENCE_PLAN.md](./OUTCOME_EVIDENCE_PLAN.md)

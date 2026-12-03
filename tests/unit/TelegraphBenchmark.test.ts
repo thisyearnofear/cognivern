@@ -89,6 +89,34 @@ describe('telegraph benchmark scoring', () => {
     expect(summary.errorRate).toBe(0);
   });
 
+
+  it('summarizes only results belonging to the requested provider', () => {
+    const results: ProviderResult[] = [
+      {
+        provider: 'telegraph',
+        caseId: 'known-hit',
+        passed: true,
+        observed: 'hit',
+        expectations: [],
+        runIds: [],
+      },
+      {
+        provider: 'baseline',
+        caseId: 'negative-control',
+        passed: false,
+        observed: 'hit',
+        expectations: [],
+        runIds: [],
+      },
+    ];
+    const telegraph = summarizeProvider('telegraph', results, new Map(cases.map((c) => [c.id, c])));
+    const baseline = summarizeProvider('baseline', results, new Map(cases.map((c) => [c.id, c])));
+    expect(telegraph.planned).toBe(1);
+    expect(telegraph.passed).toBe(1);
+    expect(baseline.planned).toBe(1);
+    expect(baseline.failed).toBe(1);
+  });
+
   it('emits a self-describing report without claiming evaluator miners were used', () => {
     const suite = { schema: 'test-suite', description: 'fixture', cases };
     const results: ProviderResult[] = [
