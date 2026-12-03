@@ -1,0 +1,208 @@
+{
+  "schema": "cognivern.telegraph-s2-final-evidence-manifest.v1",
+  "generatedAt": "2026-12-03T22:20:09.228130Z",
+  "program": {
+    "name": "Telegraph Protocol Season II",
+    "track": "Apps & Agents",
+    "missions": [
+      "02 stablecoin agent expense ledger and compliance proof on payment",
+      "10 model economy / cost per verified answer"
+    ],
+    "developmentDeadlineUtc": "2026-12-03T23:59:00Z",
+    "officialSubmissionWindowUtc": {
+      "opens": "2026-12-04T08:00:00Z",
+      "closes": "2026-12-08T08:00:00Z"
+    },
+    "submissionStatus": "early Anjoman submission/listing exists as 57548219-d7dd-4e58-a2f4-48dc89013485, but the final official submission must be checked and completed in the announced window"
+  },
+  "commercialUseCaseCoverage": [
+    {
+      "sponsorOrEcosystem": "Solana",
+      "coverage": "covered_testnet_rehearsal",
+      "useCases": [
+        "institutional transaction intelligence",
+        "verified global trade / agentic supplier payment control"
+      ],
+      "evidence": [
+        {
+          "kind": "devnet_settlement_rehearsal",
+          "signature": "41cvagX8Gz83SGYftFaZGJGHrWz4Agi99XdDZcqsgusfm7RC3uE2uXvqSCEEJnu7eFH13aRKg9sKeUbi1DhqDfDX",
+          "amountBaseUnits": 10000,
+          "cluster": "devnet"
+        }
+      ],
+      "limitations": [
+        "devnet rehearsal only",
+        "no mainnet or production supplier payment",
+        "single-use authorization consumed"
+      ]
+    },
+    {
+      "sponsorOrEcosystem": "Alibaba Cloud / Qwen",
+      "coverage": "covered_model_agnostic_commercial_intelligence_evidence",
+      "useCases": [
+        "supplier onboarding diligence",
+        "commercial decision assurance"
+      ],
+      "evidence": [
+        {
+          "kind": "open_model_supplier_diligence_report",
+          "path": "/evidence/diligence/supplier-diligence-open-models.json",
+          "sha256": "6b64525c3cbd4fec5655593f9f76e4dcda7f51890c1c1285f9a6e36efdfa61bd",
+          "notes": "qwen4-max plus Gemini and Groq comparison rows; 4 canonical cases; cost and evidence coverage disclosed"
+        }
+      ],
+      "limitations": [
+        "not a claim of Alibaba adoption or partnership",
+        "Gemini usage/cost coverage incomplete",
+        "testnet specialist evidence"
+      ]
+    },
+    {
+      "sponsorOrEcosystem": "Monad x402",
+      "coverage": "covered_testnet_paid_assurance_release",
+      "useCases": [
+        "agentic payments",
+        "paid evidence endpoint",
+        "supplier-payment assurance release"
+      ],
+      "evidence": [
+        {
+          "kind": "approved_assurance_artifact",
+          "path": "/evidence/diligence/monad-x402-supplier-payment-assurance-approved.json",
+          "sha256": "518a5611c0d17d39a477048c0176be9972190986b8637c6bf037f39c05613bfe",
+          "transaction": "0x0f048e9e25f19a9c5924977d87047cc15e23ba31eb8ec052b091c27a843ee9bc"
+        },
+        {
+          "kind": "fail_closed_control_artifact",
+          "path": "/evidence/diligence/monad-x402-supplier-payment-assurance.json",
+          "sha256": "e7d72da89e981ab2d741e57307f6d6cb5911a59c31c14ebb0d5873c2ed467cc0",
+          "transaction": "0x2a3b848821cba8985f7085b3e518ff267ee3e0211e802240396defc3e47c0553"
+        }
+      ],
+      "limitations": [
+        "Monad testnet only",
+        "assurance release is not supplier-payment execution",
+        "caller-supplied evidence shape is not trusted-signer authentication"
+      ]
+    },
+    {
+      "sponsorOrEcosystem": "Supplier Payment Assurance commercial wedge",
+      "coverage": "covered_fresh_evidence_chain_and_public_packaging",
+      "useCases": [
+        "supplier first-payment decision assurance",
+        "evidence-backed proceed/hold/reject artifact"
+      ],
+      "evidence": [
+        {
+          "kind": "fresh_two_step_evidence_chain",
+          "path": "/evidence/diligence/siemens-fresh-evidence-chain-20261203.json",
+          "sha256": "38c84b03d337ba4ed05ba2d53af03b16bdb852ce4812183eb0c26db81eaead6a",
+          "specialistCostUsd": 0.04,
+          "modelCostUsd": 0
+        }
+      ],
+      "limitations": [
+        "evidence_complete_not_payment_authorized",
+        "CRE artifacts currently unsigned hash-linked evidence",
+        "no live design-partner deployment or customer revenue"
+      ]
+    },
+    {
+      "sponsorOrEcosystem": "Tencent / Hunyuan",
+      "coverage": "blocked_not_claimed",
+      "useCases": [
+        "commercial model intelligence"
+      ],
+      "evidence": [],
+      "limitations": [
+        "hy4-flash free-trial quota exists but service remains stopped",
+        "support ticket 202612038694 open",
+        "no successful Hunyuan inference evidence"
+      ]
+    },
+    {
+      "sponsorOrEcosystem": "Virtuals ACP",
+      "coverage": "not_claimed",
+      "useCases": [
+        "evaluator integrations"
+      ],
+      "evidence": [],
+      "limitations": [
+        "requires registered agent, signer/wallet credentials, builder code, and job-lifecycle integration before any integration claim"
+      ]
+    },
+    {
+      "sponsorOrEcosystem": "Statseeker, ByteDance, P2P.org, NVIDIA, Ethereum, Animoca",
+      "coverage": "not_claimed_for_this_submission",
+      "useCases": [],
+      "evidence": [],
+      "limitations": [
+        "no concrete integration or evidence artifact is claimed merely because the sponsor brief exists"
+      ]
+    }
+  ],
+  "artifactIndex": [
+    {
+      "path": "/evidence/diligence/supplier-diligence.json",
+      "sha256": "8075fba1531433dfa00acbe562b39862b65427ca7692ee3930d50072f9c0d5fa",
+      "role": "canonical supplier-diligence report used by /verify"
+    },
+    {
+      "path": "/evidence/diligence/supplier-diligence-open-models.json",
+      "sha256": "6b64525c3cbd4fec5655593f9f76e4dcda7f51890c1c1285f9a6e36efdfa61bd",
+      "role": "open-model supplier-diligence matrix"
+    },
+    {
+      "path": "/evidence/diligence/siemens-fresh-evidence-chain-20261203.json",
+      "sha256": "38c84b03d337ba4ed05ba2d53af03b16bdb852ce4812183eb0c26db81eaead6a",
+      "role": "fresh Siemens two-step evidence chain"
+    },
+    {
+      "path": "/evidence/diligence/supplier-diligence-siemens-diagnostic-20261203.json",
+      "sha256": "d64a38817240fa9fcbb9844a0d4f5b5ac4894d24b0e3a19f687ac530a8e682f4",
+      "role": "first diagnostic preserved as optional-cross-check false-positive history"
+    },
+    {
+      "path": "/evidence/diligence/siemens-vendor-verify-diagnostic-20261203.json",
+      "sha256": "7a27e3e4d36e612a270953a5a0f92d6fb0e7ccacfb05139f1155c402ff070bba",
+      "role": "second-step vendor verification diagnostic"
+    },
+    {
+      "path": "/evidence/diligence/monad-x402-supplier-payment-assurance-approved.json",
+      "sha256": "518a5611c0d17d39a477048c0176be9972190986b8637c6bf037f39c05613bfe",
+      "role": "Monad paid assurance approved proceed path"
+    },
+    {
+      "path": "/evidence/diligence/monad-x402-supplier-payment-assurance.json",
+      "sha256": "e7d72da89e981ab2d741e57307f6d6cb5911a59c31c14ebb0d5873c2ed467cc0",
+      "role": "Monad paid assurance fail-closed control"
+    },
+    {
+      "path": "/evidence/diligence/monad-x402-distinct-payee-smoke.json",
+      "sha256": "2d7f943d1e70234b95327058a19750c2ef9bce27cb7be0231885959bcab8af28",
+      "role": "earlier distinct payer/payee payment-rail smoke artifact"
+    }
+  ],
+  "publicSurfaces": [
+    {
+      "path": "/supplier-assurance",
+      "role": "buyer-readable Supplier Payment Assurance evidence dossier"
+    },
+    {
+      "path": "/verify?report=supplier-diligence",
+      "role": "interactive supplier-diligence verification report"
+    },
+    {
+      "path": "/telegraph",
+      "role": "Telegraph signal and evidence surface"
+    }
+  ],
+  "trustBoundaries": [
+    "all payment and settlement evidence is testnet/devnet unless explicitly stated otherwise",
+    "paid miner assertions are evidence inputs, not independent legal or compliance truth",
+    "current CRE artifacts validate as unsigned hash-linked evidence unless a trusted signer policy is separately supplied",
+    "proceed means release eligibility only; it does not authorize or execute a supplier payment",
+    "no customer revenue, production compliance coverage, or live design-partner deployment is claimed"
+  ]
+}

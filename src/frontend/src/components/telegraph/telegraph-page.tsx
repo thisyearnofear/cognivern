@@ -148,6 +148,15 @@ function FreshSiemensEvidenceStrip() {
           evidence artifact
           <ArrowUpRight className="h-3 w-3" aria-hidden />
         </a>
+        <a
+          href="/evidence/telegraph-s2-final-manifest.json"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 font-mono text-primary hover:underline"
+        >
+          Season II manifest
+          <ArrowUpRight className="h-3 w-3" aria-hidden />
+        </a>
       </div>
       <p className="mt-1.5 text-[11px] text-muted-foreground">
         Registry and vendor verification completed with clear screens. CRE artifacts are unsigned hash-linked evidence, not trusted-signer authentication; no supplier payment was authorized or executed.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { parsePublicDiligenceReport } from "@/lib/diligence-report";
 
@@ -144,5 +145,42 @@ describe("Siemens fresh evidence chain", () => {
       artifactCount: 4,
       signaturePresentCount: 0,
     });
+  });
+});
+
+
+const finalManifest = JSON.parse(
+  readFileSync(
+    join(__dirname, "../public/evidence/telegraph-s2-final-manifest.json"),
+    "utf8",
+  ),
+) as {
+  schema: string;
+  commercialUseCaseCoverage: Array<{ sponsorOrEcosystem: string; coverage: string }>;
+  artifactIndex: Array<{ path: string; sha256: string }>;
+  trustBoundaries: string[];
+};
+
+describe("Telegraph Season II final evidence manifest", () => {
+  it("has the final schema, coverage matrix, and trust boundaries", () => {
+    expect(finalManifest.schema).toBe("cognivern.telegraph-s2-final-evidence-manifest.v1");
+    const coverage = new Map(
+      finalManifest.commercialUseCaseCoverage.map((row) => [row.sponsorOrEcosystem, row.coverage]),
+    );
+    expect(coverage.get("Solana")).toBe("covered_testnet_rehearsal");
+    expect(coverage.get("Alibaba Cloud / Qwen")).toBe("covered_model_agnostic_commercial_intelligence_evidence");
+    expect(coverage.get("Monad x402")).toBe("covered_testnet_paid_assurance_release");
+    expect(coverage.get("Virtuals ACP")).toBe("not_claimed");
+    expect(finalManifest.trustBoundaries.join(" ")).toContain("testnet/devnet");
+    expect(finalManifest.trustBoundaries.join(" ")).toContain("does not authorize or execute");
+  });
+
+  it("artifact hashes match the immutable public files", () => {
+    expect(finalManifest.artifactIndex.length).toBeGreaterThanOrEqual(8);
+    for (const artifact of finalManifest.artifactIndex) {
+      const relative = artifact.path.replace(/^\/evidence\//, "../public/evidence/");
+      const bytes = readFileSync(join(__dirname, relative));
+      expect(createHash("sha256").update(bytes).digest("hex"), artifact.path).toBe(artifact.sha256);
+    }
   });
 });

@@ -19,6 +19,66 @@ a signed evidence bundle and spend-guard evaluation; low-confidence signals
 pause in a human approval inbox; and sampled inference answers are judged by
 paid evaluator miners into a cost-per-verified-answer leaderboard.
 
+## Final deadline-extension status — December 3, 2026
+
+Season II development was extended to **December 3, 23:59 UTC**. The official
+final submission form is scheduled to open **December 4, 08:00 UTC** and close
+**December 8, 08:00 UTC**. The already-confirmed Anjoman submission/listing
+(`57548219-d7dd-4e58-a2f4-48dc89013485`) is preserved as evidence of the earlier
+submission flow, but the final official submission still must be checked and
+completed inside the announced window.
+
+A machine-readable final evidence index is now published at
+[`../src/frontend/public/evidence/telegraph-s2-final-manifest.json`](../src/frontend/public/evidence/telegraph-s2-final-manifest.json)
+(served as `/evidence/telegraph-s2-final-manifest.json`), SHA-256
+`ad7845f25288fad6f84149ed99d2a9272526aaad485d02252ed6b9baa3224d5c`. It maps the
+commercial use-case coverage, public evidence artifacts, trust boundaries, and
+explicit non-claims for judges.
+
+### Commercial strengthening completed inside the extension window
+
+- **Supplier Payment Assurance packaging:** `/supplier-assurance` is now a
+  buyer-readable evidence dossier linking the fresh Siemens chain, Monad paid
+  assurance approved path, fail-closed control, open-model matrix, artifact
+  hashes, and explicit proof/non-proof boundaries. The durable brief is
+  [`./TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md`](./TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md).
+- **Fresh Siemens evidence chain:** two fresh specialist purchases (`$0.0400`
+  total testnet specialist spend, zero model cost) produced structurally
+  sufficient registry and vendor evidence. Public artifact:
+  `siemens-fresh-evidence-chain-20261203.json`, SHA-256
+  `38c84b03d337ba4ed05ba2d53af03b16bdb852ce4812183eb0c26db81eaead6a`. This is
+  `evidence_complete_not_payment_authorized`, not a supplier payment.
+- **Monad x402 paid assurance:** distinct payer/payee testnet settlement now
+  gates a richer deterministic assurance artifact. The approved high-value
+  path returned `proceed / eligible_not_executed`; the missing-approval control
+  failed closed. Artifacts and transactions are indexed in the final manifest.
+- **Evidence diagnostics and miner rotation:** new evidence collection uses
+  active miner lineage (`6161`, `4860`, `4471`) while preserving the immutable
+  legacy lineage as a separate approved historical profile. Optional registry
+  cross-check capability boundaries are no longer confused with upstream source
+  outages.
+- **Evidence-authenticity verification:** `verify_evidence_authenticity` now
+  distinguishes caller-supplied shape, unsigned hash-linked evidence, signed
+  evidence with an untrusted signer, and trusted signed CRE artifacts. The
+  current Siemens CRE artifacts verify as `unsigned_hash_linked_evidence` —
+  not trusted-signer evidence.
+- **Open-model commercial intelligence:** the four-case supplier-diligence
+  matrix now covers Qwen (`qwen4-max`), Gemini, and Groq with cost coverage
+  caveats explicit. This is Alibaba/Qwen commercial-intelligence evidence only
+  in the sense that Qwen was exercised through the open OpenAI-compatible
+  provider path; it is not an Alibaba adoption or partnership claim.
+
+### Sponsor/use-case claim discipline for the final form
+
+| Area | Final claim status |
+| --- | --- |
+| Solana commercial applications / agentic payments | Covered as devnet rehearsal evidence: governed intelligence → authorization → auditable settlement, replay control, held control. No mainnet or production payment claim. |
+| Alibaba Cloud / Qwen commercial intelligence | Covered as model-agnostic supplier-diligence evidence using Qwen plus comparison models. No adoption/partnership claim. |
+| Monad x402 agentic payments | Covered as testnet paid evidence release with approved and fail-closed controls. Not supplier-payment execution. |
+| Tencent / Hunyuan | Blocked, not claimed. `hy4-flash` free quota exists but the service remains stopped; support ticket `202612038694` is open. |
+| Virtuals ACP | Not claimed. A real claim requires registered agent, signer/wallet credentials, builder code, and job-lifecycle integration. |
+| Statseeker, ByteDance, P2P.org, NVIDIA, Ethereum, Animoca | Not claimed for this submission; no concrete integration or evidence artifact is asserted merely because a sponsor brief exists. |
+
 ## Live evidence (all re-runnable)
 
 | Claim                                    | Evidence                                                                                                                                                                                                                                                                                                                                                                     |
@@ -666,6 +726,8 @@ Showcase gates are now satisfied for the hackathon evidence chain: a cluster-lab
 - [x] Working demo — live deployment + video
 - [x] On-ledger/API evidence — run IDs, ledger endpoint, CLI
 - [x] Venue tech is the wedge — every paid call flows through Telegraph miners/evaluators
-- [x] Form fields pasted and proofread — server readback matched the intended final fields exactly
-- [x] Submitted for judging — Anjoman submission `57548219-d7dd-4e58-a2f4-48dc89013485` confirmed server-side at `2026-11-29T12:23:49.295Z`
+- [x] Early form fields pasted and proofread — server readback matched the intended final fields exactly
+- [x] Early Anjoman submission confirmed — `57548219-d7dd-4e58-a2f4-48dc89013485` at `2026-11-29T12:23:49.295Z`
 - [x] Public Apps listing updated — saved and currently `In review`
+- [ ] Official final Season II submission checked/completed — form window opens December 4 08:00 UTC and closes December 8 08:00 UTC
+- [x] Final evidence manifest published — `/evidence/telegraph-s2-final-manifest.json`, SHA-256 `ad7845f25288fad6f84149ed99d2a9272526aaad485d02252ed6b9baa3224d5c`
