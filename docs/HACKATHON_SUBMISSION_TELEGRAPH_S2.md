@@ -47,12 +47,12 @@ Expected result: `verified: true`, the pinned manifest hash above, and
 recomputes every indexed artifact hash and checks that blocked/unbuilt sponsor
 areas remain explicit non-claims.
 
-Public accessibility was checked on December 3 at approximately 22:35 UTC:
+Public accessibility was checked on December 3 at approximately 22:50 UTC:
 `https://cognivern.persidian.com/supplier-assurance`, `/telegraph`,
 `/evidence/telegraph-s2-final-manifest.json`, the fresh Siemens chain artifact,
 and the approved Monad assurance artifact all returned HTTP 200. The three
 fetched evidence hashes matched the pinned SHA-256 values exactly. Keep these
-routes and artifacts accessible through judging.
+routes and artifacts accessible through judging. The `/telegraph` page also rendered the `Season II manifest` link in the served HTML.
 
 ### Commercial strengthening completed inside the extension window
 
