@@ -59,7 +59,7 @@ the governed decision.
   The default remains one attempt so an ambiguous paid model call is never
   duplicated without an explicit operator choice. A separately approved
   baseline-only Gemini supplement (`supplier-diligence-gemini-baseline-retry-20261203.json`,
-  SHA-256 `bc288a081e1bf135fd4f05e256132a9a112be83b0ba5cffa839bf30bc6a48e42`)
+  SHA-256 `ea4ac10f13caae25729e8dd587f2fb4b160880b73ac846c091f5c56de555aa5e`)
   exercised three bounded attempts for each canonical supplier case without any
   specialist/x402 repurchase. Gemini still returned explicit provider-server
   errors, so the artifact is negative reliability evidence, not a successful

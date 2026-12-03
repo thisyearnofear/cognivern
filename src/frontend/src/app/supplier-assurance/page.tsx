@@ -127,7 +127,7 @@ const exhibits = [
   {
     name: "Gemini retry supplement",
     artifact: "/evidence/diligence/supplier-diligence-gemini-baseline-retry-20261203.json",
-    sha: "bc288a081e1bf135fd4f05e256132a9a112be83b0ba5cffa839bf30bc6a48e42",
+    sha: "ea4ac10f13caae25729e8dd587f2fb4b160880b73ac846c091f5c56de555aa5e",
     decision: "provider_server_error after 3 bounded attempts per case",
     cost: "$0 specialist / $0 x402",
   },

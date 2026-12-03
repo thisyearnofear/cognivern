@@ -245,7 +245,8 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
     cases: rows,
     summary: {
       caseCount: casesRaw.cases.length,
-      completedCount: completed.length,
+      attemptedCount: completed.length,
+      successfulCount: completed.length - errored.length,
       correctCount: correct.length,
       erroredCount: errored.length,
       stoppedByCostCap,

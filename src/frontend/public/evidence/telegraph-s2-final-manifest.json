@@ -54,7 +54,7 @@
         {
           "kind": "gemini_baseline_retry_supplement",
           "path": "/evidence/diligence/supplier-diligence-gemini-baseline-retry-20261203.json",
-          "sha256": "bc288a081e1bf135fd4f05e256132a9a112be83b0ba5cffa839bf30bc6a48e42",
+          "sha256": "ea4ac10f13caae25729e8dd587f2fb4b160880b73ac846c091f5c56de555aa5e",
           "notes": "bounded baseline-only retry exercised three attempts per canonical case; all remained explicit provider_server_error rows, proving transient-failure handling rather than successful Gemini comparison"
         }
       ],
@@ -162,7 +162,7 @@
     },
     {
       "path": "/evidence/diligence/supplier-diligence-gemini-baseline-retry-20261203.json",
-      "sha256": "bc288a081e1bf135fd4f05e256132a9a112be83b0ba5cffa839bf30bc6a48e42",
+      "sha256": "ea4ac10f13caae25729e8dd587f2fb4b160880b73ac846c091f5c56de555aa5e",
       "role": "baseline-only Gemini retry supplement proving bounded transient-failure handling"
     },
     {
