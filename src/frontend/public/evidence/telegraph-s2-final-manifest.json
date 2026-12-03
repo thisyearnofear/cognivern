@@ -1,6 +1,6 @@
 {
   "schema": "cognivern.telegraph-s2-final-evidence-manifest.v1",
-  "generatedAt": "2026-12-03T22:46:49Z",
+  "generatedAt": "2026-12-03T23:49:30Z",
   "program": {
     "name": "Telegraph Protocol Season II",
     "track": "Apps & Agents",
@@ -50,11 +50,17 @@
           "path": "/evidence/diligence/supplier-diligence-open-models.json",
           "sha256": "6b64525c3cbd4fec5655593f9f76e4dcda7f51890c1c1285f9a6e36efdfa61bd",
           "notes": "qwen4-max plus Gemini and Groq comparison rows; 4 canonical cases; cost and evidence coverage disclosed"
+        },
+        {
+          "kind": "gemini_baseline_retry_supplement",
+          "path": "/evidence/diligence/supplier-diligence-gemini-baseline-retry-20261203.json",
+          "sha256": "bc288a081e1bf135fd4f05e256132a9a112be83b0ba5cffa839bf30bc6a48e42",
+          "notes": "bounded baseline-only retry exercised three attempts per canonical case; all remained explicit provider_server_error rows, proving transient-failure handling rather than successful Gemini comparison"
         }
       ],
       "limitations": [
         "not a claim of Alibaba adoption or partnership",
-        "Gemini comparison rows in the active open-model matrix were explicit provider-error rows (503 high demand), not successful zero-cost comparisons",
+        "Gemini comparison rows remained provider-error rows in both the original matrix and the bounded baseline-only retry supplement; no successful Gemini comparison is claimed",
         "the open-model matrix governed outcomes were deterministic compliance/review gate outcomes, not governed model synthesis",
         "testnet specialist evidence"
       ]
@@ -153,6 +159,11 @@
       "path": "/evidence/diligence/supplier-diligence-open-models.json",
       "sha256": "6b64525c3cbd4fec5655593f9f76e4dcda7f51890c1c1285f9a6e36efdfa61bd",
       "role": "open-model supplier-diligence matrix"
+    },
+    {
+      "path": "/evidence/diligence/supplier-diligence-gemini-baseline-retry-20261203.json",
+      "sha256": "bc288a081e1bf135fd4f05e256132a9a112be83b0ba5cffa839bf30bc6a48e42",
+      "role": "baseline-only Gemini retry supplement proving bounded transient-failure handling"
     },
     {
       "path": "/evidence/diligence/siemens-fresh-evidence-chain-20261203.json",

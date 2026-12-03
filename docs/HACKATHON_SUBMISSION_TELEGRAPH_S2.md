@@ -31,7 +31,7 @@ completed inside the announced window.
 A machine-readable final evidence index is now published at
 [`../src/frontend/public/evidence/telegraph-s2-final-manifest.json`](../src/frontend/public/evidence/telegraph-s2-final-manifest.json)
 (served as `/evidence/telegraph-s2-final-manifest.json`), SHA-256
-`3cf4d32243354267f50a5278256c0f178fe2f7bafa5601fa4f13a10b18556448`. It maps the
+`9814b9dd3ba3b4447b43384378e993a694220d61c1d4990aab3e642a49fbbfe1`. It maps the
 commercial use-case coverage, public evidence artifacts, trust boundaries, and
 explicit non-claims for judges.
 
@@ -43,7 +43,7 @@ pnpm telegraph:evidence:verify
 ```
 
 Expected result: `verified: true`, the pinned manifest hash above, and
-`verifiedArtifactCount` equal to `artifactCount` (currently 8/8). The verifier
+`verifiedArtifactCount` equal to `artifactCount` (currently 9/9). The verifier
 recomputes every indexed artifact hash and checks that blocked/unbuilt sponsor
 areas remain explicit non-claims.
 
@@ -52,7 +52,7 @@ Public accessibility was checked on December 3 at approximately 22:50 UTC:
 `/evidence/telegraph-s2-final-manifest.json`, the fresh Siemens chain artifact,
 and the approved Monad assurance artifact all returned HTTP 200. The three
 fetched evidence hashes matched the pinned SHA-256 values exactly. Keep these
-routes and artifacts accessible through judging. The `/telegraph` page also rendered the `Season II manifest` link in the served HTML.
+routes and artifacts accessible through judging. The `/telegraph` page also rendered the `Season II manifest` link in the served HTML. The manifest was revised again at 23:49 UTC to add the Gemini retry supplement; recheck the new pinned hash after deployment.
 
 ### Commercial strengthening completed inside the extension window
 
@@ -90,7 +90,10 @@ routes and artifacts accessible through judging. The `/telegraph` page also rend
   caveats explicit: the active Gemini comparison rows were provider-error
   rows (503 high demand), not successful zero-cost comparisons, and the matrix's
   governed outcomes were deterministic compliance/review gate outcomes rather
-  than governed model synthesis. This is Alibaba/Qwen commercial-intelligence
+  than governed model synthesis. A separately approved baseline-only Gemini
+  retry supplement exercised three bounded attempts per canonical case and still
+  recorded `provider_server_error`, so it proves transient-failure handling rather
+  than successful Gemini comparison. This is Alibaba/Qwen commercial-intelligence
   evidence only in the sense that Qwen was exercised through the open
   OpenAI-compatible provider path; it is not an Alibaba adoption or partnership
   claim.
@@ -757,4 +760,4 @@ Showcase gates are now satisfied for the hackathon evidence chain: a cluster-lab
 - [x] Early Anjoman submission confirmed — `57548219-d7dd-4e58-a2f4-48dc89013485` at `2026-11-29T12:23:49.295Z`
 - [x] Public Apps listing updated — saved and currently `In review`
 - [ ] Official final Season II submission checked/completed — form window opens December 4 08:00 UTC and closes December 8 08:00 UTC
-- [x] Final evidence manifest published — `/evidence/telegraph-s2-final-manifest.json`, SHA-256 `3cf4d32243354267f50a5278256c0f178fe2f7bafa5601fa4f13a10b18556448`
+- [x] Final evidence manifest published — `/evidence/telegraph-s2-final-manifest.json`, SHA-256 `9814b9dd3ba3b4447b43384378e993a694220d61c1d4990aab3e642a49fbbfe1`

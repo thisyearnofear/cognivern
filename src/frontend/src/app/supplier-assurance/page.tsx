@@ -124,6 +124,13 @@ const exhibits = [
     decision: "1 reject + 3 holds across canonical cases",
     cost: "$0.0600 testnet + model meter",
   },
+  {
+    name: "Gemini retry supplement",
+    artifact: "/evidence/diligence/supplier-diligence-gemini-baseline-retry-20261203.json",
+    sha: "bc288a081e1bf135fd4f05e256132a9a112be83b0ba5cffa839bf30bc6a48e42",
+    decision: "provider_server_error after 3 bounded attempts per case",
+    cost: "$0 specialist / $0 x402",
+  },
 ];
 
 export default function SupplierAssurancePage() {
@@ -217,7 +224,7 @@ export default function SupplierAssurancePage() {
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.24em] text-primary">Evidence exhibits</p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight" style={heading}>
-                Four ways the same assurance boundary holds.
+                Five ways the assurance boundary holds — including failure evidence.
               </h2>
             </div>
             <Link href="/verify?report=supplier-diligence" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
@@ -262,9 +269,9 @@ export default function SupplierAssurancePage() {
                 Four canonical supplier cases ran across Qwen, Gemini, and Groq. The governed system rejected a listed entity and held the other three; no supplier payment proceeded.
               </p>
               <p>
-                Cost coverage is explicit, including incomplete Gemini usage accounting.
+                Cost coverage is explicit. A separate baseline-only retry exercised bounded transient retries; Gemini still failed closed as provider_server_error, so no successful Gemini comparison is claimed.
               </p>
-              <ExhibitLink href="/evidence/diligence/supplier-diligence-open-models.json">Inspect open-model report</ExhibitLink>
+              <div className="flex flex-wrap gap-x-4 gap-y-2"><ExhibitLink href="/evidence/diligence/supplier-diligence-open-models.json">Inspect matrix</ExhibitLink><ExhibitLink href="/evidence/diligence/supplier-diligence-gemini-baseline-retry-20261203.json">Inspect retry supplement</ExhibitLink></div>
             </EvidenceCard>
           </div>
         </section>

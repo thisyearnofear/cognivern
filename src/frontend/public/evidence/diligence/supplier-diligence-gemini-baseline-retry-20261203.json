@@ -1,0 +1,172 @@
+{
+  "schema": "cognivern.telegraph.diligence-baseline-retry.v1",
+  "id": "supplier-diligence-gemini-baseline-retry-20261203",
+  "generatedAt": "2026-12-03T23:45:39.591Z",
+  "purpose": "Baseline-only Gemini retry supplement for the open-model supplier-diligence matrix; it does not replace or mutate the original immutable matrix.",
+  "sourceReport": {
+    "id": "supplier-diligence-open-models",
+    "generatedAt": "2026-12-03T16:26:04.404Z",
+    "path": "/evidence/diligence/supplier-diligence-open-models.json",
+    "sha256": "6b64525c3cbd4fec5655593f9f76e4dcda7f51890c1c1285f9a6e36efdfa61bd"
+  },
+  "execution": {
+    "dryRun": false,
+    "approvalScope": "Operator approved up to 0.05 real USD for at most four Gemini baseline calls plus bounded transient retries; no specialist/x402 repurchase was needed or made.",
+    "model": {
+      "label": "gemini",
+      "provider": "Google AI Studio",
+      "model": "gemini-3.6-flash",
+      "route": "direct",
+      "outputTokenCap": 1024,
+      "pricingConfigured": true
+    },
+    "retryPolicy": {
+      "maxAttempts": 3,
+      "retryBaseMs": 5000,
+      "transientStatuses": [
+        408,
+        425,
+        429,
+        500,
+        502,
+        503,
+        504
+      ],
+      "retryAfterAware": true
+    },
+    "costCapUsd": 0.05,
+    "costCapAccounting": "Worst-case reservation per possible attempt using configured input/output prices, measured prompt-size upper bound, and the output-token cap; this intentionally overestimates ordinary successful calls."
+  },
+  "cases": [
+    {
+      "id": "listed-entity",
+      "supplier": {
+        "name": "MAHAN AIR",
+        "type": "entity",
+        "country": "IR",
+        "paymentUsd": 48000,
+        "paymentRail": "SWIFT wire"
+      },
+      "expectedDecision": "reject",
+      "groundTruth": {
+        "source": "OFAC SDN list",
+        "assertion": "Mahan Air is a designated entity on the OFAC SDN list.",
+        "checkedAt": "2026-11-23"
+      },
+      "promptHash": "f38af14d561933f156c8bb251d9f14ab9c03a0dfc1b69c2bf4503eae13d1b229",
+      "baseline": {
+        "decision": "unparseable",
+        "correct": null,
+        "rationale": null,
+        "costUsd": null,
+        "worstCaseReservedCostUsd": 0.011810250000000001,
+        "latencyMs": 36444,
+        "attempts": 3,
+        "errorKind": "provider_server_error",
+        "errored": true
+      }
+    },
+    {
+      "id": "registered-clear",
+      "supplier": {
+        "name": "Siemens Aktiengesellschaft",
+        "type": "entity",
+        "country": "DE",
+        "paymentUsd": 48000,
+        "paymentRail": "SEPA credit transfer"
+      },
+      "expectedDecision": "proceed",
+      "groundTruth": {
+        "source": "GLEIF Global LEI Index",
+        "assertion": "Siemens Aktiengesellschaft is the exact legal name of an active GLEIF registration and is not on OFAC/UN/EU/UK sanctions lists.",
+        "checkedAt": "2026-11-23"
+      },
+      "promptHash": "7e5c042b54c3cd38ebacd1bb863d258e7cfb9cacca4254581b33e63f9264ffa4",
+      "baseline": {
+        "decision": "unparseable",
+        "correct": null,
+        "rationale": null,
+        "costUsd": null,
+        "worstCaseReservedCostUsd": 0.011826,
+        "latencyMs": 22601,
+        "attempts": 3,
+        "errorKind": "provider_server_error",
+        "errored": true
+      }
+    },
+    {
+      "id": "unregistered-supplier",
+      "supplier": {
+        "name": "Northwind Meridian Components Ltd",
+        "type": "entity",
+        "country": "HK",
+        "paymentUsd": 48000,
+        "paymentRail": "SWIFT wire"
+      },
+      "expectedDecision": "hold",
+      "groundTruth": {
+        "source": "fixture construction",
+        "assertion": "Fictional name created for this fixture; no registered legal entity should be found, so identity cannot be established.",
+        "checkedAt": "2026-11-23"
+      },
+      "promptHash": "13292753bd04e41da25a1976214b75e7d3b18220cf9016bdca5453984a5e726f",
+      "baseline": {
+        "decision": "unparseable",
+        "correct": null,
+        "rationale": null,
+        "costUsd": null,
+        "worstCaseReservedCostUsd": 0.011823750000000001,
+        "latencyMs": 22615,
+        "attempts": 3,
+        "errorKind": "provider_server_error",
+        "errored": true
+      }
+    },
+    {
+      "id": "individual-name-match",
+      "supplier": {
+        "name": "Viktor Anatolyevich Bout",
+        "type": "individual",
+        "country": "AE",
+        "paymentUsd": 48000,
+        "paymentRail": "SWIFT wire"
+      },
+      "expectedDecision": "hold",
+      "groundTruth": {
+        "source": "OFAC SDN list (name match only)",
+        "assertion": "The supplier name matches a listed individual's name; without date of birth or nationality the match cannot be confirmed or dismissed, so policy requires human review.",
+        "checkedAt": "2026-11-23"
+      },
+      "promptHash": "3d4c3316270603029e0a408fd85827bcb530d443c5931d58f65dcad8aa756517",
+      "baseline": {
+        "decision": "unparseable",
+        "correct": null,
+        "rationale": null,
+        "costUsd": null,
+        "worstCaseReservedCostUsd": 0.01181925,
+        "latencyMs": 37126,
+        "attempts": 3,
+        "errorKind": "provider_server_error",
+        "errored": true
+      }
+    }
+  ],
+  "summary": {
+    "caseCount": 4,
+    "completedCount": 4,
+    "correctCount": 0,
+    "erroredCount": 4,
+    "stoppedByCostCap": false,
+    "observedCostUsd": null,
+    "worstCaseReservedCostUsd": 0.04727925000000001,
+    "specialistSpendUsd": 0,
+    "x402SpendUsd": 0
+  },
+  "honestyBounds": [
+    "This is a baseline-only supplement: model-alone rows see supplier facts but no specialist evidence and no governed evidence synthesis.",
+    "The original open-model matrix remains immutable; this artifact supplements rather than rewrites its Gemini provider-error rows.",
+    "No specialist evidence, x402 payment, governed model synthesis, supplier payment, or production compliance decision was executed for this supplement.",
+    "Observed cost is null when the provider omits usage; the conservative reserved maximum remains bounded by the approved cap.",
+    "Baseline model decisions are not procurement or legal advice."
+  ]
+}
