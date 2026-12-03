@@ -23,7 +23,7 @@ paid evaluator miners into a cost-per-verified-answer leaderboard.
 
 Season II development was extended to **December 3, 23:59 UTC**. The official
 final submission form is scheduled to open **December 4, 08:00 UTC** and close
-**December 8, 08:00 UTC**. The already-confirmed Anjoman submission/listing
+**December 8, 08:00 UTC**. The early Anjoman submission/listing
 (`57548219-d7dd-4e58-a2f4-48dc89013485`) is preserved as evidence of the earlier
 submission flow, but the final official submission still must be checked and
 completed inside the announced window.
@@ -34,6 +34,18 @@ A machine-readable final evidence index is now published at
 `ad7845f25288fad6f84149ed99d2a9272526aaad485d02252ed6b9baa3224d5c`. It maps the
 commercial use-case coverage, public evidence artifacts, trust boundaries, and
 explicit non-claims for judges.
+
+Judges or reviewers can reproduce the local integrity check without purchasing
+anything:
+
+```bash
+pnpm telegraph:evidence:verify
+```
+
+Expected result: `verified: true`, the pinned manifest hash above, and
+`verifiedArtifactCount` equal to `artifactCount` (currently 8/8). The verifier
+recomputes every indexed artifact hash and checks that blocked/unbuilt sponsor
+areas remain explicit non-claims.
 
 ### Commercial strengthening completed inside the extension window
 
