@@ -42,12 +42,12 @@ type MonadX402Proof = {
 };
 
 const MONAD_X402_PROOF_FALLBACK: MonadX402Proof = {
-  transaction: "0x2a3b848821cba8985f7085b3e518ff267ee3e0211e802240396defc3e47c0553",
+  transaction: "0x0f048e9e25f19a9c5924977d87047cc15e23ba31eb8ec052b091c27a843ee9bc",
   payer: "0x688441bA6a6952c039E0836eDB5B46db090aBc3B",
   payee: "0x189f9dfaFD6c326ac19382B71434e2BC566dD843",
   amountUsd: "0.001",
-  latencyMs: 849,
-  evidenceHash: "70b82d5e73fbad224494dd2fe19af9322243d7f13552247119f699a3b2b9db93",
+  latencyMs: 868,
+  evidenceHash: "fa9e0b6220201758cdb414edb135fbaa3e50239ae6fe82e3c7bd30fa70414308",
   payerIsPayee: false,
 };
 
@@ -59,7 +59,7 @@ function useMonadX402Proof(): MonadX402Proof {
   const [proof, setProof] = useState(MONAD_X402_PROOF_FALLBACK);
   useEffect(() => {
     let cancelled = false;
-    fetch("/evidence/diligence/monad-x402-supplier-payment-assurance.json")
+    fetch("/evidence/diligence/monad-x402-supplier-payment-assurance-approved.json")
       .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
       .then((artifact) => {
         if (cancelled) return;
@@ -103,7 +103,7 @@ function MonadX402ProofStrip() {
           <ArrowUpRight className="h-3 w-3" aria-hidden />
         </a>
         <a
-          href="/evidence/diligence/monad-x402-supplier-payment-assurance.json"
+          href="/evidence/diligence/monad-x402-supplier-payment-assurance-approved.json"
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1 font-mono text-primary hover:underline"
@@ -113,7 +113,15 @@ function MonadX402ProofStrip() {
         </a>
       </div>
       <p className="mt-1.5 text-[11px] text-muted-foreground">
-        Testnet settlement proof for paid supplier-payment assurance release. The high-value Siemens scenario was held for human approval; no supplier payment was executed.
+        Testnet settlement proof for paid supplier-payment assurance release. The approved high-value Siemens scenario reached proceed / eligible_not_executed; no supplier payment was executed.{' '}
+        <a
+          href="/evidence/diligence/monad-x402-supplier-payment-assurance.json"
+          target="_blank"
+          rel="noreferrer"
+          className="text-primary hover:underline"
+        >
+          Fail-closed control artifact
+        </a>
       </p>
     </div>
   );

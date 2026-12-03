@@ -1,0 +1,223 @@
+{
+  "artifactType": "monad_x402_supplier_payment_assurance_approved_testnet",
+  "generatedAt": "2026-12-03T16:33:54.529Z",
+  "disclaimer": "Monad testnet x402 access payment verified and settled before deterministic supplier-payment assurance evidence was released. The assessment uses historical paid compliant-call evidence attestations for Siemens. It does not purchase fresh intelligence, authenticate CRE/miner signatures, or execute the supplier payment.",
+  "payment": {
+    "success": true,
+    "payer": "0x688441bA6a6952c039E0836eDB5B46db090aBc3B",
+    "transaction": "0x0f048e9e25f19a9c5924977d87047cc15e23ba31eb8ec052b091c27a843ee9bc",
+    "network": "eip155:10143"
+  },
+  "network": "eip155:10143",
+  "environment": "Monad testnet",
+  "asset": "0x534b2f3A21130d7a60830c2Df862319e593943A3",
+  "amountAtomic": "1000",
+  "amountUsd": "0.001",
+  "facilitator": "https://x402-facilitator.molandak.org",
+  "payee": "0x189f9dfaFD6c326ac19382B71434e2BC566dD843",
+  "payerIsPayee": false,
+  "latencyMs": 868,
+  "endpoint": "POST /api/mcp/telegraph-verification/monad-x402/evidence",
+  "evidenceHash": "fa9e0b6220201758cdb414edb135fbaa3e50239ae6fe82e3c7bd30fa70414308",
+  "evidenceInputs": {
+    "sourceArtifact": "src/frontend/public/evidence/diligence/supplier-diligence.json",
+    "sourceArtifactSha256": "8075fba1531433dfa00acbe562b39862b65427ca7692ee3930d50072f9c0d5fa",
+    "supplierCase": "registered-clear",
+    "compliantCallRunIds": [
+      "f733bd9a-184d-46fa-8a95-238c84acc720",
+      "dc78092b-fc81-405b-9302-caefebd64479"
+    ],
+    "screeningRunIds": [
+      "94cdf60a-10f0-4a3c-8355-e229de47518a",
+      "0787d431-4486-4c9b-a51b-d82b57aaaeff"
+    ],
+    "evidenceVerificationMode": "attestation_shape_historical_paid_compliant_call_bundles"
+  },
+  "accessPaymentSettlement": {
+    "verifiedAndSettledBeforeEvidenceRelease": true,
+    "paymentReceiptPresent": true
+  },
+  "supplierPaymentExecuted": false,
+  "capturePurpose": "approved_high_value_proceed_path_after_human_approval_passthrough_fix",
+  "captureLimitations": [
+    "Uses historical paid compliant-call evidence attestations rather than purchasing fresh intelligence.",
+    "The human approval is a caller-supplied operator attestation; the endpoint checks its presence and reference shape but does not authenticate the approver.",
+    "The endpoint does not execute the supplier payment; proceed means release eligibility only."
+  ],
+  "assurance": {
+    "schema": "cognivern.supplier-payment-assurance.v1",
+    "supplier": {
+      "name": "Siemens Aktiengesellschaft",
+      "type": "entity",
+      "country": "DE"
+    },
+    "payment": {
+      "amountUsd": 48000,
+      "rail": "SWIFT wire",
+      "payee": "supplier-payee-redacted-for-assurance-smoke",
+      "amountTier": "high"
+    },
+    "decision": {
+      "decision": "proceed",
+      "decidedBy": "deterministic_policy_and_evidence_gate",
+      "reasons": [],
+      "humanReviewRequired": true,
+      "humanApproval": {
+        "approved": true,
+        "reference": "operator-review:supplier-diligence:sha256:8075fba1531433dfa00acbe562b39862b65427ca7692ee3930d50072f9c0d5fa"
+      }
+    },
+    "paymentExecution": {
+      "supplierPaymentExecuted": false,
+      "releaseEligibility": "eligible_not_executed",
+      "consequence": "evidence supports release eligibility, but this endpoint did not execute the supplier payment"
+    },
+    "evidence": {
+      "required": [
+        "screenA",
+        "screenB",
+        "registry",
+        "vendorVerify"
+      ],
+      "received": [
+        "screenA",
+        "screenB",
+        "registry",
+        "vendorVerify"
+      ],
+      "missing": [],
+      "completenessRatio": 1,
+      "lineageComplete": true,
+      "steps": [
+        {
+          "kind": "screenA",
+          "required": true,
+          "present": true,
+          "verdict": "clear",
+          "status": "completed",
+          "purchased": false,
+          "minerId": "7310099",
+          "intent": "SANCTIONS_SCREENING_MATCH",
+          "runId": "94cdf60a-10f0-4a3c-8355-e229de47518a",
+          "evidenceHash": "a583573494a14dc3d031a283b69eb3a8290f941d76ba5a7052c334e6f7d0c986",
+          "costUsd": 0.01,
+          "checkedAt": "2026-11-28T21:26:31.815Z",
+          "source": "historical-compliant-call-evidence-bundle",
+          "payloadPresent": false,
+          "payloadHash": null,
+          "attestationSummary": {
+            "schema": "cognivern.telegraph.compliant-call-evidence.v1",
+            "evidenceHash": "a583573494a14dc3d031a283b69eb3a8290f941d76ba5a7052c334e6f7d0c986",
+            "artifactHash": "fc21b44f74dd7bb3e9dc40fd9e89c18e596b3ab7e6077f556efe2d9a010b56c3",
+            "artifactEvidenceHash": "0x48d5b7446aa8562c1404c7b1874f1bad5a4165881283e6ba8331258cda2d373b",
+            "screeningRunId": "94cdf60a-10f0-4a3c-8355-e229de47518a",
+            "settlementRunId": "f733bd9a-184d-46fa-8a95-238c84acc720"
+          },
+          "verificationMode": "attestation_shape",
+          "riskSignals": [],
+          "insufficiency": []
+        },
+        {
+          "kind": "screenB",
+          "required": true,
+          "present": true,
+          "verdict": "clear",
+          "status": "completed",
+          "purchased": false,
+          "minerId": "710637",
+          "intent": "SANCTIONS_SCREENING_MATCH",
+          "runId": "0787d431-4486-4c9b-a51b-d82b57aaaeff",
+          "evidenceHash": "afc0092a23832dd50ff1b01fd2a2c67b31ce47f85117713975a1e05501741211",
+          "costUsd": 0.01,
+          "checkedAt": "2026-11-28T21:37:12.028Z",
+          "source": "historical-compliant-call-evidence-bundle",
+          "payloadPresent": false,
+          "payloadHash": null,
+          "attestationSummary": {
+            "schema": "cognivern.telegraph.compliant-call-evidence.v1",
+            "evidenceHash": "afc0092a23832dd50ff1b01fd2a2c67b31ce47f85117713975a1e05501741211",
+            "artifactHash": "36d41f9afa4e9951cbc44eca431a0f8e774e2af853a68c01549c0f81f37ca38a",
+            "artifactEvidenceHash": "0xe86692c5ff0ef90fe9f1ec71056fcf09d2c4a317749c1b1285daf232e431c6e0",
+            "screeningRunId": "0787d431-4486-4c9b-a51b-d82b57aaaeff",
+            "settlementRunId": "dc78092b-fc81-405b-9302-caefebd64479"
+          },
+          "verificationMode": "attestation_shape",
+          "riskSignals": [],
+          "insufficiency": []
+        },
+        {
+          "kind": "registry",
+          "required": true,
+          "present": true,
+          "verdict": null,
+          "status": null,
+          "purchased": true,
+          "minerId": "7393",
+          "intent": "CORPORATE_REGISTRY_LOOKUP",
+          "runId": "f733bd9a-184d-46fa-8a95-238c84acc720",
+          "evidenceHash": "a583573494a14dc3d031a283b69eb3a8290f941d76ba5a7052c334e6f7d0c986",
+          "costUsd": 0.01,
+          "checkedAt": "2026-11-28T21:26:31.815Z",
+          "source": "historical-compliant-call-evidence-bundle",
+          "payloadPresent": false,
+          "payloadHash": null,
+          "attestationSummary": {
+            "schema": "cognivern.telegraph.compliant-call-evidence.v1",
+            "evidenceHash": "a583573494a14dc3d031a283b69eb3a8290f941d76ba5a7052c334e6f7d0c986",
+            "artifactHash": "fc21b44f74dd7bb3e9dc40fd9e89c18e596b3ab7e6077f556efe2d9a010b56c3",
+            "artifactEvidenceHash": "0x48d5b7446aa8562c1404c7b1874f1bad5a4165881283e6ba8331258cda2d373b",
+            "screeningRunId": "94cdf60a-10f0-4a3c-8355-e229de47518a",
+            "settlementRunId": "f733bd9a-184d-46fa-8a95-238c84acc720"
+          },
+          "verificationMode": "attestation_shape",
+          "riskSignals": [],
+          "insufficiency": []
+        },
+        {
+          "kind": "vendorVerify",
+          "required": true,
+          "present": true,
+          "verdict": null,
+          "status": null,
+          "purchased": true,
+          "minerId": "7310099",
+          "intent": "VENDOR_VERIFY",
+          "runId": "dc78092b-fc81-405b-9302-caefebd64479",
+          "evidenceHash": "afc0092a23832dd50ff1b01fd2a2c67b31ce47f85117713975a1e05501741211",
+          "costUsd": 0.01,
+          "checkedAt": "2026-11-28T21:37:12.028Z",
+          "source": "historical-compliant-call-evidence-bundle",
+          "payloadPresent": false,
+          "payloadHash": null,
+          "attestationSummary": {
+            "schema": "cognivern.telegraph.compliant-call-evidence.v1",
+            "evidenceHash": "afc0092a23832dd50ff1b01fd2a2c67b31ce47f85117713975a1e05501741211",
+            "artifactHash": "36d41f9afa4e9951cbc44eca431a0f8e774e2af853a68c01549c0f81f37ca38a",
+            "artifactEvidenceHash": "0xe86692c5ff0ef90fe9f1ec71056fcf09d2c4a317749c1b1285daf232e431c6e0",
+            "screeningRunId": "0787d431-4486-4c9b-a51b-d82b57aaaeff",
+            "settlementRunId": "dc78092b-fc81-405b-9302-caefebd64479"
+          },
+          "verificationMode": "attestation_shape",
+          "riskSignals": [],
+          "insufficiency": []
+        }
+      ],
+      "authenticityBoundary": "payload or attestation shape, hashes, run linkage, and internal consistency are checked; CRE chain authenticity, miner signatures, and upstream source freshness are not independently verified by this endpoint"
+    },
+    "costAccounting": {
+      "specialistCostUsd": 0.04,
+      "evidenceSteps": 4,
+      "pricedEvidenceSteps": 4,
+      "specialistCostCoverageRatio": 1,
+      "modelCostUsd": null,
+      "modelCostCoverage": "not_applicable_deterministic_evaluation"
+    },
+    "policy": {
+      "hit": "reject",
+      "missing_or_incomplete_evidence": "hold",
+      "review_unknown_or_structurally_insufficient_evidence": "hold",
+      "clear_complete_evidence": "eligible_for_release_not_executed",
+      "high_value_or_individual_supplier": "human approval required before release eligibility"
+    }
+  }
+}

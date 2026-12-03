@@ -78,7 +78,10 @@ Two historical testnet artifacts are preserved:
 - `src/frontend/public/evidence/diligence/monad-x402-smoke.json` — initial self-payment wiring proof, transaction `0xc08b5ca9041bcb671ecbd54eec5b6317cf593b8d217775f5f7b187b4193c42e8`.
 - `src/frontend/public/evidence/diligence/monad-x402-distinct-payee-smoke.json` — stronger distinct payer/payee proof, transaction `0x36a50230cb95abb2ff2465bddbe3ed454da727581d5c2dbde6178235228ab94e`, payer `0x688441bA6a6952c039E0836eDB5B46db090aBc3B`, payee `0x189f9dfaFD6c326ac19382B71434e2BC566dD843`, amount `1000` atomic USDC (`$0.001` testnet), latency `741ms`, artifact SHA-256 `2d7f943d1e70234b95327058a19750c2ef9bce27cb7be0231885959bcab8af28`.
 
-Those artifacts preserve the earlier plan-only response shape and therefore prove Monad x402 payment verification, settlement, and evidence release on testnet — not supplier-diligence quality. The richer assurance artifact is preserved separately as `src/frontend/public/evidence/diligence/monad-x402-supplier-payment-assurance.json`: transaction `0x2a3b848821cba8985f7085b3e518ff267ee3e0211e802240396defc3e47c0553`, payer `0x688441bA6a6952c039E0836eDB5B46db090aBc3B`, payee `0x189f9dfaFD6c326ac19382B71434e2BC566dD843`, amount `$0.001` testnet USDC, latency `849ms`, evidence hash `70b82d5e73fbad224494dd2fe19af9322243d7f13552247119f699a3b2b9db93`. It used historical paid Siemens compliant-call attestations, found complete evidence lineage, and held the `$48,000` high-value payment for human approval. The capture also exposed and led to a fix for a human-approval passthrough defect; it is a fail-closed control artifact, not a proceed proof.
+Those artifacts preserve the earlier plan-only response shape and therefore prove Monad x402 payment verification, settlement, and evidence release on testnet — not supplier-diligence quality. Two richer assurance artifacts are preserved separately:
+
+- `src/frontend/public/evidence/diligence/monad-x402-supplier-payment-assurance.json` — fail-closed high-value control, transaction `0x2a3b848821cba8985f7085b3e518ff267ee3e0211e802240396defc3e47c0553`, amount `$0.001` testnet USDC, latency `849ms`, evidence hash `70b82d5e73fbad224494dd2fe19af9322243d7f13552247119f699a3b2b9db93`. It used historical paid Siemens compliant-call attestations, found complete evidence lineage, and held the `$48,000` payment as unapproved. The capture exposed a human-approval passthrough defect that is now fixed and tested.
+- `src/frontend/public/evidence/diligence/monad-x402-supplier-payment-assurance-approved.json` — approved high-value proceed-path proof, transaction `0x0f048e9e25f19a9c5924977d87047cc15e23ba31eb8ec052b091c27a843ee9bc`, payer `0x688441bA6a6952c039E0836eDB5B46db090aBc3B`, payee `0x189f9dfaFD6c326ac19382B71434e2BC566dD843`, amount `$0.001` testnet USDC, latency `868ms`, evidence hash `fa9e0b6220201758cdb414edb135fbaa3e50239ae6fe82e3c7bd30fa70414308`, artifact SHA-256 `518a5611c0d17d39a477048c0176be9972190986b8637c6bf037f39c05613bfe`. It validated complete attestation lineage, accepted the referenced operator approval, and returned `proceed` / `eligible_not_executed` with `$0.04` historical specialist evidence cost. It did not execute the supplier payment.
 
 ## First wedge: Supplier Payment Assurance
 
@@ -373,14 +376,11 @@ Supporting metrics:
 
 ## Immediate engineering queue
 
-1. Add a second Monad assurance capture that demonstrates an approved
-   high-value proceed path now that human-approval passthrough is fixed; this
-   requires a fresh explicit `$0.001` testnet payment approval.
-2. Add Hunyuan to the same evidence matrix only after Tencent support resolves
+1. Add Hunyuan to the same evidence matrix only after Tencent support resolves
    ticket `202612038694`; do not enable postpaid merely to force the demo.
-3. Extend the MCP verification scaffold with approval-aware paid evaluator
+2. Extend the MCP verification scaffold with approval-aware paid evaluator
    execution after the report artifact is strong.
-4. Collect lightweight design-partner validation for the Supplier Payment
+3. Collect lightweight design-partner validation for the Supplier Payment
    Assurance pilot before broadening frontend surface area.
 
 ## Non-goals for this phase
