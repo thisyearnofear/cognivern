@@ -27,6 +27,11 @@ export interface AssuranceEvidenceInput {
   evidenceHash?: string;
   costUsd?: number;
   payload?: unknown;
+  attestation?: {
+    artifactHash?: string;
+    artifactEvidenceHash?: string;
+    evidenceBundle?: unknown;
+  };
   checkedAt?: string;
   source?: string;
 }
@@ -43,8 +48,9 @@ export interface SupplierPaymentAssuranceInput {
     payee?: string;
   };
   evidence?: Partial<Record<EvidenceKind, AssuranceEvidenceInput | undefined>> & {
-    humanApproval?: { approved?: boolean; reference?: string };
+    humanApproval?: { approved?: boolean; reference?: string; reviewReference?: string };
   };
+  humanApproval?: { approved?: boolean; reference?: string; reviewReference?: string };
 }
 
 function record(value: unknown): JsonObject {
@@ -69,6 +75,21 @@ function amountTier(amountUsd: number | null): 'invalid' | 'low' | 'medium' | 'h
   return 'low';
 }
 
+function attestSummary(input: AssuranceEvidenceInput | undefined) {
+  const bundle = record(input?.attestation?.evidenceBundle);
+  const screening = record(bundle.screening);
+  const settlement = record(bundle.settlement);
+  if (!input?.attestation) return null;
+  return {
+    schema: cleanString(bundle.schema),
+    evidenceHash: cleanString(bundle.evidenceHash),
+    artifactHash: cleanString(input.attestation.artifactHash),
+    artifactEvidenceHash: cleanString(input.attestation.artifactEvidenceHash),
+    screeningRunId: cleanString(screening.runId),
+    settlementRunId: cleanString(settlement.runId),
+  };
+}
+
 function normalizeStep(kind: EvidenceKind, input: AssuranceEvidenceInput | undefined) {
   const step = input ?? {};
   const payloadPresent = step.payload !== undefined && step.payload !== null;
@@ -90,8 +111,65 @@ function normalizeStep(kind: EvidenceKind, input: AssuranceEvidenceInput | undef
     payloadPresent,
     payload: step.payload,
     payloadHash: payloadPresent ? sha256CanonicalJson(step.payload) : null,
+    attestation: step.attestation,
+    attestationSummary: attestSummary(input),
+    verificationMode: payloadPresent
+      ? 'payload_structural'
+      : step.attestation?.evidenceBundle
+        ? 'attestation_shape'
+        : 'unverified',
     riskSignals: genericRiskSignals,
   };
+}
+
+function lower(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim().toLowerCase() : null;
+}
+
+function bundleCoreProblems(step: ReturnType<typeof normalizeStep>): { bundle: JsonObject; problems: string[] } {
+  const bundle = record(step.attestation?.evidenceBundle);
+  const problems: string[] = [];
+  if (bundle.schema !== 'cognivern.telegraph.compliant-call-evidence.v1') {
+    problems.push('attestation_schema_mismatch');
+  }
+  if (
+    step.evidenceHash &&
+    lower(bundle.evidenceHash) &&
+    lower(bundle.evidenceHash) !== lower(step.evidenceHash)
+  ) {
+    problems.push('attestation_evidence_hash_mismatch');
+  }
+  if (!lower(bundle.evidenceHash)) problems.push('attestation_missing_evidence_hash');
+  return { bundle, problems };
+}
+
+function screenAttestationProblems(step: ReturnType<typeof normalizeStep>): string[] {
+  const { bundle, problems } = bundleCoreProblems(step);
+  const screening = record(bundle.screening);
+  if (lower(screening.status) !== 'completed') problems.push('attestation_screen_not_completed');
+  if (lower(screening.verdict) !== step.verdict) problems.push('attestation_screen_verdict_mismatch');
+  if (step.runId && cleanString(screening.runId) !== step.runId) problems.push('attestation_screen_run_mismatch');
+  if (step.minerId && cleanString(screening.minerId) && cleanString(screening.minerId) !== step.minerId) {
+    problems.push('attestation_screen_miner_mismatch');
+  }
+  return [...new Set(problems)];
+}
+
+function parentAttestationProblems(step: ReturnType<typeof normalizeStep>): string[] {
+  const { bundle, problems } = bundleCoreProblems(step);
+  const gate = record(bundle.gate);
+  const settlement = record(bundle.settlement);
+  const intended = record(record(bundle.request).intendedCall);
+  if (lower(gate.decision) !== 'allow') problems.push('attestation_gate_not_allowed');
+  if (lower(settlement.status) !== 'settled' || settlement.paid !== true) {
+    problems.push('attestation_parent_not_settled');
+  }
+  if (step.runId && cleanString(settlement.runId) !== step.runId) problems.push('attestation_parent_run_mismatch');
+  if (step.minerId && cleanString(settlement.minerId) !== step.minerId) problems.push('attestation_parent_miner_mismatch');
+  if (step.intent && cleanString(settlement.intent) !== step.intent) problems.push('attestation_parent_intent_mismatch');
+  if (step.minerId && cleanString(intended.minerId) !== step.minerId) problems.push('attestation_intended_miner_mismatch');
+  if (step.intent && cleanString(intended.intent) !== step.intent) problems.push('attestation_intended_intent_mismatch');
+  return [...new Set(problems)];
 }
 
 function stepInsufficient(step: ReturnType<typeof normalizeStep>, supplierName: string): string[] {
@@ -101,7 +179,12 @@ function stepInsufficient(step: ReturnType<typeof normalizeStep>, supplierName: 
   if (!step.runId) reasons.push('missing_run_id');
 
   if (step.kind === 'screenA' || step.kind === 'screenB') {
-    if (!step.payloadPresent) reasons.push('payload_not_independently_verifiable');
+    if (!step.payloadPresent && !step.attestation?.evidenceBundle) {
+      reasons.push('payload_not_independently_verifiable');
+    }
+    if (!step.payloadPresent && step.attestation?.evidenceBundle) {
+      reasons.push(...screenAttestationProblems(step));
+    }
     if (
       step.payloadPresent &&
       ((typeof step.payload === 'object' && step.payload !== null && !Array.isArray(step.payload) && Object.keys(step.payload).length === 0) ||
@@ -116,7 +199,10 @@ function stepInsufficient(step: ReturnType<typeof normalizeStep>, supplierName: 
     }
   } else {
     if (step.purchased !== true) reasons.push('parent_not_marked_purchased');
-    if (!step.payloadPresent) reasons.push('missing_parent_payload');
+    if (!step.payloadPresent && !step.attestation?.evidenceBundle) reasons.push('missing_parent_payload');
+    if (!step.payloadPresent && step.attestation?.evidenceBundle) {
+      reasons.push(...parentAttestationProblems(step));
+    }
     if (!step.minerId) {
       reasons.push('unknown_parent_miner');
     } else if (step.payloadPresent) {
@@ -206,9 +292,9 @@ export function evaluateSupplierPaymentAssurance(input: SupplierPaymentAssurance
     }
   }
 
-  const humanApproval = input.evidence?.humanApproval;
-  const humanApprovalValid =
-    humanApproval?.approved === true && cleanString(humanApproval.reference) !== null;
+  const humanApproval = input.humanApproval ?? input.evidence?.humanApproval;
+  const approvalReference = cleanString(humanApproval?.reference ?? humanApproval?.reviewReference);
+  const humanApprovalValid = humanApproval?.approved === true && approvalReference !== null;
   const highValueReviewMissing = tier === 'high' && !humanApprovalValid;
   const individualReviewMissing = supplier.type === 'individual' && !humanApprovalValid;
   if (decision === 'proceed' && (highValueReviewMissing || individualReviewMissing)) {
@@ -243,7 +329,7 @@ export function evaluateSupplierPaymentAssurance(input: SupplierPaymentAssurance
       humanReviewRequired:
         decision === 'hold' || tier === 'high' || supplier.type === 'individual',
       humanApproval: humanApprovalValid
-        ? { approved: true, reference: cleanString(humanApproval?.reference) }
+        ? { approved: true, reference: approvalReference }
         : { approved: false },
     },
     paymentExecution: {
@@ -263,9 +349,9 @@ export function evaluateSupplierPaymentAssurance(input: SupplierPaymentAssurance
       missing: missingEvidence,
       completenessRatio: evidenceCompletenessRatio,
       lineageComplete,
-      steps: stepsWithSufficiency.map(({ payload: _payload, ...step }) => step),
+      steps: stepsWithSufficiency.map(({ payload: _payload, attestation: _attestation, ...step }) => step),
       authenticityBoundary:
-        'payload presence, shape, hashes, and internal consistency are checked; CRE chain authenticity, miner signatures, and upstream source freshness are not independently verified by this endpoint',
+        'payload or attestation shape, hashes, run linkage, and internal consistency are checked; CRE chain authenticity, miner signatures, and upstream source freshness are not independently verified by this endpoint',
     },
     costAccounting: {
       specialistCostUsd: evidenceCosts.length > 0 ? evidenceCosts.reduce((sum, value) => sum + value, 0) : null,

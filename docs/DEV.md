@@ -669,13 +669,15 @@ fails closed until `MONAD_X402_PAY_TO` is configured.
 
 The paid request accepts `supplier`, `payment`, and optional caller-supplied
 `evidence` legs (`screenA`, `screenB`, `registry`, `vendorVerify`, plus optional
-`humanApproval`). The response evaluates evidence completeness, run/hash
-lineage, structural payload risk signals, high-value/individual human-review
-requirements, and declared-policy outcome. It returns `proceed`, `hold`, or
-`reject`, cost accounting, and a canonical evidence hash. It never purchases
-fresh intelligence, authenticates CRE/miner signatures, or executes the
-supplier payment. See `docs/TELEGRAPH_COMMERCIALIZATION.md` for the testnet
-settlement artifacts and their limits.
+`humanApproval`). Evidence may use raw specialist payloads or redacted
+compliant-call evidence attestations; raw payloads are never echoed back. The
+response evaluates evidence completeness, run/hash lineage, structural payload
+or attestation consistency, high-value/individual human-review requirements,
+and declared-policy outcome. It returns `proceed`, `hold`, or `reject`, cost
+accounting, and a canonical evidence hash. It never purchases fresh
+intelligence, authenticates CRE/miner signatures, or executes the supplier
+payment. See `docs/TELEGRAPH_COMMERCIALIZATION.md` for the testnet settlement
+artifacts and their limits.
 
 ### Current Limitations
 

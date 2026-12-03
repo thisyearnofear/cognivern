@@ -42,12 +42,12 @@ type MonadX402Proof = {
 };
 
 const MONAD_X402_PROOF_FALLBACK: MonadX402Proof = {
-  transaction: "0x36a50230cb95abb2ff2465bddbe3ed454da727581d5c2dbde6178235228ab94e",
+  transaction: "0x2a3b848821cba8985f7085b3e518ff267ee3e0211e802240396defc3e47c0553",
   payer: "0x688441bA6a6952c039E0836eDB5B46db090aBc3B",
   payee: "0x189f9dfaFD6c326ac19382B71434e2BC566dD843",
   amountUsd: "0.001",
-  latencyMs: 741,
-  evidenceHash: "057437f7b5887a3a1fd66185d9dc047c2a4a99173a7b8170bbcc32f89c8f2c4f",
+  latencyMs: 849,
+  evidenceHash: "70b82d5e73fbad224494dd2fe19af9322243d7f13552247119f699a3b2b9db93",
   payerIsPayee: false,
 };
 
@@ -59,7 +59,7 @@ function useMonadX402Proof(): MonadX402Proof {
   const [proof, setProof] = useState(MONAD_X402_PROOF_FALLBACK);
   useEffect(() => {
     let cancelled = false;
-    fetch("/evidence/diligence/monad-x402-distinct-payee-smoke.json")
+    fetch("/evidence/diligence/monad-x402-supplier-payment-assurance.json")
       .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
       .then((artifact) => {
         if (cancelled) return;
@@ -103,7 +103,7 @@ function MonadX402ProofStrip() {
           <ArrowUpRight className="h-3 w-3" aria-hidden />
         </a>
         <a
-          href="/evidence/diligence/monad-x402-distinct-payee-smoke.json"
+          href="/evidence/diligence/monad-x402-supplier-payment-assurance.json"
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1 font-mono text-primary hover:underline"
@@ -113,7 +113,7 @@ function MonadX402ProofStrip() {
         </a>
       </div>
       <p className="mt-1.5 text-[11px] text-muted-foreground">
-        Testnet settlement proof for paid evidence release. It proves the payment rail; supplier-diligence quality is evidenced separately.
+        Testnet settlement proof for paid supplier-payment assurance release. The high-value Siemens scenario was held for human approval; no supplier payment was executed.
       </p>
     </div>
   );

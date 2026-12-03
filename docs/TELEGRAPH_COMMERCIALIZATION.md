@@ -35,12 +35,15 @@ the governed decision.
   declared-policy outcome, then returns proceed/hold/reject with cost and
   consequence fields. It still does not purchase fresh intelligence,
   authenticate CRE/miner signatures, or execute the supplier payment.
-- **Open-model diligence run prepared, not executed:** the canonical four-case
-  fixture validates successfully for Qwen (`qwen4-max`), Gemini
-  (`gemini-3.6-flash`), and Groq (`openai/gpt-oss-20b`) with input/output
-  prices and 1024-token output caps configured. A workspace API key is present.
-  No live run was executed because the exact model and specialist spend still
-  requires explicit operator approval.
+- **Open-model diligence evidence executed:** `supplier-diligence-open-models.json`
+  now covers all four canonical cases across Qwen (`qwen4-max`), Gemini
+  (`gemini-3.6-flash`), and Groq (`openai/gpt-oss-20b`). Measured cost was
+  `$0.0600` specialist testnet x402 plus `$0.00473625` observed model spend;
+  model cost coverage is explicitly incomplete at 8/12 calls because Gemini did
+  not return usage. The run rejected the listed entity, held the other three,
+  and did not proceed any payment. An initial same-day attempt failed closed
+  because stale miner ids were unpriced; the fixture was rotated to currently
+  priced active miners (`6161`, `4860`, `4471`) before the successful run.
 - **Benchmark inputs broadened:** the fixed screening/policy benchmark now has
   five independently grounded cases — two positive sanctions controls, two
   fictional negative controls, and one zero-cost policy denial. Its provider
@@ -50,8 +53,8 @@ the governed decision.
   Hunyuan should be added to the same evidence matrix if service access is
   repaired. The submission should not remain blocked on it.
 
-Prepared open-model live-run command — do not run until the operator approves
-the exact specialist cap and expected provider charges:
+Reproduction command for the open-model live-run artifact (rerunning it spends
+new specialist/model budget and requires fresh approval):
 
 ```bash
 ts=$(date -u +%Y%m%dT%H%M%SZ)
@@ -75,7 +78,7 @@ Two historical testnet artifacts are preserved:
 - `src/frontend/public/evidence/diligence/monad-x402-smoke.json` — initial self-payment wiring proof, transaction `0xc08b5ca9041bcb671ecbd54eec5b6317cf593b8d217775f5f7b187b4193c42e8`.
 - `src/frontend/public/evidence/diligence/monad-x402-distinct-payee-smoke.json` — stronger distinct payer/payee proof, transaction `0x36a50230cb95abb2ff2465bddbe3ed454da727581d5c2dbde6178235228ab94e`, payer `0x688441bA6a6952c039E0836eDB5B46db090aBc3B`, payee `0x189f9dfaFD6c326ac19382B71434e2BC566dD843`, amount `1000` atomic USDC (`$0.001` testnet), latency `741ms`, artifact SHA-256 `2d7f943d1e70234b95327058a19750c2ef9bce27cb7be0231885959bcab8af28`.
 
-Those artifacts preserve the earlier plan-only response shape and therefore prove Monad x402 payment verification, settlement, and evidence release on testnet — not supplier-diligence quality. A future paid artifact using the richer assurance response should use a new filename rather than overwriting them.
+Those artifacts preserve the earlier plan-only response shape and therefore prove Monad x402 payment verification, settlement, and evidence release on testnet — not supplier-diligence quality. The richer assurance artifact is preserved separately as `src/frontend/public/evidence/diligence/monad-x402-supplier-payment-assurance.json`: transaction `0x2a3b848821cba8985f7085b3e518ff267ee3e0211e802240396defc3e47c0553`, payer `0x688441bA6a6952c039E0836eDB5B46db090aBc3B`, payee `0x189f9dfaFD6c326ac19382B71434e2BC566dD843`, amount `$0.001` testnet USDC, latency `849ms`, evidence hash `70b82d5e73fbad224494dd2fe19af9322243d7f13552247119f699a3b2b9db93`. It used historical paid Siemens compliant-call attestations, found complete evidence lineage, and held the `$48,000` high-value payment for human approval. The capture also exposed and led to a fix for a human-approval passthrough defect; it is a fail-closed control artifact, not a proceed proof.
 
 ## First wedge: Supplier Payment Assurance
 
@@ -370,17 +373,14 @@ Supporting metrics:
 
 ## Immediate engineering queue
 
-1. Run the prepared four-case open-model supplier-diligence artifact after
-   explicit approval of the exact specialist/model cost ceiling; publish it as
-   `supplier-diligence-open-models.json` without overwriting historical
-   artifacts.
-2. Exercise the richer Monad assurance payload once with a small approved
-   testnet payment and preserve the new artifact under a new filename.
-3. Add Hunyuan to the same evidence matrix only after Tencent support resolves
+1. Add a second Monad assurance capture that demonstrates an approved
+   high-value proceed path now that human-approval passthrough is fixed; this
+   requires a fresh explicit `$0.001` testnet payment approval.
+2. Add Hunyuan to the same evidence matrix only after Tencent support resolves
    ticket `202612038694`; do not enable postpaid merely to force the demo.
-4. Extend the MCP verification scaffold with approval-aware paid evaluator
+3. Extend the MCP verification scaffold with approval-aware paid evaluator
    execution after the report artifact is strong.
-5. Collect lightweight design-partner validation for the Supplier Payment
+4. Collect lightweight design-partner validation for the Supplier Payment
    Assurance pilot before broadening frontend surface area.
 
 ## Non-goals for this phase

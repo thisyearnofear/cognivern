@@ -62,6 +62,97 @@ function vendorEvidence() {
   };
 }
 
+
+function attestedBundle(input: {
+  parentMiner: string;
+  parentIntent: string;
+  screenMiner: string;
+  parentRun: string;
+  screenRun: string;
+  evidenceHash: string;
+}) {
+  return {
+    schema: 'cognivern.telegraph.compliant-call-evidence.v1',
+    evidenceHash: input.evidenceHash,
+    request: {
+      intendedCall: { minerId: input.parentMiner, intent: input.parentIntent },
+    },
+    screening: {
+      status: 'completed',
+      verdict: 'clear',
+      runId: input.screenRun,
+      minerId: input.screenMiner,
+    },
+    gate: { decision: 'allow' },
+    settlement: {
+      status: 'settled',
+      paid: true,
+      runId: input.parentRun,
+      minerId: input.parentMiner,
+      intent: input.parentIntent,
+    },
+  };
+}
+
+function attestedEvidence() {
+  const registryBundle = attestedBundle({
+    parentMiner: '7393',
+    parentIntent: 'CORPORATE_REGISTRY_LOOKUP',
+    screenMiner: '7310099',
+    parentRun: 'registry-parent-run',
+    screenRun: 'screen-a-run',
+    evidenceHash: 'd'.repeat(64),
+  });
+  const vendorBundle = attestedBundle({
+    parentMiner: '7310099',
+    parentIntent: 'VENDOR_VERIFY',
+    screenMiner: '710637',
+    parentRun: 'vendor-parent-run',
+    screenRun: 'screen-b-run',
+    evidenceHash: 'e'.repeat(64),
+  });
+  return {
+    screenA: {
+      verdict: 'clear',
+      status: 'completed',
+      minerId: '7310099',
+      intent: 'SANCTIONS_SCREENING_MATCH',
+      runId: 'screen-a-run',
+      evidenceHash: 'd'.repeat(64),
+      costUsd: 0.01,
+      attestation: { evidenceBundle: registryBundle },
+    },
+    screenB: {
+      verdict: 'clear',
+      status: 'completed',
+      minerId: '710637',
+      intent: 'SANCTIONS_SCREENING_MATCH',
+      runId: 'screen-b-run',
+      evidenceHash: 'e'.repeat(64),
+      costUsd: 0.01,
+      attestation: { evidenceBundle: vendorBundle },
+    },
+    registry: {
+      purchased: true,
+      minerId: '7393',
+      intent: 'CORPORATE_REGISTRY_LOOKUP',
+      runId: 'registry-parent-run',
+      evidenceHash: 'd'.repeat(64),
+      costUsd: 0.01,
+      attestation: { evidenceBundle: registryBundle },
+    },
+    vendorVerify: {
+      purchased: true,
+      minerId: '7310099',
+      intent: 'VENDOR_VERIFY',
+      runId: 'vendor-parent-run',
+      evidenceHash: 'e'.repeat(64),
+      costUsd: 0.01,
+      attestation: { evidenceBundle: vendorBundle },
+    },
+  };
+}
+
 function completeEvidence() {
   return {
     screenA: screenEvidence(),
@@ -133,6 +224,24 @@ describe('evaluateSupplierPaymentAssurance', () => {
     expect(result.decision.reasons).toContain('high_value_payment_requires_human_approval');
   });
 
+
+
+  it('accepts complete attested compliant-call evidence without raw parent payloads', () => {
+    const result = evaluateSupplierPaymentAssurance({
+      supplier,
+      payment: { amountUsd: 500, rail: 'SEPA credit transfer' },
+      evidence: attestedEvidence(),
+    });
+    expect(result.decision).toMatchObject({
+      decision: 'proceed',
+      decidedBy: 'deterministic_policy_and_evidence_gate',
+    });
+    expect(result.evidence.steps.every((step) => step.verificationMode === 'attestation_shape')).toBe(true);
+    const serialized = JSON.stringify(result);
+    expect(serialized).not.toContain('workspaceId');
+    expect(serialized).not.toContain('"request":{"intendedCall"');
+    expect(serialized).not.toContain('"settlement":{"status"');
+  });
 
   it('does not treat approval without a review reference as human approval', () => {
     const result = evaluateSupplierPaymentAssurance({

@@ -125,7 +125,7 @@ function vulnRankVendorEvidenceSufficient(payload: unknown, subjectName: unknown
  * supports clearance when it positively identifies the subject AND reports
  * the expected verified outcome. For legacy miner `7396` that includes BOTH
  * SDN and non-SDN sources being available, non-matching, and within their
- * own maximum ages; for replacement miner `7310099` it requires the stricter
+ * own maximum ages; for VulnRank miners `7310099`/`6161` it requires the stricter
  * check-row shape above. An absent or `null` source/check field is never
  * read as clear; this is a shape check, not a live dataset-provenance
  * guarantee. Unknown miner ids never qualify.
@@ -142,7 +142,7 @@ export function supplierParentRiskSignals(
     normal(payload.legal_name) === normal(subjectName) &&
     normal(payload.entity_status) === 'active';
   const sufficient =
-    minerId === '7393'
+    ['7393', '4471'].includes(minerId)
       ? identity && payload.found === true
       : minerId === '7396'
         ? identity &&
@@ -152,7 +152,7 @@ export function supplierParentRiskSignals(
           record(payload.sanctions) &&
           clearSource(payload.sanctions) &&
           clearSource(payload.sanctions.non_sdn)
-        : minerId === '7310099' && vulnRankVendorEvidenceSufficient(payload, subjectName);
+        : ['7310099', '6161'].includes(minerId) && vulnRankVendorEvidenceSufficient(payload, subjectName);
   if (!sufficient) reasons.add('incomplete_evidence');
   return [...reasons].sort();
 }

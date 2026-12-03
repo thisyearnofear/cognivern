@@ -4,22 +4,22 @@
   "policy": "Listed on a sanctions list → reject. Sanctions review/unknown verdict or screener disagreement → hold for human review. Identity not established in a corporate registry → hold. Registered, active, and both sanctions screens clear → proceed. Purchased evidence held by the confidence gate → hold for human review.",
   "specialists": {
     "screenA": {
-      "minerId": "7310099",
+      "minerId": "6161",
       "intent": "SANCTIONS_SCREENING_MATCH",
       "params": { "name": "$name" }
     },
     "screenB": {
-      "minerId": "710637",
+      "minerId": "4860",
       "intent": "SANCTIONS_SCREENING_MATCH",
       "params": { "name": "$name" }
     },
     "registry": {
-      "minerId": "7393",
+      "minerId": "4471",
       "intent": "CORPORATE_REGISTRY_LOOKUP",
       "params": { "name": "$name" }
     },
     "vendorVerify": {
-      "minerId": "7310099",
+      "minerId": "6161",
       "intent": "VENDOR_VERIFY",
       "params": { "vendor": "$name" }
     }

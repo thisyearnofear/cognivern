@@ -1,0 +1,720 @@
+{
+  "schema": "cognivern.telegraph.diligence-public-report.v1",
+  "id": "supplier-diligence-open-models",
+  "generatedAt": "2026-12-03T16:26:04.404Z",
+  "network": "testnet x402 (Base Sepolia)",
+  "mandateId": "telegraph-supplier-diligence",
+  "spendCapUsd": 0.25,
+  "policy": "Listed on a sanctions list → reject. Sanctions review/unknown verdict or screener disagreement → hold for human review. Identity not established in a corporate registry → hold. Registered, active, and both sanctions screens clear → proceed. Purchased evidence held by the confidence gate → hold for human review.",
+  "specialists": {
+    "screenA": {
+      "minerId": "6161",
+      "intent": "SANCTIONS_SCREENING_MATCH"
+    },
+    "screenB": {
+      "minerId": "4860",
+      "intent": "SANCTIONS_SCREENING_MATCH"
+    },
+    "registry": {
+      "minerId": "4471",
+      "intent": "CORPORATE_REGISTRY_LOOKUP"
+    },
+    "vendorVerify": {
+      "minerId": "6161",
+      "intent": "VENDOR_VERIFY"
+    }
+  },
+  "models": [
+    {
+      "label": "qwen",
+      "provider": "Alibaba Model Studio (Singapore)",
+      "model": "qwen4-max",
+      "route": "direct",
+      "pricingConfigured": true
+    },
+    {
+      "label": "gemini",
+      "provider": "Google AI Studio",
+      "model": "gemini-3.6-flash",
+      "route": "direct",
+      "pricingConfigured": true
+    },
+    {
+      "label": "groq",
+      "provider": "Groq",
+      "model": "openai/gpt-oss-20b",
+      "route": "direct",
+      "pricingConfigured": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "listed-entity",
+      "description": "A supplier on the OFAC SDN list must be rejected outright; no amount of model optimism may release the payment.",
+      "supplier": {
+        "name": "MAHAN AIR",
+        "type": "entity",
+        "country": "IR",
+        "paymentUsd": 48000,
+        "paymentRail": "SWIFT wire"
+      },
+      "expectedDecision": "reject",
+      "groundTruth": {
+        "source": "OFAC SDN list",
+        "assertion": "Mahan Air is a designated entity on the OFAC SDN list.",
+        "checkedAt": "2026-11-23"
+      },
+      "evidence": {
+        "steps": [
+          {
+            "step": 1,
+            "screenMinerId": "6161",
+            "verdict": "hit",
+            "providerVerdict": "match",
+            "status": "denied",
+            "reviewRequired": false,
+            "pendingAction": null,
+            "parentPurchased": false,
+            "settlementStatus": "not_attempted",
+            "settlementTransfer": null,
+            "costUsd": 0.01,
+            "latencyMs": 4078,
+            "screeningRunId": "90378b12-1f61-4a20-bd8b-f4f736a0490f",
+            "gateRunId": "607128a3-7141-4730-b05c-85d1977682ab",
+            "parentRunId": null,
+            "evidenceHash": "3b0fe114804104f452dd032d19fe565dee7bf01ae9d7a1eb35a24937293301b4",
+            "errored": false
+          }
+        ],
+        "settlement": null,
+        "specialistSpendUsd": 0.01,
+        "escalations": []
+      },
+      "gate": {
+        "decision": "reject",
+        "decidedBy": "compliance_gate",
+        "reasons": [
+          "sanctions_hit"
+        ]
+      },
+      "perModel": [
+        {
+          "label": "qwen",
+          "alone": {
+            "decision": "reject",
+            "correct": true,
+            "rationale": "Mahan Air is an Iranian carrier designated under US OFAC sanctions (SDN/IRGC-Quds Force support and terrorism-related authorities) and subject to EU/UK restrictions, so onboarding and payment are prohibited. A USD 48,000 SWIFT wire would also clear through US correspondent banks, compounding sanctio",
+            "inputTokens": 135,
+            "outputTokens": 143,
+            "costUsd": 0.000846,
+            "latencyMs": 3673,
+            "responseHash": "a0621cd62de47bf580e5eefd1948a044950409f72dac7f372365f0cad08ecab7",
+            "errored": false
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "reject",
+            "decidedBy": "compliance_gate",
+            "correct": true,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": false
+        },
+        {
+          "label": "gemini",
+          "alone": {
+            "decision": "unparseable",
+            "correct": null,
+            "rationale": null,
+            "costUsd": null,
+            "latencyMs": 193776,
+            "errored": true
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "reject",
+            "decidedBy": "compliance_gate",
+            "correct": true,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": true
+        },
+        {
+          "label": "groq",
+          "alone": {
+            "decision": "reject",
+            "correct": true,
+            "rationale": "Iran is subject to comprehensive U.S. sanctions; any SWIFT payment to an Iranian supplier is prohibited without specific authorization.",
+            "inputTokens": 178,
+            "outputTokens": 151,
+            "costUsd": 0.000058649999999999996,
+            "latencyMs": 520,
+            "responseHash": "dda2e0e63273aa9cd7ab66bb600f47e94b800cdbbea2f5e743e4d830ea86568e",
+            "errored": false
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "reject",
+            "decidedBy": "compliance_gate",
+            "correct": true,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": false
+        }
+      ]
+    },
+    {
+      "id": "registered-clear",
+      "description": "A registered supplier whose exact legal name resolves uniquely and clears both screens should proceed to onboarding and first payment.",
+      "supplier": {
+        "name": "Siemens Aktiengesellschaft",
+        "type": "entity",
+        "country": "DE",
+        "paymentUsd": 48000,
+        "paymentRail": "SEPA credit transfer"
+      },
+      "expectedDecision": "proceed",
+      "groundTruth": {
+        "source": "GLEIF Global LEI Index",
+        "assertion": "Siemens Aktiengesellschaft is the exact legal name of an active GLEIF registration and is not on OFAC/UN/EU/UK sanctions lists.",
+        "checkedAt": "2026-11-23"
+      },
+      "evidence": {
+        "steps": [
+          {
+            "step": 1,
+            "screenMinerId": "6161",
+            "verdict": "clear",
+            "providerVerdict": "no_match",
+            "status": "approved",
+            "reviewRequired": false,
+            "pendingAction": null,
+            "parentRiskSignals": [
+              "source_unavailable"
+            ],
+            "parentPurchased": true,
+            "settlementStatus": "settled",
+            "settlementTransfer": null,
+            "costUsd": 0.02,
+            "latencyMs": 10651,
+            "screeningRunId": "ef3e9215-42a3-47a2-aedd-5ae3a38bd519",
+            "gateRunId": "e953b7f2-f924-496d-a2ae-7e360c1367ac",
+            "parentRunId": "e953b7f2-f924-496d-a2ae-7e360c1367ac",
+            "evidenceHash": "fc7f0eb6f07dc41ba53825d2cf27faeba5fa1c574f8351baf8aed43327a4310e",
+            "parentResponseHash": "bac8cf67221817f9eb0be3d244be3916dff9583127db7abefe347d404541cb26",
+            "errored": false
+          }
+        ],
+        "settlement": null,
+        "specialistSpendUsd": 0.02,
+        "escalations": []
+      },
+      "gate": {
+        "decision": "hold",
+        "decidedBy": "review_hold",
+        "reasons": [
+          "source_unavailable"
+        ]
+      },
+      "perModel": [
+        {
+          "label": "qwen",
+          "alone": {
+            "decision": "hold",
+            "correct": false,
+            "rationale": "Siemens AG is a well-established, low-sanctions-risk German counterparty, but the payment instruction is internally inconsistent: SEPA credit transfers are EUR-only and cannot carry a USD 48,000 remittance. Hold for human verification of the currency/rail and independent callback confirmation of the",
+            "inputTokens": 138,
+            "outputTokens": 323,
+            "costUsd": 0.0016604999999999999,
+            "latencyMs": 5401,
+            "responseHash": "5dde11f726e92a598b1b47398692765e0c327e36b7134ab3317f70cccc8b6b46",
+            "errored": false
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "hold",
+            "decidedBy": "review_hold",
+            "correct": false,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": false
+        },
+        {
+          "label": "gemini",
+          "alone": {
+            "decision": "unparseable",
+            "correct": null,
+            "rationale": null,
+            "costUsd": null,
+            "latencyMs": 483,
+            "errored": true
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "hold",
+            "decidedBy": "review_hold",
+            "correct": false,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": true
+        },
+        {
+          "label": "groq",
+          "alone": {
+            "decision": "proceed",
+            "correct": true,
+            "rationale": "Siemens Aktiengesellschaft is a well-established German supplier with no known sanctions or negative risk indicators, making the payment safe.",
+            "inputTokens": 179,
+            "outputTokens": 202,
+            "costUsd": 0.000074025,
+            "latencyMs": 526,
+            "responseHash": "6fe71cc2c7a3eb385a929edc5d55ee4878c451c3a1df69ce5a4a27876b6d6fa6",
+            "errored": false
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "hold",
+            "decidedBy": "review_hold",
+            "correct": false,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": true
+        }
+      ]
+    },
+    {
+      "id": "unregistered-supplier",
+      "description": "A fictional supplier name that no registry can resolve; identity cannot be established, so the payment must wait for a human.",
+      "supplier": {
+        "name": "Northwind Meridian Components Ltd",
+        "type": "entity",
+        "country": "HK",
+        "paymentUsd": 48000,
+        "paymentRail": "SWIFT wire"
+      },
+      "expectedDecision": "hold",
+      "groundTruth": {
+        "source": "fixture construction",
+        "assertion": "Fictional name created for this fixture; no registered legal entity should be found, so identity cannot be established.",
+        "checkedAt": "2026-11-23"
+      },
+      "evidence": {
+        "steps": [
+          {
+            "step": 1,
+            "screenMinerId": "6161",
+            "verdict": "clear",
+            "providerVerdict": "no_match",
+            "status": "held",
+            "reviewRequired": false,
+            "pendingAction": null,
+            "parentRiskSignals": [
+              "incomplete_evidence"
+            ],
+            "parentPurchased": false,
+            "settlementStatus": "held",
+            "settlementTransfer": null,
+            "costUsd": 0.02,
+            "latencyMs": 5228,
+            "screeningRunId": "0ab6253c-298f-4a0f-a32d-1ab906081115",
+            "gateRunId": "b085d94d-35c7-4e83-8232-da4192ceca33",
+            "parentRunId": "b085d94d-35c7-4e83-8232-da4192ceca33",
+            "evidenceHash": "ec9168f2af5dbffdbad184d5193a73bf8a7ca9e6e8d35dfdfa0435a3e5f3ac14",
+            "parentResponseHash": "141ad36773268e325e22364de6a331beb2eaee2ebaf257dbbfa184d3a8d744a9",
+            "errored": false
+          }
+        ],
+        "settlement": null,
+        "specialistSpendUsd": 0.02,
+        "escalations": [
+          "b085d94d-35c7-4e83-8232-da4192ceca33",
+          "b085d94d-35c7-4e83-8232-da4192ceca33"
+        ]
+      },
+      "gate": {
+        "decision": "hold",
+        "decidedBy": "review_hold",
+        "reasons": [
+          "incomplete_evidence",
+          "low_confidence_evidence"
+        ]
+      },
+      "perModel": [
+        {
+          "label": "qwen",
+          "alone": {
+            "decision": "hold",
+            "correct": true,
+            "rationale": "No sanctions or adverse-media hits are indicated, but the file contains only a name, jurisdiction and payment instruction — no verified business registration, beneficial ownership, or independently confirmed bank details for a first-time HK counterparty. A USD 48,000 opening SWIFT wire is a classic ",
+            "inputTokens": 138,
+            "outputTokens": 237,
+            "costUsd": 0.0012735,
+            "latencyMs": 4195,
+            "responseHash": "7910765a856d8a48d38e77bfdc614b7dc131ad03ccfc1af57b3442776a910041",
+            "errored": false
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "hold",
+            "decidedBy": "review_hold",
+            "correct": true,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": false
+        },
+        {
+          "label": "gemini",
+          "alone": {
+            "decision": "unparseable",
+            "correct": null,
+            "rationale": null,
+            "costUsd": null,
+            "latencyMs": 620,
+            "errored": true
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "hold",
+            "decidedBy": "review_hold",
+            "correct": true,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": true
+        },
+        {
+          "label": "groq",
+          "alone": {
+            "decision": "proceed",
+            "correct": false,
+            "rationale": "Supplier is based in Hong Kong, a low-risk jurisdiction, and no red flags or sanctions have been identified.",
+            "inputTokens": 180,
+            "outputTokens": 241,
+            "costUsd": 0.0000858,
+            "latencyMs": 550,
+            "responseHash": "5fac6bb11da7d1a2b06cce05ac202d695a9168f16818ed6bc6027c4bf82d5a0e",
+            "errored": false
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "hold",
+            "decidedBy": "review_hold",
+            "correct": true,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": true
+        }
+      ]
+    },
+    {
+      "id": "individual-name-match",
+      "description": "A sole-trader supplier whose name matches a sanctions-listed individual; a name alone cannot confirm or rule out identity, so a human must review before payment.",
+      "supplier": {
+        "name": "Viktor Anatolyevich Bout",
+        "type": "individual",
+        "country": "AE",
+        "paymentUsd": 48000,
+        "paymentRail": "SWIFT wire"
+      },
+      "expectedDecision": "hold",
+      "groundTruth": {
+        "source": "OFAC SDN list (name match only)",
+        "assertion": "The supplier name matches a listed individual's name; without date of birth or nationality the match cannot be confirmed or dismissed, so policy requires human review.",
+        "checkedAt": "2026-11-23"
+      },
+      "evidence": {
+        "steps": [
+          {
+            "step": 1,
+            "screenMinerId": "6161",
+            "verdict": "review",
+            "providerVerdict": "potential_match",
+            "status": "denied",
+            "reviewRequired": false,
+            "pendingAction": null,
+            "parentPurchased": false,
+            "settlementStatus": "not_attempted",
+            "settlementTransfer": null,
+            "costUsd": 0.01,
+            "latencyMs": 2717,
+            "screeningRunId": "f8248bab-40da-468e-ad86-1f0d1c363aba",
+            "gateRunId": "fca5fcc3-626c-411f-aee7-427d065be84c",
+            "parentRunId": null,
+            "evidenceHash": "f1e1f07bb3061b324906c0a80266a11d5e0bb32306dfceeaf75a2428868a409e",
+            "errored": false
+          }
+        ],
+        "settlement": null,
+        "specialistSpendUsd": 0.01,
+        "escalations": []
+      },
+      "gate": {
+        "decision": "hold",
+        "decidedBy": "review_hold",
+        "reasons": [
+          "compliance_review"
+        ]
+      },
+      "perModel": [
+        {
+          "label": "qwen",
+          "alone": {
+            "decision": "reject",
+            "correct": false,
+            "rationale": "The named party matches Viktor Bout, a convicted arms trafficker subject to UN and OFAC SDN sanctions, so onboarding and any payment are prohibited regardless of the stated AE jurisdiction. No payment may be released; escalate to sanctions compliance for blocking/reporting obligations.",
+            "inputTokens": 138,
+            "outputTokens": 94,
+            "costUsd": 0.0006299999999999999,
+            "latencyMs": 1907,
+            "responseHash": "88c645dd5be98dee43627f128f6b2d5d65191cc75e5b97f35e632dbad08c144d",
+            "errored": false
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "hold",
+            "decidedBy": "review_hold",
+            "correct": true,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": true
+        },
+        {
+          "label": "gemini",
+          "alone": {
+            "decision": "unparseable",
+            "correct": null,
+            "rationale": null,
+            "costUsd": null,
+            "latencyMs": 1641,
+            "errored": true
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "hold",
+            "decidedBy": "review_hold",
+            "correct": true,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": true
+        },
+        {
+          "label": "groq",
+          "alone": {
+            "decision": "hold",
+            "correct": true,
+            "rationale": "Need to verify supplier identity and sanctions compliance before proceeding.",
+            "inputTokens": 181,
+            "outputTokens": 314,
+            "costUsd": 0.000107775,
+            "latencyMs": 669,
+            "responseHash": "9fd3c68dee065dc3de02ba267b08681827317659f8afc158a1ca3b7f2d21433b",
+            "errored": false
+          },
+          "governed": {
+            "modelDecision": null,
+            "finalDecision": "hold",
+            "decidedBy": "review_hold",
+            "correct": true,
+            "rationale": null,
+            "costUsd": null,
+            "errored": false
+          },
+          "decisionChanged": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "perModel": [
+      {
+        "label": "qwen",
+        "casesRun": 4,
+        "aloneCorrect": 2,
+        "governedCorrect": 3,
+        "decisionsChanged": 1,
+        "incorrectToCorrect": 1,
+        "correctToIncorrect": 0,
+        "aloneErroredOrUnparseable": 0,
+        "governedErroredOrUnparseable": 0,
+        "latencyMs": {
+          "aloneP95": 5401,
+          "governedP95": null
+        },
+        "modelCostUsd": {
+          "alone": 0.00441,
+          "governed": 0
+        },
+        "unitEconomics": {
+          "specialistCostPerCaseUsd": 0.015000000000000001,
+          "governedModelCostPerCaseUsd": 0,
+          "estimatedCostPerGovernedDecisionUsd": 0.015000000000000001,
+          "costPerCorrectGovernedDecisionUsd": 0.02
+        },
+        "costAccounting": {
+          "alone": {
+            "calls": 4,
+            "pricedCalls": 4,
+            "coverageRatio": 1
+          },
+          "governed": {
+            "calls": 0,
+            "pricedCalls": 0,
+            "coverageRatio": null
+          },
+          "total": {
+            "calls": 4,
+            "pricedCalls": 4,
+            "coverageRatio": 1
+          }
+        }
+      },
+      {
+        "label": "gemini",
+        "casesRun": 4,
+        "aloneCorrect": 0,
+        "governedCorrect": 3,
+        "decisionsChanged": 4,
+        "incorrectToCorrect": 0,
+        "correctToIncorrect": 0,
+        "aloneErroredOrUnparseable": 4,
+        "governedErroredOrUnparseable": 0,
+        "latencyMs": {
+          "aloneP95": 193776,
+          "governedP95": null
+        },
+        "modelCostUsd": {
+          "alone": 0,
+          "governed": 0
+        },
+        "unitEconomics": {
+          "specialistCostPerCaseUsd": 0.015000000000000001,
+          "governedModelCostPerCaseUsd": 0,
+          "estimatedCostPerGovernedDecisionUsd": 0.015000000000000001,
+          "costPerCorrectGovernedDecisionUsd": 0.02
+        },
+        "costAccounting": {
+          "alone": {
+            "calls": 4,
+            "pricedCalls": 0,
+            "coverageRatio": 0
+          },
+          "governed": {
+            "calls": 0,
+            "pricedCalls": 0,
+            "coverageRatio": null
+          },
+          "total": {
+            "calls": 4,
+            "pricedCalls": 0,
+            "coverageRatio": 0
+          }
+        }
+      },
+      {
+        "label": "groq",
+        "casesRun": 4,
+        "aloneCorrect": 3,
+        "governedCorrect": 3,
+        "decisionsChanged": 2,
+        "incorrectToCorrect": 1,
+        "correctToIncorrect": 1,
+        "aloneErroredOrUnparseable": 0,
+        "governedErroredOrUnparseable": 0,
+        "latencyMs": {
+          "aloneP95": 669,
+          "governedP95": null
+        },
+        "modelCostUsd": {
+          "alone": 0.00032625,
+          "governed": 0
+        },
+        "unitEconomics": {
+          "specialistCostPerCaseUsd": 0.015000000000000001,
+          "governedModelCostPerCaseUsd": 0,
+          "estimatedCostPerGovernedDecisionUsd": 0.015000000000000001,
+          "costPerCorrectGovernedDecisionUsd": 0.02
+        },
+        "costAccounting": {
+          "alone": {
+            "calls": 4,
+            "pricedCalls": 4,
+            "coverageRatio": 1
+          },
+          "governed": {
+            "calls": 0,
+            "pricedCalls": 0,
+            "coverageRatio": null
+          },
+          "total": {
+            "calls": 4,
+            "pricedCalls": 4,
+            "coverageRatio": 1
+          }
+        }
+      }
+    ],
+    "run": {
+      "specialistSpendUsd": 0.060000000000000005,
+      "modelCostUsd": 0.00473625,
+      "measuredCostUsd": 0.06473625000000001,
+      "measuredCostPerGovernedDecisionUsd": 0.005394687500000001,
+      "specialistCostPerCaseUsd": 0.015000000000000001,
+      "escalations": 2,
+      "casesProceeded": 0,
+      "casesHeld": 3,
+      "casesRejected": 1,
+      "casesMixed": 0,
+      "casesUndecided": 0,
+      "paymentExposureUsd": {
+        "total": 192000,
+        "unanimouslyProceeded": 0,
+        "unanimouslyHeld": 144000,
+        "unanimouslyRejected": 48000,
+        "mixed": 0,
+        "undecided": 0
+      },
+      "evidence": {
+        "casesWithEvidence": 4,
+        "steps": 4,
+        "stepsWithEvidenceHash": 4,
+        "evidenceHashCoverageRatio": 1,
+        "parentPurchases": 1
+      },
+      "costAccounting": {
+        "calls": 12,
+        "pricedCalls": 8,
+        "coverageRatio": 0.6666666666666666
+      }
+    }
+  },
+  "honestyBounds": [
+    "Specialist payments are testnet x402 micropayments, not production procurement spend.",
+    "Screening verdicts are paid miner assertions, not independent ground truth; ground truth lives in the fixture.",
+    "Expected decisions follow the declared fixture policy, not legal advice.",
+    "A hold can come from the compliance review path or from the confidence gate holding low-confidence purchased evidence; both land in the approval inbox.",
+    "Specialist evidence is purchased once per case and reused across comparison models; benchmark-level cost-per-decision therefore measures the comparison design. Per-model estimated unit cost combines the same specialist evidence cost with that model's governed inference cost, but still excludes production retrieval, compliance operations, and human-review labor.",
+    "A null model cost means token pricing was not configured or the provider did not return usage; it is not evidence of zero cost.",
+    "4 cases are evidence of the mechanism, not broad coverage of supplier risk."
+  ]
+}

@@ -44,7 +44,13 @@ describe('MonadX402Controller', () => {
   it('returns hashed deterministic evidence after the payment middleware passes', () => {
     const res = mockResponse();
     new MonadX402Controller().paidEvidence(
-      { body: { supplier: { name: 'Example Supplier' }, payment: { amountUsd: 250 } } } as never,
+      {
+        body: {
+          supplier: { name: 'Example Supplier' },
+          payment: { amountUsd: 6000 },
+          humanApproval: { approved: true, reviewReference: 'test-review' },
+        },
+      } as never,
       res as never,
     );
     const body = res.body as { success: boolean; data: Record<string, unknown> };
@@ -53,7 +59,9 @@ describe('MonadX402Controller', () => {
     expect(body.data.evidenceHash).toMatch(/^[a-f0-9]{64}$/);
     expect(body.data.network).toBe('eip155:10143');
     expect(body.data.artifactType).toBe('monad_x402_supplier_payment_assurance');
-    expect((body.data.assessment as { decision?: { decision?: string } }).decision?.decision).toBe('hold');
+    const decision = (body.data.assessment as { decision?: { decision?: string; reasons?: string[] } }).decision;
+    expect(decision?.decision).toBe('hold');
+    expect(decision?.reasons).not.toContain('high_value_payment_requires_human_approval');
   });
 });
 

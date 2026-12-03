@@ -101,6 +101,7 @@ export class MonadX402Controller {
       supplier: typeof req.body?.supplier === 'object' ? req.body.supplier : {},
       payment: typeof req.body?.payment === 'object' ? req.body.payment : {},
       evidence: typeof req.body?.evidence === 'object' ? req.body.evidence : {},
+      humanApproval: typeof req.body?.humanApproval === 'object' ? req.body.humanApproval : undefined,
     });
     const evidence = {
       artifactType: 'monad_x402_supplier_payment_assurance',
