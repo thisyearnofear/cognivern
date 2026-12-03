@@ -23,6 +23,7 @@ import {
   type DiligenceCasesFile,
   type StepEvidence,
 } from '../../tooling/scripts/agents/telegraph-diligence.js';
+import { payloadRiskLocations } from '../../src/backend/services/telegraph/SupplierPaymentEvidence.js';
 
 const supplier = {
   name: 'MAHAN AIR',
@@ -904,10 +905,51 @@ describe('stepEvidenceFrom → gateOutcome parent evidence', () => {
     expect(gateOutcome(evidence([cleanStep1(), s2], true))).toBeNull();
   });
 
+
+  it('adds schema paths for unavailable or stale sources without payload values', () => {
+    const locations = payloadRiskLocations({
+      result: {
+        checks: [
+          { name: 'ofac', available: false, age_seconds: 200, max_age_seconds: 100 },
+          { name: 'registry', available: true },
+        ],
+      },
+    });
+    expect(locations.sourceUnavailable).toEqual(['payload.result.checks[0]']);
+    expect(locations.sourceStale).toEqual(['payload.result.checks[0]']);
+    expect(locations.sourceUnavailable.join(' ')).not.toContain('ofac');
+  });
+
+  it('caps location detail cardinality for pathological payloads', () => {
+    const locations = payloadRiskLocations({
+      checks: Array.from({ length: 12 }, () => ({ available: false })),
+    });
+    expect(locations.sourceUnavailable).toHaveLength(10);
+    expect(locations.truncated).toBe(true);
+  });
+
+  it('explains which positive vendor-evidence requirement is missing', () => {
+    const missingSanctions = { ...validVendor(), checks: [validVendor().checks[0]] };
+    const s2 = stepEvidenceFrom(compliantResponse(missingSanctions), 2, 10, '7310099', supplier.name);
+    expect(s2.parentRiskSignals).toContain('incomplete_evidence');
+    expect(s2.parentRiskSignals).toContain(
+      'incomplete_evidence_check:sanctions_check_missing_or_ambiguous',
+    );
+  });
+
+  it('explains which registry identity field is missing', () => {
+    const s1 = stepEvidenceFrom(compliantResponse({ found: true }), 1, 10, '7393', supplier.name);
+    expect(s1.parentRiskSignals).toContain('incomplete_evidence_field:legal_name');
+    expect(s1.parentRiskSignals).toContain('incomplete_evidence_field:entity_status');
+  });
+
   it('denies an explicit null parent payload', () => {
     const s2 = stepEvidenceFrom(compliantResponse(null), 2, 10, '7310099', supplier.name);
     expect(s2.parentPurchased).toBe(false);
-    expect(s2.parentRiskSignals).toEqual(['incomplete_evidence']);
+    expect(s2.parentRiskSignals).toEqual([
+      'incomplete_evidence',
+      'incomplete_evidence_shape:missing_parent_payload',
+    ]);
     gateHolds(s2);
   });
 

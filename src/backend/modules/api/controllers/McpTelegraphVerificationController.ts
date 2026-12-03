@@ -11,6 +11,7 @@ import { Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
 import { Logger } from '@backend/shared/logging/Logger.js';
 import { sha256CanonicalJson } from '@backend/services/telegraph/stableJson.js';
+import { verifyTelegraphEvidenceAuthenticity } from '@backend/services/telegraph/evidenceAuthenticity.js';
 
 const logger = new Logger('McpTelegraphVerificationController');
 
@@ -231,6 +232,19 @@ const TOOL_MANIFESTS = {
       properties: { evidence: {} },
     },
   },
+  verify_evidence_authenticity: {
+    name: 'verify_evidence_authenticity',
+    description:
+      'Verify Telegraph evidence-bundle seals and recorder-created CRE artifact hashes/signatures, returning an explicit trust level without echoing evidence payloads.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        evidenceBundle: { type: 'object' },
+        creArtifact: { type: 'object' },
+        trustedSigners: { type: 'array', items: { type: 'string' } },
+      },
+    },
+  },
   payment_screening_plan: {
     name: 'payment_screening_plan',
     description:
@@ -306,6 +320,19 @@ export class McpTelegraphVerificationController {
           algorithm: 'sha256-canonical-json',
           hash: sha256CanonicalJson(req.body.evidence),
         };
+      } else if (tool === 'verify_evidence_authenticity') {
+        if (!('evidenceBundle' in (req.body ?? {})) && !('creArtifact' in (req.body ?? {}))) {
+          res.status(400).json({
+            success: false,
+            error: {
+              code: 'BAD_REQUEST',
+              message: 'evidenceBundle or creArtifact is required',
+            },
+            timestamp,
+          });
+          return;
+        }
+        result = verifyTelegraphEvidenceAuthenticity(req.body ?? {});
       } else {
         result = paymentScreeningPlan(req.body ?? {});
       }

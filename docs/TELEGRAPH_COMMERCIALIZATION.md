@@ -49,6 +49,23 @@ the governed decision.
   fictional negative controls, and one zero-cost policy denial. Its provider
   summary accounting was corrected so per-provider planned/executed counts do
   not blend Telegraph and baseline rows.
+- **Miner rotation compatibility implemented:** new supplier-payment evidence
+  collection uses the active miner lineage (`6161`, `4860`, `4471`), while the
+  Gate 2 executor accepts the immutable legacy lineage as a separate approved
+  profile. Reports cannot mix profiles silently; both steps must validate as
+  one coherent lineage.
+- **Evidence diagnostics improved:** public risk signals now identify schema
+  positions and missing positive-sufficiency requirements, such as
+  `source_unavailable_at:payload.sanctions` or
+  `incomplete_evidence_check:sanctions_check_missing_or_ambiguous`, without
+  copying specialist payload values into artifacts.
+- **Evidence-authenticity verification path implemented:** the deterministic
+  MCP tool `verify_evidence_authenticity` verifies canonical bundle seals and
+  recorder-created CRE artifact hashes/EIP-191 signatures, returning explicit
+  trust levels from `caller_supplied_shape_only` through
+  `trusted_signed_cre_artifact`. Signer trust remains caller-pinned policy;
+  unsigned bundles are only hash-linked evidence, and miner/upstream truth is
+  still not implied.
 - **Tencent remains parallel-track:** support ticket `202612038694` is open;
   Hunyuan should be added to the same evidence matrix if service access is
   repaired. The submission should not remain blocked on it.
@@ -302,10 +319,11 @@ Build the reusable verification integration only after the evidence artifact
 is credible. The first scaffold now exists as
 `/api/mcp/telegraph-verification`: it exposes deterministic, non-paying tools
 for model-outcome comparison, cost-per-verified-answer accounting, canonical
-evidence hashing, and non-executing payment-screening plans. That scaffold is
-intentionally safe: it never purchases Telegraph intelligence, invokes an
-external evaluator, or settles payment. The remaining product work is to add
-approval-aware paid execution and one real distribution surface.
+evidence hashing, explicit evidence-authenticity verification, and
+non-executing payment-screening plans. That scaffold is intentionally safe: it
+never purchases Telegraph intelligence, invokes an external evaluator, or
+settles payment. The remaining product work is to add approval-aware paid
+execution and one real distribution surface.
 
 Candidate surfaces:
 
@@ -317,7 +335,9 @@ Required capabilities:
 
 - `verify_task_result` — correct / incorrect / incomplete / unverifiable;
 - `purchase_checked_intelligence` — bounded purchase with receipts;
-- `get_evidence_bundle` — hash-linked evidence retrieval;
+- `get_evidence_bundle` — hash-linked evidence retrieval with explicit trust
+  level (`caller_supplied_shape_only`, `unsigned_hash_linked_evidence`,
+  `signed_cre_artifact_untrusted_signer`, or `trusted_signed_cre_artifact`);
 - `screen_before_payment` — pre-payment compliance gate;
 - `compare_model_outcomes` — model-alone versus evidence-governed outcome.
 

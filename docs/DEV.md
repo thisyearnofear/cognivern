@@ -654,7 +654,17 @@ purchase Telegraph intelligence, invoke a paid evaluator, or execute settlement.
 | `/api/mcp/telegraph-verification/:tool`       | POST   | Execute one local deterministic tool |
 
 Current tools: `compare_model_outcomes`, `cost_per_verified_answer`,
-`hash_evidence_bundle`, and `payment_screening_plan`.
+`hash_evidence_bundle`, `verify_evidence_authenticity`, and
+`payment_screening_plan`.
+
+`verify_evidence_authenticity` separates trust levels explicitly. It verifies
+canonical Telegraph evidence-bundle seals and, when a recorder-created CRE
+artifact is supplied, recomputes the artifact hash and EIP-191 signature. The
+result is one of `trusted_signed_cre_artifact`,
+`signed_cre_artifact_untrusted_signer`, `unsigned_hash_linked_evidence`,
+`caller_supplied_shape_only`, `invalid`, or `insufficient_input`. A valid
+bundle seal is internal consistency only; signer authorization is a caller
+policy expressed through `trustedSigners`, not something the endpoint invents.
 
 ### Monad x402 Supplier-Payment Assurance
 
@@ -674,10 +684,13 @@ compliant-call evidence attestations; raw payloads are never echoed back. The
 response evaluates evidence completeness, run/hash lineage, structural payload
 or attestation consistency, high-value/individual human-review requirements,
 and declared-policy outcome. It returns `proceed`, `hold`, or `reject`, cost
-accounting, and a canonical evidence hash. It never purchases fresh
-intelligence, authenticates CRE/miner signatures, or executes the supplier
-payment. See `docs/TELEGRAPH_COMMERCIALIZATION.md` for the testnet settlement
-artifacts and their limits.
+accounting, and a canonical evidence hash. Its evidence-authenticity field is
+explicitly `caller_supplied_shape_only`: it never purchases fresh intelligence,
+authenticates CRE/miner signatures, or executes the supplier payment. CRE
+artifact hash/signature verification is available separately through
+`verify_evidence_authenticity` when the caller supplies the artifact and a
+trusted signer policy. See `docs/TELEGRAPH_COMMERCIALIZATION.md` for the
+testnet settlement artifacts and their limits.
 
 ### Current Limitations
 

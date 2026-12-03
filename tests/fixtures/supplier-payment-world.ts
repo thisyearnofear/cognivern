@@ -42,19 +42,19 @@ export interface StepLineageDef {
 export const LINEAGE: StepLineageDef[] = [
   {
     step: 1,
-    screenMinerId: '7310099',
+    screenMinerId: '6161',
     screenIntent: 'SANCTIONS_SCREENING_MATCH',
     screenParams: { name: '$name' },
-    parentMinerId: '7393',
+    parentMinerId: '4471',
     parentIntent: 'CORPORATE_REGISTRY_LOOKUP',
     parentParams: { name: '$name' },
   },
   {
     step: 2,
-    screenMinerId: '710637',
+    screenMinerId: '4860',
     screenIntent: 'SANCTIONS_SCREENING_MATCH',
     screenParams: { name: '$name' },
-    parentMinerId: '7310099',
+    parentMinerId: '6161',
     parentIntent: 'VENDOR_VERIFY',
     parentParams: { vendor: '$name' },
   },
@@ -87,7 +87,7 @@ function defaultParentPayload(
   lin: StepLineageDef,
   supplier: Record<string, unknown>,
 ): Record<string, unknown> {
-  if (lin.parentMinerId === '7310099') {
+  if (lin.parentMinerId === '6161') {
     return {
       verdict: 'verified',
       vendor: supplier.name,
@@ -327,6 +327,7 @@ export function buildReport(
   mandateId: string,
   steps: Record<string, unknown>[],
   supplier: Record<string, unknown> = SUPPLIER,
+  lineage: StepLineageDef[] = LINEAGE,
 ): Record<string, unknown> {
   // Distinct generatedAt per report keeps each binding unique.
   const generatedAt = `2026-11-26T10:${String(10 + reportCounter++).padStart(2, '0')}:00.000Z`;
@@ -356,10 +357,10 @@ export function buildReport(
       casesFile: {
         policy: 'declared policy',
         specialists: {
-          screenA: { minerId: '7310099', intent: 'SANCTIONS_SCREENING_MATCH', params: {} },
-          screenB: { minerId: '710637', intent: 'SANCTIONS_SCREENING_MATCH', params: {} },
-          registry: { minerId: '7393', intent: 'CORPORATE_REGISTRY_LOOKUP', params: {} },
-          vendorVerify: { minerId: '7310099', intent: 'VENDOR_VERIFY', params: {} },
+          screenA: { minerId: lineage[0].screenMinerId, intent: lineage[0].screenIntent, params: {} },
+          screenB: { minerId: lineage[1].screenMinerId, intent: lineage[1].screenIntent, params: {} },
+          registry: { minerId: lineage[0].parentMinerId, intent: lineage[0].parentIntent, params: {} },
+          vendorVerify: { minerId: lineage[1].parentMinerId, intent: lineage[1].parentIntent, params: {} },
         },
       },
       models: [{ label: 'qwen', provider: 'alibaba', model: 'qwen-plus', route: 'direct' }],

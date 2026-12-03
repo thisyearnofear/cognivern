@@ -352,6 +352,18 @@ export function evaluateSupplierPaymentAssurance(input: SupplierPaymentAssurance
       steps: stepsWithSufficiency.map(({ payload: _payload, attestation: _attestation, ...step }) => step),
       authenticityBoundary:
         'payload or attestation shape, hashes, run linkage, and internal consistency are checked; CRE chain authenticity, miner signatures, and upstream source freshness are not independently verified by this endpoint',
+      authenticity: {
+        trustLevel: 'caller_supplied_shape_only',
+        independentlyAuthenticated: false,
+        verificationPath:
+          'POST /api/mcp/telegraph-verification/verify_evidence_authenticity with evidenceBundle and/or creArtifact plus caller-pinned trustedSigners',
+        strongestAvailableTrustLevels: [
+          'caller_supplied_shape_only',
+          'unsigned_hash_linked_evidence',
+          'signed_cre_artifact_untrusted_signer',
+          'trusted_signed_cre_artifact',
+        ],
+      },
     },
     costAccounting: {
       specialistCostUsd: evidenceCosts.length > 0 ? evidenceCosts.reduce((sum, value) => sum + value, 0) : null,

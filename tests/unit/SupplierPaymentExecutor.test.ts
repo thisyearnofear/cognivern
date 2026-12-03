@@ -25,6 +25,7 @@ const { DEVNET_SCHEMA, REHEARSAL_SCHEMA } = await import(
 const {
   DEVNET_GENESIS_HASH,
   EXPECTED_LINEAGE,
+  LEGACY_SUPPLIER_LINEAGE,
   executeSupplierPayment,
   reconcileSupplierPayment,
 } = await import('@backend/services/telegraph/SupplierPaymentExecutor.js');
@@ -250,6 +251,45 @@ describe('executeSupplierPayment', () => {
     expect(rail.calls).toHaveLength(1);
     expect(consumedBaseUnits()).toBe('10000');
     expect(DEVNET_GENESIS_HASH).toBe(FULL_DEVNET_GENESIS);
+  });
+
+
+  it('still accepts immutable evidence collected under the legacy miner lineage', async () => {
+    const vendorPayload = {
+      verdict: 'verified',
+      vendor: supplier.name,
+      registered_name: supplier.name,
+      checks: [
+        {
+          check: 'Legal-entity register (GLEIF)',
+          status: 'found',
+          detail: `${supplier.name}, status ACTIVE, LEI 52990000000000000000`,
+        },
+        {
+          check: 'Sanctions (OFAC SDN, UN)',
+          status: 'no_match',
+          detail: 'No match in the OFAC SDN or UN consolidated lists.',
+        },
+      ],
+      flags: [],
+      outcome: 'ok',
+      as_of: '2026-11-26T10:00:00Z',
+    };
+    worlds = LEGACY_SUPPLIER_LINEAGE.map((lin) =>
+      fx.buildStepWorld(
+        WS,
+        MANDATE_ID,
+        lin,
+        supplier,
+        lin.step === 2 ? vendorPayload : undefined,
+      ),
+    );
+    await seedWorld();
+    const rail = fakeRail();
+    const report = fx.buildReport(MANDATE_ID, worlds.map((w) => ({ ...w.stepEvidence })), supplier, LEGACY_SUPPLIER_LINEAGE);
+    const result = await executeSupplierPayment(WS, signEnvelope(envelopeBody(report)), makeDeps(rail, report));
+    expect(result.status).toBe('confirmed');
+    expect(rail.calls).toHaveLength(1);
   });
 
   it('replays a completed identical envelope — stored signature, no new call or debit', async () => {

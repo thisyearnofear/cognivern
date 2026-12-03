@@ -237,6 +237,10 @@ describe('evaluateSupplierPaymentAssurance', () => {
       decidedBy: 'deterministic_policy_and_evidence_gate',
     });
     expect(result.evidence.steps.every((step) => step.verificationMode === 'attestation_shape')).toBe(true);
+    expect(result.evidence.authenticity).toMatchObject({
+      trustLevel: 'caller_supplied_shape_only',
+      independentlyAuthenticated: false,
+    });
     const serialized = JSON.stringify(result);
     expect(serialized).not.toContain('workspaceId');
     expect(serialized).not.toContain('"request":{"intendedCall"');

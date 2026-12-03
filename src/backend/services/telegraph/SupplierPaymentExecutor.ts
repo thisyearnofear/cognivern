@@ -89,7 +89,29 @@ interface StepLineage {
   parentIntent: string;
   parentParams: Record<string, string>;
 }
-export const EXPECTED_LINEAGE: StepLineage[] = [
+export const ACTIVE_SUPPLIER_LINEAGE: StepLineage[] = [
+  {
+    step: 1,
+    screenMinerId: '6161',
+    screenIntent: 'SANCTIONS_SCREENING_MATCH',
+    screenParams: { name: '$name' },
+    parentMinerId: '4471',
+    parentIntent: 'CORPORATE_REGISTRY_LOOKUP',
+    parentParams: { name: '$name' },
+  },
+  {
+    step: 2,
+    screenMinerId: '4860',
+    screenIntent: 'SANCTIONS_SCREENING_MATCH',
+    screenParams: { name: '$name' },
+    parentMinerId: '6161',
+    parentIntent: 'VENDOR_VERIFY',
+    parentParams: { vendor: '$name' },
+  },
+];
+
+/** Historical miner ids remain valid for already-collected CRE evidence. */
+export const LEGACY_SUPPLIER_LINEAGE: StepLineage[] = [
   {
     step: 1,
     screenMinerId: '7310099',
@@ -109,6 +131,25 @@ export const EXPECTED_LINEAGE: StepLineage[] = [
     parentParams: { vendor: '$name' },
   },
 ];
+
+export interface SupplierLineageProfile {
+  id: string;
+  steps: StepLineage[];
+}
+
+/**
+ * Approved specialist lineages. New collection uses the active marketplace
+ * ids, while the legacy profile lets already-collected immutable CRE evidence
+ * remain executable. A report may not mix profiles: all steps must match one
+ * profile so screen/parent independence is evaluated as a coherent design.
+ */
+export const SUPPLIER_LINEAGE_PROFILES: SupplierLineageProfile[] = [
+  { id: 'active-20261203', steps: ACTIVE_SUPPLIER_LINEAGE },
+  { id: 'legacy-202611', steps: LEGACY_SUPPLIER_LINEAGE },
+];
+
+// Kept as the canonical collector lineage expected by the checked-in fixture.
+export const EXPECTED_LINEAGE: StepLineage[] = ACTIVE_SUPPLIER_LINEAGE;
 
 export interface SupplierPaymentRailReceipt {
   cluster: string;
@@ -615,20 +656,33 @@ async function executeSupplierPaymentImpl(
     unknown
   >[];
   await creStore.refresh();
-  for (const lineage of EXPECTED_LINEAGE) {
-    const stepError = await checkStepLineage({
-      step: steps[lineage.step - 1],
-      lineage,
-      supplier,
-      workspaceId,
-      mandateId: body.mandateId,
-      agentIds: mandate.agentIds,
-      policyIds: mandate.policyIds,
-      creStore,
-      now,
-      evidenceMaxAgeMs: maxAge,
-    });
-    if (stepError) return deny(stepError);
+  const lineageErrors: string[] = [];
+  let matchedLineageProfile: string | null = null;
+  for (const profile of SUPPLIER_LINEAGE_PROFILES) {
+    let profileError: string | null = null;
+    for (const lineage of profile.steps) {
+      profileError = await checkStepLineage({
+        step: steps[lineage.step - 1],
+        lineage,
+        supplier,
+        workspaceId,
+        mandateId: body.mandateId,
+        agentIds: mandate.agentIds,
+        policyIds: mandate.policyIds,
+        creStore,
+        now,
+        evidenceMaxAgeMs: maxAge,
+      });
+      if (profileError) break;
+    }
+    if (!profileError) {
+      matchedLineageProfile = profile.id;
+      break;
+    }
+    lineageErrors.push(`${profile.id}: ${profileError}`);
+  }
+  if (!matchedLineageProfile) {
+    return deny(`CRE lineage did not match an approved specialist profile — ${lineageErrors.join(' | ')}`);
   }
 
   // Async I/O happened since the first checks: re-verify the envelope is still
