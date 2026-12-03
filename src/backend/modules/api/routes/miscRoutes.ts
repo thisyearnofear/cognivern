@@ -6,6 +6,8 @@ import type { PayrollController } from "@backend/modules/api/controllers/Payroll
 import type { SealedBidController } from "@backend/modules/api/controllers/SealedBidController.js";
 import type { SpeechController } from "@backend/modules/api/controllers/SpeechController.js";
 import type { TelegraphController } from "@backend/modules/api/controllers/TelegraphController.js";
+import type { McpTelegraphVerificationController } from "@backend/modules/api/controllers/McpTelegraphVerificationController.js";
+import { MonadX402Controller, MONAD_X402_DEFAULTS } from "@backend/modules/api/controllers/MonadX402Controller.js";
 import { sealedBidWriteAuth } from "@backend/middleware/sealedBidAuthMiddleware.js";
 import { idempotencyMiddleware } from "@backend/middleware/idempotencyMiddleware.js";
 
@@ -17,8 +19,10 @@ export function createMiscRoutes(
   sealedBidController: SealedBidController,
   speechController: SpeechController,
   telegraphController: TelegraphController,
+  mcpTelegraphVerificationController: McpTelegraphVerificationController,
 ): Router {
   const router = Router();
+  const monadX402Controller = new MonadX402Controller();
 
   // Projects (multi-project support)
   router.get("/projects", (req, res) =>
@@ -87,6 +91,26 @@ export function createMiscRoutes(
   );
   router.get("/telegraph/ledger", (req, res) =>
     telegraphController.getLedger(req, res),
+  );
+
+  // Public MCP-style deterministic verification tools. These are discovery and
+  // accounting helpers only; they never buy Telegraph intelligence or settle.
+  router.get("/mcp/telegraph-verification", (req, res) =>
+    mcpTelegraphVerificationController.getManifest(req, res),
+  );
+  router.post("/mcp/telegraph-verification/:tool", (req, res) =>
+    mcpTelegraphVerificationController.execute(req, res),
+  );
+
+  // Monad x402 integration spike. The config route is free; the evidence route
+  // is protected by exact EVM x402 payment on the configured Monad network.
+  router.get("/mcp/telegraph-verification/monad-x402", (req, res) =>
+    monadX402Controller.getConfig(req, res),
+  );
+  router.post(
+    MONAD_X402_DEFAULTS.route,
+    monadX402Controller.paymentMiddleware(),
+    (req, res) => monadX402Controller.paidEvidence(req, res),
   );
 
   // Intent / Natural Language Processing routes

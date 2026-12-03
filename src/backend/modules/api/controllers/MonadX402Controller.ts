@@ -1,0 +1,120 @@
+/**
+ * Monad x402 paid evidence endpoint.
+ *
+ * The payment middleware verifies and settles the exact x402 payment before the
+ * buffered evidence response is released. Configuration is explicit: without a
+ * pay-to address the endpoint fails closed instead of pretending integration is
+ * active.
+ */
+
+import type { NextFunction, Request, Response } from 'express';
+import { paymentMiddleware, x402ResourceServer } from '@x402/express';
+import { HTTPFacilitatorClient } from '@x402/core/server';
+import { ExactEvmScheme } from '@x402/evm/exact/server';
+import { paymentScreeningPlan } from './McpTelegraphVerificationController.js';
+import { sha256CanonicalJson } from '@backend/services/telegraph/stableJson.js';
+
+export const MONAD_X402_DEFAULTS = {
+  network: 'eip155:10143',
+  facilitator: 'https://x402-facilitator.molandak.org',
+  usdc: '0x534b2f3A21130d7a60830c2Df862319e593943A3',
+  priceUsdAtomic: '1000', // 0.001 USDC, 6 decimals
+  route: '/mcp/telegraph-verification/monad-x402/evidence',
+} as const;
+
+export function monadX402Config(env: NodeJS.ProcessEnv = process.env) {
+  return {
+    enabled: Boolean(env.MONAD_X402_PAY_TO),
+    network: env.MONAD_X402_NETWORK ?? MONAD_X402_DEFAULTS.network,
+    facilitator: env.MONAD_X402_FACILITATOR ?? MONAD_X402_DEFAULTS.facilitator,
+    asset: env.MONAD_X402_USDC ?? MONAD_X402_DEFAULTS.usdc,
+    amount: env.MONAD_X402_AMOUNT_ATOMIC ?? MONAD_X402_DEFAULTS.priceUsdAtomic,
+    payTo: env.MONAD_X402_PAY_TO,
+    environment: (env.MONAD_X402_NETWORK ?? MONAD_X402_DEFAULTS.network) === 'eip155:10143' ? 'testnet' : 'custom',
+  };
+}
+
+export class MonadX402Controller {
+  getConfig(_req: Request, res: Response): void {
+    const config = monadX402Config();
+    res.status(config.enabled ? 200 : 503).json({
+      success: config.enabled,
+      data: {
+        integration: 'monad-x402',
+        executionMode: config.enabled ? 'x402_exact_evm_payment_required' : 'not_configured',
+        network: config.network,
+        environment: config.environment,
+        asset: config.asset,
+        amountAtomic: config.amount,
+        facilitator: config.facilitator,
+        route: MONAD_X402_DEFAULTS.route,
+        settlementExecutedByThisEndpoint: false,
+      },
+      ...(config.enabled ? {} : { error: 'MONAD_X402_PAY_TO is not configured' }),
+    });
+  }
+
+  paymentMiddleware() {
+    const config = monadX402Config();
+    if (!config.payTo) {
+      return (_req: Request, res: Response, _next: NextFunction) => {
+        res.status(503).json({ success: false, error: 'MONAD_X402_PAY_TO is not configured' });
+      };
+    }
+
+    const resourceServer = new x402ResourceServer(
+      new HTTPFacilitatorClient({ url: config.facilitator }),
+    ).register(config.network as `${string}:${string}`, new ExactEvmScheme());
+
+    return paymentMiddleware(
+      {
+        [`POST ${MONAD_X402_DEFAULTS.route}`]: {
+          accepts: {
+            scheme: 'exact',
+            network: config.network as `${string}:${string}`,
+            payTo: config.payTo,
+            price: {
+              asset: config.asset,
+              amount: config.amount,
+              extra: { name: 'USDC', version: '2' },
+            },
+            maxTimeoutSeconds: 120,
+          },
+          description: 'Cognivern deterministic supplier-payment verification evidence',
+          mimeType: 'application/json',
+          serviceName: 'Cognivern Telegraph Verification',
+          tags: ['telegraph', 'verification', 'supplier-payment-assurance', 'monad'],
+        },
+      },
+      resourceServer,
+      undefined,
+      undefined,
+      true,
+    );
+  }
+
+  paidEvidence(req: Request, res: Response): void {
+    const startedAt = new Date().toISOString();
+    const plan = paymentScreeningPlan({
+      supplier: typeof req.body?.supplier === 'object' ? req.body.supplier : {},
+      payment: typeof req.body?.payment === 'object' ? req.body.payment : {},
+    });
+    const evidence = {
+      artifactType: 'monad_x402_supplier_payment_evidence',
+      generatedAt: startedAt,
+      executionMode: 'deterministic_evidence_after_x402_verification',
+      network: monadX402Config().network,
+      asset: monadX402Config().asset,
+      facilitator: monadX402Config().facilitator,
+      amountAtomic: monadX402Config().amount,
+      plan,
+    };
+    res.json({
+      success: true,
+      data: {
+        ...evidence,
+        evidenceHash: sha256CanonicalJson(evidence),
+      },
+    });
+  }
+}

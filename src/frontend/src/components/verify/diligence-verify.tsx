@@ -116,7 +116,22 @@ function parentLabel(intent: string | undefined): string {
 }
 
 function money(value: number | null | undefined): string {
-  return typeof value === "number" ? `$${value.toFixed(4)}` : "not priced";
+  if (typeof value !== "number") return "not priced";
+  if (Math.abs(value) >= 1000) {
+    return `$${value.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  }
+  return `$${value.toFixed(4)}`;
+}
+
+function percent(value: number | null | undefined): string {
+  return typeof value === "number" ? `${(value * 100).toFixed(1)}%` : "—";
+}
+
+function milliseconds(value: number | null | undefined): string {
+  return typeof value === "number" ? `${Math.round(value)}ms` : "—";
 }
 
 function shorten(value: string): string {
@@ -327,6 +342,28 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
     };
   }, [report, runnableModels.length]);
 
+  const commercialStats = useMemo(() => {
+    if (!report) return null;
+    const run = report.summary.run;
+    if (!run.paymentExposureUsd && !run.evidence && !run.costAccounting) return null;
+    return {
+      exposure: run.paymentExposureUsd,
+      evidence: run.evidence,
+      costAccounting: run.costAccounting,
+      measuredCostUsd: run.measuredCostUsd,
+      specialistCostPerCaseUsd: run.specialistCostPerCaseUsd,
+      benchmarkCostPerDecisionUsd: run.measuredCostPerGovernedDecisionUsd,
+      improvements: report.summary.perModel.reduce(
+        (n, m) => n + (m.incorrectToCorrect ?? 0),
+        0,
+      ),
+      regressions: report.summary.perModel.reduce(
+        (n, m) => n + (m.correctToIncorrect ?? 0),
+        0,
+      ),
+    };
+  }, [report]);
+
   const reduceMotion = useReducedMotion();
   const compareRef = useRef<HTMLDivElement | null>(null);
 
@@ -495,6 +532,83 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
             {report.cases.length} fixed cases · specialist spend cap{" "}
             {money(report.spendCapUsd)}
           </p>
+
+          {/* ── Commercial roll-up: what a buyer can audit without reading JSON ── */}
+          {commercialStats && (
+            <Reveal delay={0.05}>
+              <div className="rounded-xl border border-border bg-card p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="font-semibold text-foreground">Commercial evidence</div>
+                  <div className="text-xs text-muted-foreground">
+                    controlled exposure and measured cost — not a prevented-loss claim
+                  </div>
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {commercialStats.exposure && (
+                    <div className="rounded-lg border border-border bg-muted/30 p-3">
+                      <div className="text-lg font-semibold text-foreground">
+                        {money(commercialStats.exposure.total)}
+                      </div>
+                      <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                        fixture payment exposure controlled
+                      </div>
+                      <div className="mt-2 text-xs text-muted-foreground">
+                        held {money(commercialStats.exposure.unanimouslyHeld)} · rejected{" "}
+                        {money(commercialStats.exposure.unanimouslyRejected)}
+                      </div>
+                    </div>
+                  )}
+                  <div className="rounded-lg border border-border bg-muted/30 p-3">
+                    <div className="text-lg font-semibold text-foreground">
+                      {money(commercialStats.specialistCostPerCaseUsd)}
+                    </div>
+                    <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                      specialist cost per supplier case
+                    </div>
+                    <div className="mt-2 text-xs text-muted-foreground">
+                      benchmark total {money(commercialStats.measuredCostUsd)} · per governed model
+                      decision {money(commercialStats.benchmarkCostPerDecisionUsd)}
+                    </div>
+                  </div>
+                  {commercialStats.evidence && (
+                    <div className="rounded-lg border border-border bg-muted/30 p-3">
+                      <div className="text-lg font-semibold text-foreground">
+                        {percent(commercialStats.evidence.evidenceHashCoverageRatio)}
+                      </div>
+                      <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                        evidence-hash coverage
+                      </div>
+                      <div className="mt-2 text-xs text-muted-foreground">
+                        {commercialStats.evidence.stepsWithEvidenceHash}/
+                        {commercialStats.evidence.steps} steps ·{" "}
+                        {commercialStats.evidence.parentPurchases} parent purchases
+                      </div>
+                    </div>
+                  )}
+                  {commercialStats.costAccounting && (
+                    <div className="rounded-lg border border-border bg-muted/30 p-3">
+                      <div className="text-lg font-semibold text-foreground">
+                        {percent(commercialStats.costAccounting.coverageRatio)}
+                      </div>
+                      <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                        model cost accounting coverage
+                      </div>
+                      <div className="mt-2 text-xs text-muted-foreground">
+                        {commercialStats.costAccounting.pricedCalls}/
+                        {commercialStats.costAccounting.calls} observed calls priced
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Decision quality: {commercialStats.improvements} incorrect-alone →
+                  correct-governed improvement{commercialStats.improvements === 1 ? "" : "s"};{" "}
+                  {commercialStats.regressions} correct-alone → incorrect-governed regression
+                  {commercialStats.regressions === 1 ? "" : "s"}.
+                </p>
+              </div>
+            </Reveal>
+          )}
 
           {/* ── Decision matrix: the story at a glance; cells select the comparator ── */}
           <Reveal delay={0.05}>
@@ -936,6 +1050,12 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
                     <th className="pb-2 pr-4 font-medium">Cases</th>
                     <th className="pb-2 pr-4 font-medium">Alone correct</th>
                     <th className="pb-2 pr-4 font-medium">Governed correct</th>
+                    <th className="pb-2 pr-4 font-medium">Incorrect→correct</th>
+                    <th className="pb-2 pr-4 font-medium">Correct→incorrect</th>
+                    <th className="pb-2 pr-4 font-medium">Cost coverage</th>
+                    <th className="pb-2 pr-4 font-medium">p95 alone/governed</th>
+                    <th className="pb-2 pr-4 font-medium">Est. unit cost</th>
+                    <th className="pb-2 pr-4 font-medium">Cost / correct</th>
                     <th className="pb-2 pr-4 font-medium">Decisions changed</th>
                     <th className="pb-2 font-medium">Model cost</th>
                   </tr>
@@ -947,6 +1067,21 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
                       <td className="py-2 pr-4">{m.casesRun}</td>
                       <td className="py-2 pr-4">{m.aloneCorrect}</td>
                       <td className="py-2 pr-4">{m.governedCorrect}</td>
+                      <td className="py-2 pr-4">{m.incorrectToCorrect ?? "—"}</td>
+                      <td className="py-2 pr-4">{m.correctToIncorrect ?? "—"}</td>
+                      <td className="py-2 pr-4">
+                        {percent(m.costAccounting?.total.coverageRatio)}
+                      </td>
+                      <td className="py-2 pr-4">
+                        {milliseconds(m.latencyMs?.aloneP95)} /{" "}
+                        {milliseconds(m.latencyMs?.governedP95)}
+                      </td>
+                      <td className="py-2 pr-4">
+                        {money(m.unitEconomics?.estimatedCostPerGovernedDecisionUsd)}
+                      </td>
+                      <td className="py-2 pr-4">
+                        {money(m.unitEconomics?.costPerCorrectGovernedDecisionUsd)}
+                      </td>
                       <td className="py-2 pr-4">{m.decisionsChanged}</td>
                       <td className="py-2">
                         {money(m.modelCostUsd.alone)} + {money(m.modelCostUsd.governed)}
@@ -957,7 +1092,9 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
               </table>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Specialist spend: {money(report.summary.run.specialistSpendUsd)}
+              Specialist spend: {money(report.summary.run.specialistSpendUsd)} · estimated unit
+              cost combines specialist evidence with governed model inference and excludes human
+              review labor; it is null when pricing is incomplete.
             </p>
           </div>
 

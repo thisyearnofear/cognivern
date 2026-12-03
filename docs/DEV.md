@@ -642,6 +642,20 @@ MCP-compliant governance tool for integration with external agent frameworks.
 
 POST body includes optional `fhirContext` for HIPAA-aware governance evaluation with clinical sensitivity rules.
 
+### MCP Telegraph Verification Tools
+
+Deterministic, non-paying verification/accounting tools for Telegraph evidence
+workflows. These endpoints are public for agent discovery, but they never
+purchase Telegraph intelligence, invoke a paid evaluator, or execute settlement.
+
+| Endpoint                                      | Method | Description |
+| --------------------------------------------- | ------ | ----------- |
+| `/api/mcp/telegraph-verification`             | GET    | Tool catalog (discovery) |
+| `/api/mcp/telegraph-verification/:tool`       | POST   | Execute one local deterministic tool |
+
+Current tools: `compare_model_outcomes`, `cost_per_verified_answer`,
+`hash_evidence_bundle`, and `payment_screening_plan`.
+
 ### Current Limitations
 
 - Funded mandates, outcome ingestion, statement generation/publish/export, and the bounded next-allocation recommendation are implemented; the GitHub outcome connector (`services/outcomes/`) ingests `verified_external_state` outcomes from merged PRs / branch commits via `POST /api/mandates/:mandateId/outcomes/sync` — see [OUTCOME_EVIDENCE_PLAN.md](./OUTCOME_EVIDENCE_PLAN.md)

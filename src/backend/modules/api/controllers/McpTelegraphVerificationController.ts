@@ -1,0 +1,340 @@
+/**
+ * MCP Telegraph verification tools.
+ *
+ * Exposes deterministic, non-paying verification/accounting helpers as public
+ * MCP-style tools. These endpoints never purchase Telegraph intelligence or
+ * execute settlement; paid evaluator/miner execution must be added behind an
+ * explicit approval-aware path before use.
+ */
+
+import { Request, Response } from 'express';
+import { randomUUID } from 'node:crypto';
+import { Logger } from '@backend/shared/logging/Logger.js';
+import { sha256CanonicalJson } from '@backend/services/telegraph/stableJson.js';
+
+const logger = new Logger('McpTelegraphVerificationController');
+
+type VerdictValue = 'correct' | 'incorrect' | 'partial' | 'unknown';
+
+const VERDICTS = new Set<VerdictValue>(['correct', 'incorrect', 'partial', 'unknown']);
+
+interface ModelOutcomeCase {
+  caseId: string;
+  outcomes: Record<string, string>;
+}
+
+interface ModelAggregate {
+  total: number;
+  correct: number;
+  incorrect: number;
+  partial: number;
+  unknown: number;
+  verifiedAccuracy: number | null;
+  unknownRate: number | null;
+}
+
+function normalizeVerdict(value: unknown): VerdictValue {
+  const normalized = String(value ?? '').trim().toLowerCase();
+  return VERDICTS.has(normalized as VerdictValue) ? (normalized as VerdictValue) : 'unknown';
+}
+
+function rate(numerator: number, denominator: number): number | null {
+  return denominator > 0 ? numerator / denominator : null;
+}
+
+function emptyAggregate(): ModelAggregate {
+  return {
+    total: 0,
+    correct: 0,
+    incorrect: 0,
+    partial: 0,
+    unknown: 0,
+    verifiedAccuracy: null,
+    unknownRate: null,
+  };
+}
+
+/** Aggregate per-model verdicts using Mission 10's unknown-excluded accuracy rule. */
+export function compareModelOutcomes(input: {
+  cases?: ModelOutcomeCase[];
+  baselineModel?: string;
+}) {
+  const cases = Array.isArray(input.cases) ? input.cases : [];
+  const aggregates = new Map<string, ModelAggregate>();
+  const transitions = new Map<
+    string,
+    { incorrectToCorrect: number; correctToIncorrect: number; correctToUnknown: number }
+  >();
+
+  for (const testCase of cases) {
+    const baseline = input.baselineModel
+      ? normalizeVerdict(testCase.outcomes?.[input.baselineModel])
+      : null;
+    for (const [model, rawVerdict] of Object.entries(testCase.outcomes ?? {})) {
+      const verdict = normalizeVerdict(rawVerdict);
+      const aggregate = aggregates.get(model) ?? emptyAggregate();
+      aggregate.total += 1;
+      aggregate[verdict] += 1;
+      aggregates.set(model, aggregate);
+
+      if (input.baselineModel && model !== input.baselineModel && baseline) {
+        const transition = transitions.get(model) ?? {
+          incorrectToCorrect: 0,
+          correctToIncorrect: 0,
+          correctToUnknown: 0,
+        };
+        if (baseline !== 'correct' && verdict === 'correct') transition.incorrectToCorrect += 1;
+        if (baseline === 'correct' && verdict === 'incorrect') transition.correctToIncorrect += 1;
+        if (baseline === 'correct' && verdict === 'unknown') transition.correctToUnknown += 1;
+        transitions.set(model, transition);
+      }
+    }
+  }
+
+  const models = Object.fromEntries(
+    [...aggregates.entries()].map(([model, aggregate]) => {
+      const decided = aggregate.correct + aggregate.incorrect + aggregate.partial;
+      return [
+        model,
+        {
+          ...aggregate,
+          verifiedAccuracy: rate(aggregate.correct, decided),
+          unknownRate: rate(aggregate.unknown, aggregate.total),
+        },
+      ];
+    }),
+  );
+
+  return {
+    caseCount: cases.length,
+    baselineModel: input.baselineModel ?? null,
+    models,
+    directionalTransitionsVsBaseline: Object.fromEntries(transitions),
+    accuracyRule:
+      'correct / (correct + incorrect + partial); unknown is reported separately and never treated as correct',
+  };
+}
+
+/** Compute Mission 10 cost/accuracy economics from explicit verdict counts. */
+export function costPerVerifiedAnswer(input: {
+  totalCostUsd?: number;
+  correct?: number;
+  incorrect?: number;
+  partial?: number;
+  unknown?: number;
+}) {
+  const totalCostUsd = Number(input.totalCostUsd ?? 0);
+  const correct = Math.max(0, Math.floor(Number(input.correct ?? 0)));
+  const incorrect = Math.max(0, Math.floor(Number(input.incorrect ?? 0)));
+  const partial = Math.max(0, Math.floor(Number(input.partial ?? 0)));
+  const unknown = Math.max(0, Math.floor(Number(input.unknown ?? 0)));
+  const total = correct + incorrect + partial + unknown;
+  const decided = correct + incorrect + partial;
+
+  return {
+    totalCostUsd,
+    total,
+    correct,
+    incorrect,
+    partial,
+    unknown,
+    verifiedAccuracy: rate(correct, decided),
+    unknownRate: rate(unknown, total),
+    costPerVerifiedCorrectUsd: correct > 0 ? totalCostUsd / correct : null,
+    costPerEvaluatedAnswerUsd: decided > 0 ? totalCostUsd / decided : null,
+    accuracyRule:
+      'correct / (correct + incorrect + partial); unknown is reported separately and never treated as correct',
+  };
+}
+
+/** Build a safe supplier-payment evidence plan without purchasing intelligence or settling. */
+export function paymentScreeningPlan(input: {
+  supplier?: { name?: string; type?: string; country?: string };
+  payment?: { amountUsd?: number; rail?: string; payee?: string };
+}) {
+  const supplier = input.supplier ?? {};
+  const payment = input.payment ?? {};
+  const amountUsd = Number(payment.amountUsd ?? 0);
+  const amountTier = amountUsd >= 10000 ? 'high' : amountUsd >= 1000 ? 'medium' : 'low';
+
+  return {
+    execution: 'plan_only',
+    paymentExecuted: false,
+    x402SpendUsd: 0,
+    supplier,
+    payment,
+    amountTier,
+    requiredEvidence: [
+      'sanctions_screening_match',
+      'corporate_registry_lookup',
+      'vendor_verify',
+      'adverse_media_or_counterparty_context',
+    ],
+    decisionPolicy: {
+      clear: 'eligible_for_settlement_after_policy_and_spend_guards_pass',
+      hit: 'fail_closed_before_settlement',
+      unknown: 'hold_for_human_review',
+    },
+    humanReviewRequired: amountTier === 'high',
+    nextSafeAction:
+      'present this plan to an operator or explicitly approved paid execution flow; do not settle from this endpoint',
+  };
+}
+
+const TOOL_MANIFESTS = {
+  compare_model_outcomes: {
+    name: 'compare_model_outcomes',
+    description:
+      'Aggregate correct, incorrect, partial, and unknown model outcomes across a fixed case set, with optional directional comparison against a baseline model.',
+    input_schema: {
+      type: 'object',
+      required: ['cases'],
+      properties: {
+        baselineModel: { type: 'string' },
+        cases: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['caseId', 'outcomes'],
+            properties: {
+              caseId: { type: 'string' },
+              outcomes: { type: 'object', additionalProperties: { type: 'string' } },
+            },
+          },
+        },
+      },
+    },
+  },
+  cost_per_verified_answer: {
+    name: 'cost_per_verified_answer',
+    description:
+      'Compute verified accuracy, unknown rate, and cost per verified correct answer from disclosed cost and verdict counts.',
+    input_schema: {
+      type: 'object',
+      required: ['totalCostUsd', 'correct', 'incorrect', 'unknown'],
+      properties: {
+        totalCostUsd: { type: 'number' },
+        correct: { type: 'integer' },
+        incorrect: { type: 'integer' },
+        partial: { type: 'integer' },
+        unknown: { type: 'integer' },
+      },
+    },
+  },
+  hash_evidence_bundle: {
+    name: 'hash_evidence_bundle',
+    description:
+      'Return the deterministic SHA-256 hash of a canonicalized evidence payload for independent verification.',
+    input_schema: {
+      type: 'object',
+      required: ['evidence'],
+      properties: { evidence: {} },
+    },
+  },
+  payment_screening_plan: {
+    name: 'payment_screening_plan',
+    description:
+      'Build a non-executing supplier-payment evidence plan. Never purchases intelligence, moves funds, or settles payment.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        supplier: { type: 'object' },
+        payment: { type: 'object' },
+      },
+    },
+  },
+} as const;
+
+type ToolName = keyof typeof TOOL_MANIFESTS;
+
+export class McpTelegraphVerificationController {
+  /** GET /api/mcp/telegraph-verification — public tool catalog. */
+  async getManifest(_req: Request, res: Response): Promise<void> {
+    res.json({
+      success: true,
+      data: {
+        schema_version: 'v1',
+        name: 'cognivern-telegraph-verification',
+        display_name: 'Cognivern Telegraph Verification Tools',
+        execution_mode:
+          'deterministic local tools only; no paid Telegraph calls, x402 purchases, or settlement',
+        tools: Object.values(TOOL_MANIFESTS),
+      },
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  /** POST /api/mcp/telegraph-verification/:tool — execute a local deterministic tool. */
+  async execute(req: Request, res: Response): Promise<void> {
+    const callId = randomUUID();
+    const timestamp = new Date().toISOString();
+    const tool = req.params.tool as ToolName;
+
+    try {
+      if (!(tool in TOOL_MANIFESTS)) {
+        res.status(404).json({
+          success: false,
+          error: { code: 'TOOL_NOT_FOUND', message: `Unknown Telegraph verification tool: ${tool}` },
+          timestamp,
+        });
+        return;
+      }
+
+      let result: unknown;
+      if (tool === 'compare_model_outcomes') {
+        if (!Array.isArray(req.body?.cases)) {
+          res.status(400).json({
+            success: false,
+            error: { code: 'BAD_REQUEST', message: 'cases must be an array' },
+            timestamp,
+          });
+          return;
+        }
+        result = compareModelOutcomes(req.body);
+      } else if (tool === 'cost_per_verified_answer') {
+        result = costPerVerifiedAnswer(req.body ?? {});
+      } else if (tool === 'hash_evidence_bundle') {
+        if (!('evidence' in (req.body ?? {}))) {
+          res.status(400).json({
+            success: false,
+            error: { code: 'BAD_REQUEST', message: 'evidence is required' },
+            timestamp,
+          });
+          return;
+        }
+        result = {
+          algorithm: 'sha256-canonical-json',
+          hash: sha256CanonicalJson(req.body.evidence),
+        };
+      } else {
+        result = paymentScreeningPlan(req.body ?? {});
+      }
+
+      res.json({
+        success: true,
+        data: {
+          tool,
+          callId,
+          executionMode: 'local_deterministic_no_payment',
+          result,
+          timestamp,
+        },
+        timestamp,
+      });
+    } catch (error) {
+      logger.warn('Telegraph verification tool failed', {
+        callId,
+        tool,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      res.status(500).json({
+        success: false,
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: error instanceof Error ? error.message : 'Unknown error',
+        },
+        timestamp,
+      });
+    }
+  }
+}

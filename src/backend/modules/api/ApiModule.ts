@@ -40,6 +40,7 @@ import { EnvioController } from './controllers/EnvioController.js';
 import { FhenixController } from './controllers/FhenixController.js';
 import { IntentController } from './controllers/IntentController.js';
 import { McpGovernanceController } from './controllers/McpGovernanceController.js';
+import { McpTelegraphVerificationController } from './controllers/McpTelegraphVerificationController.js';
 import { PayrollController } from './controllers/PayrollController.js';
 import { SealedBidController } from './controllers/SealedBidController.js';
 import { SpeechController } from './controllers/SpeechController.js';
@@ -88,6 +89,7 @@ interface ControllerRegistry {
   fhenix: FhenixController;
   intent: IntentController;
   mcpGovernance: McpGovernanceController;
+  mcpTelegraphVerification: McpTelegraphVerificationController;
   payroll: PayrollController;
   sealedBid: SealedBidController;
   speech: SpeechController;
@@ -537,6 +539,7 @@ export class ApiModule extends BaseService {
     this.controllers.fhenix = new FhenixController();
     this.controllers.intent = new IntentController();
     this.controllers.mcpGovernance = new McpGovernanceController(policyService);
+    this.controllers.mcpTelegraphVerification = new McpTelegraphVerificationController();
     this.controllers.payroll = new PayrollController();
     this.controllers.sealedBid = new SealedBidController();
     this.controllers.speech = new SpeechController();
@@ -702,6 +705,7 @@ export class ApiModule extends BaseService {
         this.ctrl('sealedBid'),
         this.ctrl('speech'),
         this.ctrl('telegraph'),
+        this.ctrl('mcpTelegraphVerification'),
       ),
     );
     apiRouter.use(createWebhookRoutes(this.ctrl('webhook')));

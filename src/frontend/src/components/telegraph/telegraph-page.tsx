@@ -59,10 +59,10 @@ export function TelegraphPage() {
             title="Miner calls pay ~$0.01 x402 USDC; confidence at or above threshold approves, below holds — each call receipts a telegraph.signal artifact."
           >
             <ShieldAlert className="h-3 w-3" aria-hidden />
-            Northwind: held at low confidence — model alone said proceed
+            Siemens: proceeded after purchased evidence — qwen alone held
           </span>
           <Link
-            href="/verify?report=supplier-diligence&case=2&model=groq&view=governed"
+            href="/verify?report=supplier-diligence&case=0&model=qwen&view=governed"
             className="text-primary hover:underline font-medium"
           >
             Inspect the decision →

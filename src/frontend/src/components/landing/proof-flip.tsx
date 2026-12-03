@@ -32,15 +32,15 @@ type DiligenceReportPeek = {
 };
 
 const PROOF_FALLBACK = {
-  changed: 5,
+  changed: 1,
   vendors: 3,
-  escalated: 3,
+  escalated: 0,
   cell: {
-    caseIndex: 3,
-    supplier: "Viktor Anatolyevich Bout",
+    caseIndex: 0,
+    supplier: "Siemens Aktiengesellschaft",
     model: "qwen",
-    alone: "reject",
-    governed: "hold",
+    alone: "hold",
+    governed: "proceed",
     evidenceHash: null as string | null,
   },
 };
@@ -153,8 +153,8 @@ export function ProofFlip() {
             Watch governance change a real decision
           </h2>
           <p className="text-muted-foreground mt-3 max-w-lg mx-auto text-sm">
-            {proof.changed} decisions changed · {proof.vendors} model vendors ·{" "}
-            {proof.escalated} escalated to a human.
+            {proof.changed} decision{proof.changed === 1 ? "" : "s"} changed ·{" "}
+            {proof.vendors} model vendors · {proof.escalated} human escalation{proof.escalated === 1 ? "" : "s"}.
           </p>
         </motion.div>
 

@@ -39,6 +39,7 @@ export type PaymentAwareFetch = (
 export interface X402SchemeConfig {
   evmPrivateKey?: string;
   evmNetwork?: string;
+  evmAllowedAssets?: Array<{ network: `${string}:${string}`; asset: string; maxAmountPerPayment?: string }>;
   solanaPrivateKey?: string;
   svmNetwork?: string;
 }
@@ -98,6 +99,14 @@ export async function createPaymentAwareFetch(
 
   const client = x402Client.fromConfig({
     schemes,
+    ...(config.evmAllowedAssets
+      ? {
+          spendControls: {
+            maxAmountPerPayment: "$1",
+            allowedAssets: config.evmAllowedAssets,
+          },
+        }
+      : {}),
   } as x402ClientConfig);
 
   return wrapFetchWithPayment(fetch, client);

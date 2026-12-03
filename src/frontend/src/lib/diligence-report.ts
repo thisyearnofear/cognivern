@@ -121,6 +121,40 @@ export interface PublicCase {
   perModel: PublicPerModel[];
 }
 
+export interface PublicCostCoverage {
+  calls: number;
+  pricedCalls: number;
+  coverageRatio: number | null;
+}
+
+/** Commercial summary fields added after the first public report schema;
+ * optional so older published artifacts continue to parse. */
+export interface PublicCommercialRunSummary {
+  modelCostUsd?: number;
+  measuredCostUsd?: number;
+  measuredCostPerGovernedDecisionUsd?: number | null;
+  specialistCostPerCaseUsd?: number | null;
+  casesProceeded?: number;
+  casesMixed?: number;
+  casesUndecided?: number;
+  paymentExposureUsd?: {
+    total: number;
+    unanimouslyProceeded: number;
+    unanimouslyHeld: number;
+    unanimouslyRejected: number;
+    mixed: number;
+    undecided: number;
+  };
+  evidence?: {
+    casesWithEvidence: number;
+    steps: number;
+    stepsWithEvidenceHash: number;
+    evidenceHashCoverageRatio: number | null;
+    parentPurchases: number;
+  };
+  costAccounting?: PublicCostCoverage;
+}
+
 export interface PublicDiligenceReport {
   schema: typeof SCHEMA;
   id: string;
@@ -135,6 +169,7 @@ export interface PublicDiligenceReport {
     provider: string;
     model: string | null;
     route: string;
+    pricingConfigured?: boolean;
     skipped?: string;
   }[];
   cases: PublicCase[];
@@ -145,14 +180,28 @@ export interface PublicDiligenceReport {
       aloneCorrect: number;
       governedCorrect: number;
       decisionsChanged: number;
+      incorrectToCorrect?: number;
+      correctToIncorrect?: number;
+      latencyMs?: { aloneP95: number | null; governedP95: number | null };
       modelCostUsd: { alone: number; governed: number };
+      unitEconomics?: {
+        specialistCostPerCaseUsd: number | null;
+        governedModelCostPerCaseUsd: number | null;
+        estimatedCostPerGovernedDecisionUsd: number | null;
+        costPerCorrectGovernedDecisionUsd: number | null;
+      };
+      costAccounting?: {
+        alone: PublicCostCoverage;
+        governed: PublicCostCoverage;
+        total: PublicCostCoverage;
+      };
     }[];
     run: {
       specialistSpendUsd: number;
       escalations: number;
       casesHeld: number;
       casesRejected: number;
-    };
+    } & PublicCommercialRunSummary;
   };
   honestyBounds: string[];
 }

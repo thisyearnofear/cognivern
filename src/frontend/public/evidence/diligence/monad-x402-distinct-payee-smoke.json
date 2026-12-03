@@ -1,0 +1,60 @@
+{
+  "artifactType": "monad_x402_paid_evidence_distinct_payee_smoke",
+  "generatedAt": "2026-12-03T15:19:43.022Z",
+  "disclaimer": "Local Monad testnet paid-endpoint smoke evidence with distinct payer and payee. It proves payment wiring and evidence release, not supplier diligence quality.",
+  "payment": {
+    "success": true,
+    "payer": "0x688441bA6a6952c039E0836eDB5B46db090aBc3B",
+    "transaction": "0x36a50230cb95abb2ff2465bddbe3ed454da727581d5c2dbde6178235228ab94e",
+    "network": "eip155:10143"
+  },
+  "network": "eip155:10143",
+  "environment": "Monad testnet",
+  "asset": "0x534b2f3A21130d7a60830c2Df862319e593943A3",
+  "amountAtomic": "1000",
+  "amountUsd": "0.001",
+  "facilitator": "https://x402-facilitator.molandak.org",
+  "payee": "0x189f9dfaFD6c326ac19382B71434e2BC566dD843",
+  "payerIsPayee": false,
+  "latencyMs": 741,
+  "endpoint": "POST /api/mcp/telegraph-verification/monad-x402/evidence",
+  "evidenceHash": "057437f7b5887a3a1fd66185d9dc047c2a4a99173a7b8170bbcc32f89c8f2c4f",
+  "responseEvidence": {
+    "artifactType": "monad_x402_supplier_payment_evidence",
+    "generatedAt": "2026-12-03T15:19:43.022Z",
+    "executionMode": "deterministic_evidence_after_x402_verification",
+    "network": "eip155:10143",
+    "asset": "0x534b2f3A21130d7a60830c2Df862319e593943A3",
+    "facilitator": "https://x402-facilitator.molandak.org",
+    "amountAtomic": "1000",
+    "plan": {
+      "execution": "plan_only",
+      "paymentExecuted": false,
+      "x402SpendUsd": 0,
+      "supplier": {
+        "name": "Monad x402 distinct-payee smoke supplier",
+        "type": "software_vendor",
+        "country": "GB"
+      },
+      "payment": {
+        "amountUsd": 25,
+        "rail": "monad-x402-test"
+      },
+      "amountTier": "low",
+      "requiredEvidence": [
+        "sanctions_screening_match",
+        "corporate_registry_lookup",
+        "vendor_verify",
+        "adverse_media_or_counterparty_context"
+      ],
+      "decisionPolicy": {
+        "clear": "eligible_for_settlement_after_policy_and_spend_guards_pass",
+        "hit": "fail_closed_before_settlement",
+        "unknown": "hold_for_human_review"
+      },
+      "humanReviewRequired": false,
+      "nextSafeAction": "present this plan to an operator or explicitly approved paid execution flow; do not settle from this endpoint"
+    },
+    "evidenceHash": "057437f7b5887a3a1fd66185d9dc047c2a4a99173a7b8170bbcc32f89c8f2c4f"
+  }
+}

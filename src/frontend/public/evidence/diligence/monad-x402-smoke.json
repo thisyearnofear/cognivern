@@ -1,0 +1,21 @@
+{
+  "artifactType": "monad_x402_paid_evidence_smoke",
+  "generatedAt": "2026-12-03T15:12:20.677Z",
+  "disclaimer": "Local Monad testnet self-payment smoke evidence. It proves endpoint/payment wiring, not independent commercial settlement or supplier diligence quality.",
+  "payment": {
+    "success": true,
+    "payer": "0x688441bA6a6952c039E0836eDB5B46db090aBc3B",
+    "transaction": "0xc08b5ca9041bcb671ecbd54eec5b6317cf593b8d217775f5f7b187b4193c42e8",
+    "network": "eip155:10143"
+  },
+  "network": "eip155:10143",
+  "environment": "Monad testnet",
+  "asset": "0x534b2f3A21130d7a60830c2Df862319e593943A3",
+  "amountAtomic": "1000",
+  "amountUsd": "0.001",
+  "facilitator": "https://x402-facilitator.molandak.org",
+  "payerIsPayee": true,
+  "latencyMs": 865,
+  "endpoint": "POST /api/mcp/telegraph-verification/monad-x402/evidence",
+  "evidenceHash": "0a7b17683645d35cfe3d97178600ecda883fa0b7dcbb03a13b42d14861f7b9c8"
+}

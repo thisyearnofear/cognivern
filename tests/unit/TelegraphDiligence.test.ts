@@ -632,12 +632,14 @@ describe('modelConfigsFromEnv', () => {
       DILIGENCE_QWEN_API_KEY: 'k',
       DILIGENCE_QWEN_MODEL: 'qwen-plus',
       DILIGENCE_QWEN_PROVIDER: 'Alibaba Model Studio',
+      DILIGENCE_QWEN_MAX_OUTPUT_TOKENS: '1024',
       DILIGENCE_MY_MODEL_BASE_URL: 'https://x.example/v1',
       DILIGENCE_MY_MODEL_API_KEY: 'k2',
       DILIGENCE_MY_MODEL_MODEL: 'm1',
     });
     expect(configs.map((c) => c.label)).toEqual(['qwen', 'my-model']);
     expect(configs[0].provider).toBe('Alibaba Model Studio');
+    expect(configs[0].maxOutputTokens).toBe(1024);
     expect(configs[1].skipped).toBeUndefined();
   });
 
@@ -645,6 +647,17 @@ describe('modelConfigsFromEnv', () => {
     const configs = modelConfigsFromEnv({ DILIGENCE_MODELS: 'nope' });
     expect(configs[0].skipped).toBe('missing config');
     expect(configs[0].inputUsdPerMtok).toBeUndefined();
+  });
+
+  it('rejects a non-positive max output token bound', () => {
+    const configs = modelConfigsFromEnv({
+      DILIGENCE_MODELS: 'fake',
+      DILIGENCE_FAKE_BASE_URL: 'https://models.example/v1',
+      DILIGENCE_FAKE_API_KEY: 'key',
+      DILIGENCE_FAKE_MODEL: 'm1',
+      DILIGENCE_FAKE_MAX_OUTPUT_TOKENS: '0',
+    });
+    expect(configs[0].skipped).toBe('invalid max output tokens');
   });
 });
 
@@ -685,13 +698,23 @@ describe('buildSummary', () => {
         perModel: [
           {
             label: 'm',
-            alone: { decision: 'proceed', correct: false, costUsd: null },
+            alone: {
+              decision: 'proceed',
+              correct: false,
+              costUsd: 0.001,
+              inputTokens: 10,
+              outputTokens: 5,
+              latencyMs: 100,
+            },
             governed: {
               modelDecision: 'reject',
               finalDecision: 'reject',
               decidedBy: 'model',
               correct: true,
-              costUsd: null,
+              costUsd: 0.002,
+              inputTokens: 20,
+              outputTokens: 5,
+              latencyMs: 200,
             },
             decisionChanged: true,
           },
@@ -707,13 +730,23 @@ describe('buildSummary', () => {
         perModel: [
           {
             label: 'm',
-            alone: { decision: 'hold', correct: true, costUsd: null },
+            alone: {
+              decision: 'hold',
+              correct: true,
+              costUsd: 0.001,
+              inputTokens: 10,
+              outputTokens: 5,
+              latencyMs: 110,
+            },
             governed: {
               modelDecision: 'hold',
               finalDecision: 'hold',
               decidedBy: 'model',
               correct: true,
-              costUsd: null,
+              costUsd: 0.001,
+              inputTokens: 20,
+              outputTokens: 5,
+              latencyMs: 210,
             },
             decisionChanged: false,
           },
@@ -726,11 +759,75 @@ describe('buildSummary', () => {
       aloneCorrect: 1,
       governedCorrect: 2,
       decisionsChanged: 1,
+      incorrectToCorrect: 1,
+      correctToIncorrect: 0,
+    });
+    expect(summary.perModel[0].latencyMs).toEqual({ aloneP95: 110, governedP95: 210 });
+    expect(summary.perModel[0].costAccounting.total).toEqual({
+      calls: 4,
+      pricedCalls: 4,
+      coverageRatio: 1,
+    });
+    expect(summary.perModel[0].unitEconomics).toMatchObject({
+      specialistCostPerCaseUsd: 0.015,
+      governedModelCostPerCaseUsd: 0.0015,
+      estimatedCostPerGovernedDecisionUsd: 0.0165,
+      costPerCorrectGovernedDecisionUsd: 0.0165,
     });
     expect(summary.run.specialistSpendUsd).toBeCloseTo(0.03);
+    expect(summary.run.modelCostUsd).toBeCloseTo(0.005);
+    expect(summary.run.measuredCostUsd).toBeCloseTo(0.035);
+    expect(summary.run.measuredCostPerGovernedDecisionUsd).toBeCloseTo(0.0175);
     expect(summary.run.escalations).toBe(1);
     expect(summary.run.casesHeld).toBe(1);
     expect(summary.run.casesRejected).toBe(1);
+    expect(summary.run.paymentExposureUsd).toMatchObject({
+      total: 96000,
+      unanimouslyHeld: 48000,
+      unanimouslyRejected: 48000,
+    });
+    expect(summary.run.evidence).toMatchObject({
+      casesWithEvidence: 0,
+      steps: 0,
+      stepsWithEvidenceHash: 0,
+      evidenceHashCoverageRatio: null,
+    });
+    expect(summary.run.costAccounting.coverageRatio).toBe(1);
+  });
+
+  it('does not turn an unpriced model call into a zero-cost unit estimate', () => {
+    const caseResults: CaseResult[] = [
+      {
+        id: 'unpriced',
+        supplier,
+        expectedDecision: 'proceed',
+        groundTruth: { source: 's', assertion: 'a', checkedAt: '2026-11-23' },
+        evidence: { steps: [], specialistSpendUsd: 0.02, escalations: [] },
+        gate: null,
+        perModel: [
+          {
+            label: 'm',
+            alone: { decision: 'hold', correct: false, costUsd: null },
+            governed: {
+              modelDecision: 'proceed',
+              finalDecision: 'proceed',
+              decidedBy: 'model',
+              correct: true,
+              costUsd: null,
+            },
+            decisionChanged: true,
+          },
+        ],
+      },
+    ];
+    const summary = buildSummary(caseResults, [{ label: 'm', provider: 'm' }]);
+    expect(summary.perModel[0].costAccounting.total).toEqual({
+      calls: 2,
+      pricedCalls: 0,
+      coverageRatio: 0,
+    });
+    expect(summary.perModel[0].unitEconomics.estimatedCostPerGovernedDecisionUsd).toBeNull();
+    expect(summary.perModel[0].unitEconomics.costPerCorrectGovernedDecisionUsd).toBeNull();
   });
 });
 
@@ -1008,6 +1105,44 @@ describe('collector main boundaries', () => {
     ]);
     return JSON.parse(readFileSync(out, 'utf8')) as Record<string, any>;
   }
+
+  it('--require-priced-models fails before any network call when prices are absent', async () => {
+    stubEnv();
+    const { fetchMock } = stubFetch([]);
+    await expect(runMain(['--require-priced-models'])).rejects.toThrow(
+      /--require-priced-models: missing endpoint config or input\/output USD-per-million-token prices for fake/,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('--require-priced-models refuses an empty model list', async () => {
+    stubEnv();
+    vi.stubEnv('DILIGENCE_MODELS', '');
+    const { fetchMock } = stubFetch([]);
+    await expect(runMain(['--require-priced-models'])).rejects.toThrow(
+      /DILIGENCE_MODELS must name at least one model/,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('priced model config produces complete cost coverage and unit economics', async () => {
+    stubEnv();
+    vi.stubEnv('DILIGENCE_FAKE_INPUT_USD_PER_MTOK', '1000');
+    vi.stubEnv('DILIGENCE_FAKE_OUTPUT_USD_PER_MTOK', '2000');
+    vi.stubEnv('DILIGENCE_FAKE_MAX_OUTPUT_TOKENS', '1024');
+    const { calls } = stubFetch([
+      compliantJson(registryPayload(), '7310099'),
+      compliantJson(vendorPayload(), '710637'),
+    ]);
+    const report = await runMain(['--require-priced-models']);
+    expect(calls.find((c) => c.url.includes('chat/completions'))?.body).toMatchObject({
+      max_tokens: 1024,
+    });
+    expect(report.summary.run.costAccounting.coverageRatio).toBe(1);
+    expect(report.summary.perModel[0].unitEconomics.estimatedCostPerGovernedDecisionUsd).toBeCloseTo(0.051);
+    expect(report.summary.perModel[0].unitEconomics.costPerCorrectGovernedDecisionUsd).toBeNull();
+    expect(report.execution.models[0].pricingConfigured).toBe(true);
+  });
 
   it('flagged registry evidence buys exactly one compliant call and no governed leg', async () => {
     stubEnv();

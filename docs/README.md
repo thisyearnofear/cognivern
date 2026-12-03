@@ -41,6 +41,7 @@ commit it or copy its contents into public docs.
 - [FLARE.md](./FLARE.md) — confidential spend-policy evaluation in a Flare Compute Extension
 - [KEEPERHUB.md](./KEEPERHUB.md) — governed execution via KeeperHub keepers
 - [TELEGRAPH.md](./TELEGRAPH.md) — verified AI intelligence, confidence-gated, x402-paid
+- [TELEGRAPH_COMMERCIALIZATION.md](./TELEGRAPH_COMMERCIALIZATION.md) — plan for turning Telegraph decision assurance into paid commercial evidence
 - [HYDRADB.md](./HYDRADB.md) — derived evidence/context graph
 - [GOVERNANCE_PROOFS.md](./GOVERNANCE_PROOFS.md) — append-only proof anchors on 0G and X Layer
 - [DYNAMIC.md](./DYNAMIC.md) — MPC server wallets

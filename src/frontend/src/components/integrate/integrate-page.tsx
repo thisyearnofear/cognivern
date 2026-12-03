@@ -609,6 +609,14 @@ export function IntegratePage() {
                 as /api/governance/evaluate but returns an MCP tool result
                 envelope.
               </li>
+              <li>
+                <code className="bg-blue-100 dark:bg-blue-900 px-1 rounded">/api/mcp/telegraph-verification</code>{" "}
+                — Discovery manifest for deterministic Telegraph verification
+                tools. POST to <code>/api/mcp/telegraph-verification/&lt;tool&gt;</code>{" "}
+                for local model-outcome comparison, cost-per-verified-answer,
+                evidence hashing, or a non-executing payment-screening plan.
+                These tools never purchase intelligence or settle payment.
+              </li>
             </ul>
           </div>
 

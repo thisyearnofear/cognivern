@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import fixture from "./fixtures/diligence-report.sample.json";
 import { parsePublicDiligenceReport } from "@/lib/diligence-report";
 
 /**
- * Guards the worked example linked from /telegraph: the page tells a
- * first-time operator that the fictional supplier Northwind was held because
- * purchased evidence was low-confidence, and deep-links into the governed
- * view of case 2 for model "groq". If the shipped public report changes,
- * update the telegraph copy instead of weakening this test.
+ * Guards the final worked example linked from /telegraph. November 30
+ * deliberately replaced the earlier four-case iteration with the final
+ * policy-complete one-case artifact; the older multi-case file remains only
+ * as supplier-diligence-20261124.json. Do not overwrite this final artifact
+ * when adding commercial reports — publish new evidence under a new id.
  */
 const publicReport = parsePublicDiligenceReport(
   JSON.parse(
@@ -21,27 +20,37 @@ const publicReport = parsePublicDiligenceReport(
 );
 if (!publicReport) throw new Error("public supplier-diligence report must parse");
 
-describe("supplier-diligence worked example", () => {
-  it("keeps the synthetic fixture case order (index 2 = unregistered-supplier)", () => {
-    const report = parsePublicDiligenceReport(fixture);
-    expect(report?.cases[2].id).toBe("unregistered-supplier");
+describe("supplier-diligence final worked example", () => {
+  it("is the registered-clear Siemens case with two purchased evidence steps", () => {
+    expect(publicReport.cases).toHaveLength(1);
+    const siemens = publicReport.cases[0];
+    expect(siemens.id).toBe("registered-clear");
+    expect(siemens.supplier.name).toBe("Siemens Aktiengesellschaft");
+    expect(siemens.expectedDecision).toBe("proceed");
+    expect(siemens.evidence.steps).toHaveLength(2);
+    expect(siemens.evidence.specialistSpendUsd).toBeCloseTo(0.04);
+    expect(siemens.evidence.steps.every((step) => step.evidenceHash)).toBe(true);
   });
 
-  it("public report case 2 is the unregistered supplier held on low-confidence evidence", () => {
-    const northwind = publicReport.cases[2];
-    expect(northwind.id).toBe("unregistered-supplier");
-    expect(northwind.gate?.decision).toBe("hold");
-    expect(northwind.gate?.reasons).toContain("low_confidence_evidence");
+  it("qwen alone held; governed evidence produced the correct proceed decision", () => {
+    const siemens = publicReport.cases[0];
+    const qwen = siemens.perModel.find((m) => m.label === "qwen");
+    expect(qwen).toBeDefined();
+    expect(qwen!.alone?.decision).toBe("hold");
+    expect(qwen!.alone?.correct).toBe(false);
+    expect(qwen!.governed?.finalDecision).toBe("proceed");
+    expect(qwen!.governed?.correct).toBe(true);
+    expect(qwen!.governed?.decidedBy).toBe("model");
+    expect(qwen!.decisionChanged).toBe(true);
   });
 
-  it("groq alone recommended proceeding; governed review held", () => {
-    const northwind = publicReport.cases[2];
-    const groq = northwind.perModel.find((m) => m.label === "groq");
-    expect(groq).toBeDefined();
-    expect(groq!.alone?.decision).toBe("proceed");
-    expect(groq!.alone?.correct).toBe(false);
-    expect(groq!.governed?.finalDecision).toBe("hold");
-    expect(groq!.governed?.decidedBy).toBe("review_hold");
-    expect(groq!.decisionChanged).toBe(true);
+  it("all three governed model rows proceed on the final artifact", () => {
+    const siemens = publicReport.cases[0];
+    for (const label of ["qwen", "gemini", "groq"]) {
+      const row = siemens.perModel.find((m) => m.label === label);
+      expect(row, label).toBeDefined();
+      expect(row!.governed?.finalDecision).toBe("proceed");
+      expect(row!.governed?.correct).toBe(true);
+    }
   });
 });

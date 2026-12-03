@@ -39,6 +39,7 @@
  *                                     (default: the label)
  *     DILIGENCE_<L>_INPUT_USD_PER_MTOK  optional; without prices costUsd is null
  *     DILIGENCE_<L>_OUTPUT_USD_PER_MTOK optional
+ *     DILIGENCE_<L>_MAX_OUTPUT_TOKENS   optional max_tokens cost-control bound
  *     DILIGENCE_<L>_GATEWAY_KEY         optional cvk_ key; when set the governed
  *                                     synthesis call routes through the
  *                                     Cognivern gateway (/v1/chat/completions)
@@ -61,6 +62,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { config as loadDotenv } from 'dotenv';
 import { sha256CanonicalJson } from '../../../src/backend/services/telegraph/stableJson.js';
 import {
   payloadRiskSignals,
@@ -68,6 +70,9 @@ import {
 } from '../../../src/backend/services/telegraph/SupplierPaymentEvidence.js';
 
 export { payloadRiskSignals };
+
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) loadDotenv();
 
 const API = (process.env.COGNIVERN_API ?? 'https://api.cognivern.persidian.com').replace(/\/$/, '');
 const DEFAULT_CASES = path.join(
@@ -193,6 +198,7 @@ export interface ModelConfig {
   gatewayKey?: string;
   inputUsdPerMtok?: number;
   outputUsdPerMtok?: number;
+  maxOutputTokens?: number;
   skipped?: string;
 }
 
@@ -442,9 +448,15 @@ export function modelConfigsFromEnv(env: Record<string, string | undefined>): Mo
       gatewayKey: env[`${prefix}_GATEWAY_KEY`] || undefined,
       inputUsdPerMtok: numberEnv(env[`${prefix}_INPUT_USD_PER_MTOK`]),
       outputUsdPerMtok: numberEnv(env[`${prefix}_OUTPUT_USD_PER_MTOK`]),
+      maxOutputTokens: numberEnv(env[`${prefix}_MAX_OUTPUT_TOKENS`]),
     };
     if (!config.baseUrl || !config.apiKey || !config.model) {
       config.skipped = 'missing config';
+    } else if (
+      config.maxOutputTokens !== undefined &&
+      (!Number.isInteger(config.maxOutputTokens) || config.maxOutputTokens <= 0)
+    ) {
+      config.skipped = 'invalid max output tokens';
     }
     return config;
   });
@@ -455,11 +467,11 @@ function modelCostUsd(
   usage: { prompt_tokens?: number; completion_tokens?: number } | undefined,
 ): number | null {
   if (!usage) return null;
-  if (config.inputUsdPerMtok === undefined && config.outputUsdPerMtok === undefined) {
+  if (config.inputUsdPerMtok === undefined || config.outputUsdPerMtok === undefined) {
     return null;
   }
-  const input = ((usage.prompt_tokens ?? 0) * (config.inputUsdPerMtok ?? 0)) / 1_000_000;
-  const output = ((usage.completion_tokens ?? 0) * (config.outputUsdPerMtok ?? 0)) / 1_000_000;
+  const input = ((usage.prompt_tokens ?? 0) * config.inputUsdPerMtok) / 1_000_000;
+  const output = ((usage.completion_tokens ?? 0) * config.outputUsdPerMtok) / 1_000_000;
   return input + output;
 }
 
@@ -753,6 +765,7 @@ async function callModel(
     model: config.model,
     temperature: 0,
     messages: modelMessages(userPrompt),
+    ...(config.maxOutputTokens !== undefined ? { max_tokens: config.maxOutputTokens } : {}),
   });
   try {
     const res = viaGateway
@@ -849,6 +862,7 @@ interface CliOptions {
   maxSpendUsd: number;
   maxGovernedInputBytes: number;
   mandateId: string;
+  requirePricedModels: boolean;
   dryRun: boolean;
   help: boolean;
 }
@@ -860,6 +874,7 @@ function parseArgs(argv: string[]): CliOptions {
     maxGovernedInputBytes: DEFAULT_MAX_GOVERNED_INPUT_BYTES,
     mandateId: process.env.DILIGENCE_MANDATE_ID ?? DEFAULT_MANDATE_ID,
     reportId: 'supplier-diligence',
+    requirePricedModels: false,
     dryRun: false,
     help: false,
   };
@@ -882,6 +897,7 @@ function parseArgs(argv: string[]): CliOptions {
     else if (arg === '--mandate-id') options.mandateId = argv[++i];
     else if (arg === '--report-id') options.reportId = argv[++i];
     else if (arg === '--public-out') options.publicOut = argv[++i];
+    else if (arg === '--require-priced-models') options.requirePricedModels = true;
     else if (arg === '--settlement-payee' || arg === '--settlement-amount-usd')
       throw new Error(
         'Supplier payment is disabled in the diligence collector. Collect evidence first; use the offline supplier authorization rehearsal.',
@@ -910,6 +926,11 @@ Options:
   --mandate-id <id>     Mandate id on paid calls (default ${DEFAULT_MANDATE_ID})
   --report-id <id>      Public report id (default supplier-diligence)
   --public-out <path>   Write the redacted public report JSON
+  --require-priced-models
+                        Refuse to run unless every listed model has complete
+                        endpoint config and input/output USD-per-million-token
+                        prices. Use this for commercial evidence runs so a paid
+                        rehearsal cannot silently produce unpriced model costs.
   --dry-run             Validate fixture and print planned request bodies
 `);
 }
@@ -962,40 +983,228 @@ export interface CaseResult {
   perModel: PerModelResult[];
 }
 
+function percentile95(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.ceil(sorted.length * 0.95) - 1];
+}
+
+function ratio(numerator: number, denominator: number): number | null {
+  return denominator > 0 ? numerator / denominator : null;
+}
+
+function observedModelCall(call: {
+  inputTokens?: number;
+  outputTokens?: number;
+  costUsd: number | null;
+  responseHash?: string;
+  error?: string;
+  attempted?: boolean;
+}): boolean {
+  return (
+    call.attempted === true ||
+    call.inputTokens !== undefined ||
+    call.outputTokens !== undefined ||
+    call.costUsd !== null ||
+    call.responseHash !== undefined ||
+    call.error !== undefined
+  );
+}
+
+function costCoverage<T extends {
+  inputTokens?: number;
+  outputTokens?: number;
+  costUsd: number | null;
+  responseHash?: string;
+  error?: string;
+  attempted?: boolean;
+}>(calls: T[]) {
+  const observed = calls.filter(observedModelCall);
+  const priced = observed.filter((call) => call.costUsd !== null);
+  return {
+    calls: observed.length,
+    pricedCalls: priced.length,
+    coverageRatio: ratio(priced.length, observed.length),
+  };
+}
+
+/**
+ * Commercial and correctness rollup for one report. Decision changes are
+ * directional because "changed" is only valuable when an incorrect baseline
+ * becomes correct; a correct baseline becoming incorrect is a regression and
+ * must never be hidden inside the same count.
+ */
 export function buildSummary(caseResults: CaseResult[], models: ModelConfig[]) {
   const perModel = models.map((config) => {
-    const rows = caseResults.flatMap((c) => c.perModel.filter((r) => r.label === config.label));
-    const ran = rows.filter((r) => !r.alone.skipped);
+    const rowsWithCase = caseResults.flatMap((caseResult) =>
+      caseResult.perModel
+        .filter((r) => r.label === config.label)
+        .map((row) => ({ caseResult, row })),
+    );
+    const ranEntries = rowsWithCase.filter(({ row }) => !row.alone.skipped);
+    const ran = ranEntries.map(({ row }) => row);
+    const aloneCost = costCoverage(
+      ran.map((r) => ({ ...r.alone, attempted: true })),
+    );
+    const governedCost = costCoverage(
+      ran.map((r) => ({
+        ...r.governed,
+        attempted: r.governed.modelDecision !== null || r.governed.error !== undefined,
+      })),
+    );
+    const governedCorrect = ran.filter((r) => r.governed.correct === true).length;
+    const relevantSpecialistSpendUsd = ranEntries.reduce(
+      (sum, { caseResult }) => sum + caseResult.evidence.specialistSpendUsd,
+      0,
+    );
+    const governedModelCostUsd = ran.reduce((sum, r) => sum + (r.governed.costUsd ?? 0), 0);
+    const governedCostFullyPriced =
+      governedCost.calls === 0 || governedCost.coverageRatio === 1;
+    const specialistCostPerCaseUsd = ratio(relevantSpecialistSpendUsd, ran.length);
+    const governedModelCostPerCaseUsd = governedCostFullyPriced
+      ? ratio(governedModelCostUsd, ran.length)
+      : null;
     return {
       label: config.label,
       casesRun: ran.length,
       aloneCorrect: ran.filter((r) => r.alone.correct === true).length,
-      governedCorrect: ran.filter((r) => r.governed.correct === true).length,
+      governedCorrect,
       decisionsChanged: ran.filter((r) => r.decisionChanged).length,
+      incorrectToCorrect: ran.filter(
+        (r) => r.alone.correct === false && r.governed.correct === true,
+      ).length,
+      correctToIncorrect: ran.filter(
+        (r) => r.alone.correct === true && r.governed.correct === false,
+      ).length,
+      aloneErroredOrUnparseable: ran.filter(
+        (r) => r.alone.error !== undefined || r.alone.decision === 'unparseable',
+      ).length,
+      governedErroredOrUnparseable: ran.filter(
+        (r) => r.governed.error !== undefined || r.governed.modelDecision === 'unparseable',
+      ).length,
+      latencyMs: {
+        aloneP95: percentile95(
+          ran.flatMap((r) => (typeof r.alone.latencyMs === 'number' ? [r.alone.latencyMs] : [])),
+        ),
+        governedP95: percentile95(
+          ran.flatMap((r) => (typeof r.governed.latencyMs === 'number' ? [r.governed.latencyMs] : [])),
+        ),
+      },
       modelCostUsd: {
         alone: ran.reduce((sum, r) => sum + (r.alone.costUsd ?? 0), 0),
-        governed: ran.reduce((sum, r) => sum + (r.governed.costUsd ?? 0), 0),
+        governed: governedModelCostUsd,
+      },
+      unitEconomics: {
+        specialistCostPerCaseUsd,
+        governedModelCostPerCaseUsd,
+        estimatedCostPerGovernedDecisionUsd:
+          specialistCostPerCaseUsd !== null && governedModelCostPerCaseUsd !== null
+            ? specialistCostPerCaseUsd + governedModelCostPerCaseUsd
+            : null,
+        costPerCorrectGovernedDecisionUsd:
+          governedCorrect > 0 && governedCostFullyPriced
+            ? (relevantSpecialistSpendUsd + governedModelCostUsd) / governedCorrect
+            : null,
+      },
+      costAccounting: {
+        alone: aloneCost,
+        governed: governedCost,
+        total: {
+          calls: aloneCost.calls + governedCost.calls,
+          pricedCalls: aloneCost.pricedCalls + governedCost.pricedCalls,
+          coverageRatio: ratio(
+            aloneCost.pricedCalls + governedCost.pricedCalls,
+            aloneCost.calls + governedCost.calls,
+          ),
+        },
       },
     };
   });
   const decided = (c: CaseResult) => c.perModel.map((r) => r.governed.finalDecision);
+  const unanimous = (c: CaseResult, decision: Decision) =>
+    decided(c).length > 0 && decided(c).every((d) => d === decision);
+  const undecided = (c: CaseResult) => decided(c).length === 0;
+  const mixed = (c: CaseResult) =>
+    !undecided(c) && !unanimous(c, 'proceed') && !unanimous(c, 'hold') && !unanimous(c, 'reject');
+  const exposureFor = (predicate: (c: CaseResult) => boolean) =>
+    caseResults.filter(predicate).reduce((sum, c) => sum + c.supplier.paymentUsd, 0);
+  const specialistSpendUsd = caseResults.reduce((sum, c) => sum + c.evidence.specialistSpendUsd, 0);
+  const evidenceSteps = caseResults.reduce((sum, c) => sum + c.evidence.steps.length, 0);
+  const evidenceStepsWithHash = caseResults.reduce(
+    (sum, c) => sum + c.evidence.steps.filter((step) => typeof step.evidenceHash === 'string').length,
+    0,
+  );
+  const governedDecisionCount = caseResults.reduce((sum, c) => sum + c.perModel.length, 0);
+  const modelCostUsd = perModel.reduce(
+    (sum, model) => sum + model.modelCostUsd.alone + model.modelCostUsd.governed,
+    0,
+  );
+  const costCalls = perModel.reduce((sum, model) => sum + model.costAccounting.total.calls, 0);
+  const pricedCostCalls = perModel.reduce(
+    (sum, model) => sum + model.costAccounting.total.pricedCalls,
+    0,
+  );
   return {
     perModel,
     run: {
-      specialistSpendUsd: caseResults.reduce((sum, c) => sum + c.evidence.specialistSpendUsd, 0),
+      specialistSpendUsd,
+      modelCostUsd,
+      measuredCostUsd: specialistSpendUsd + modelCostUsd,
+      measuredCostPerGovernedDecisionUsd: ratio(
+        specialistSpendUsd + modelCostUsd,
+        governedDecisionCount,
+      ),
+      specialistCostPerCaseUsd: ratio(specialistSpendUsd, caseResults.length),
       escalations: caseResults.reduce((sum, c) => sum + c.evidence.escalations.length, 0),
-      casesHeld: caseResults.filter(
-        (c) => decided(c).length > 0 && decided(c).every((d) => d === 'hold'),
-      ).length,
-      casesRejected: caseResults.filter(
-        (c) => decided(c).length > 0 && decided(c).every((d) => d === 'reject'),
-      ).length,
+      casesProceeded: caseResults.filter((c) => unanimous(c, 'proceed')).length,
+      casesHeld: caseResults.filter((c) => unanimous(c, 'hold')).length,
+      casesRejected: caseResults.filter((c) => unanimous(c, 'reject')).length,
+      casesMixed: caseResults.filter(mixed).length,
+      casesUndecided: caseResults.filter(undecided).length,
+      paymentExposureUsd: {
+        total: exposureFor(() => true),
+        unanimouslyProceeded: exposureFor((c) => unanimous(c, 'proceed')),
+        unanimouslyHeld: exposureFor((c) => unanimous(c, 'hold')),
+        unanimouslyRejected: exposureFor((c) => unanimous(c, 'reject')),
+        mixed: exposureFor(mixed),
+        undecided: exposureFor(undecided),
+      },
+      evidence: {
+        casesWithEvidence: caseResults.filter((c) => c.evidence.steps.length > 0).length,
+        steps: evidenceSteps,
+        stepsWithEvidenceHash: evidenceStepsWithHash,
+        evidenceHashCoverageRatio: ratio(evidenceStepsWithHash, evidenceSteps),
+        parentPurchases: caseResults.reduce(
+          (sum, c) => sum + c.evidence.steps.filter((step) => step.parentPurchased === true).length,
+          0,
+        ),
+      },
+      costAccounting: {
+        calls: costCalls,
+        pricedCalls: pricedCostCalls,
+        coverageRatio: ratio(pricedCostCalls, costCalls),
+      },
     },
   };
 }
 
 function money(value: number | null | undefined): string {
-  return typeof value === 'number' ? `$${value.toFixed(4)}` : '—';
+  if (typeof value !== 'number') return '—';
+  if (Math.abs(value) >= 1000) {
+    return `$${value.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  }
+  return `$${value.toFixed(4)}`;
+}
+
+function percent(value: number | null | undefined): string {
+  return typeof value === 'number' ? `${(value * 100).toFixed(1)}%` : '—';
+}
+
+function milliseconds(value: number | null | undefined): string {
+  return typeof value === 'number' ? `${Math.round(value)}ms` : '—';
 }
 
 /**
@@ -1019,6 +1228,8 @@ export function honestyBounds(caseCount: number): string[] {
     'Screening verdicts are paid miner assertions, not independent ground truth; ground truth lives in the fixture.',
     'Expected decisions follow the declared fixture policy, not legal advice.',
     'A hold can come from the compliance review path or from the confidence gate holding low-confidence purchased evidence; both land in the approval inbox.',
+    'Specialist evidence is purchased once per case and reused across comparison models; benchmark-level cost-per-decision therefore measures the comparison design. Per-model estimated unit cost combines the same specialist evidence cost with that model\'s governed inference cost, but still excludes production retrieval, compliance operations, and human-review labor.',
+    'A null model cost means token pricing was not configured or the provider did not return usage; it is not evidence of zero cost.',
     `${caseCount} cases are evidence of the mechanism, not broad coverage of supplier risk.`,
   ];
 }
@@ -1048,6 +1259,7 @@ export function toPublicReport(
       provider: string;
       model: string | null;
       route: string;
+      pricingConfigured?: boolean;
       skipped?: string;
     }>;
   };
@@ -1071,6 +1283,7 @@ export function toPublicReport(
       provider: m.provider,
       model: m.model,
       route: m.route,
+      pricingConfigured: m.pricingConfigured === true,
       ...(m.skipped ? { skipped: m.skipped } : {}),
     })),
     cases: report.cases.map((c) => ({
@@ -1184,7 +1397,7 @@ export function toMarkdown(report: {
     mandateId: string;
     spendCapUsd: number;
     casesFileHash: string;
-    models: Array<{ label: string; route?: string }>;
+    models: Array<{ label: string; route?: string; pricingConfigured?: boolean }>;
   };
   const lines = [
     '# Supplier onboarding diligence report',
@@ -1192,7 +1405,7 @@ export function toMarkdown(report: {
     `Started: ${exec.startedAt}`,
     `API: ${exec.api} | dry run: ${exec.dryRun} | mandate: ${exec.mandateId}`,
     `Specialist spend cap: ${money(exec.spendCapUsd)} | cases file: ${exec.casesFileHash}`,
-    `Models: ${exec.models.map((m) => `${m.label}${m.route ? ` (${m.route})` : ''}`).join(', ') || 'none configured'}`,
+    `Models: ${exec.models.map((m) => `${m.label}${m.route ? ` (${m.route})` : ''}${m.pricingConfigured === false ? ' — unpriced' : ''}`).join(', ') || 'none configured'}`,
     '',
     '## Decisions',
     '',
@@ -1224,13 +1437,21 @@ export function toMarkdown(report: {
         : []),
     ]),
     '',
+    '## Commercial evidence roll-up',
+    '',
+    `- Fixture payment exposure controlled: ${money(report.summary.run.paymentExposureUsd.total)} total; proceed ${money(report.summary.run.paymentExposureUsd.unanimouslyProceeded)}, held ${money(report.summary.run.paymentExposureUsd.unanimouslyHeld)}, rejected ${money(report.summary.run.paymentExposureUsd.unanimouslyRejected)}, mixed ${money(report.summary.run.paymentExposureUsd.mixed)}, undecided ${money(report.summary.run.paymentExposureUsd.undecided)}. This is controlled exposure, not a prevented-loss claim.`,
+    `- Evidence coverage: ${report.summary.run.evidence.stepsWithEvidenceHash}/${report.summary.run.evidence.steps} steps with evidence hashes (${percent(report.summary.run.evidence.evidenceHashCoverageRatio)}); parent purchases completed: ${report.summary.run.evidence.parentPurchases}.`,
+    `- Measured benchmark cost: specialist ${money(report.summary.run.specialistSpendUsd)} + model ${money(report.summary.run.modelCostUsd)} = ${money(report.summary.run.measuredCostUsd)}; specialist cost per supplier case ${money(report.summary.run.specialistCostPerCaseUsd)}; benchmark cost per governed model decision ${money(report.summary.run.measuredCostPerGovernedDecisionUsd)}.`,
+    `- Model cost accounting coverage: ${report.summary.run.costAccounting.pricedCalls}/${report.summary.run.costAccounting.calls} observed calls priced (${percent(report.summary.run.costAccounting.coverageRatio)}).`,
+    `- Case outcomes: proceed ${report.summary.run.casesProceeded}, hold ${report.summary.run.casesHeld}, reject ${report.summary.run.casesRejected}, mixed ${report.summary.run.casesMixed}, undecided ${report.summary.run.casesUndecided}; escalations ${report.summary.run.escalations}.`,
+    '',
     '## Summary',
     '',
-    '| Model | Cases | Alone correct | Governed correct | Decisions changed | Alone $ | Governed $ |',
-    '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
+    '| Model | Cases | Alone correct | Governed correct | Incorrect→correct | Correct→incorrect | Changed | Cost coverage | Alone p95 | Governed p95 | Est. unit cost | Cost / correct | Alone $ | Governed $ |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     ...report.summary.perModel.map(
       (m) =>
-        `| ${m.label} | ${m.casesRun} | ${m.aloneCorrect} | ${m.governedCorrect} | ${m.decisionsChanged} | ${money(m.modelCostUsd.alone)} | ${money(m.modelCostUsd.governed)} |`,
+        `| ${m.label} | ${m.casesRun} | ${m.aloneCorrect} | ${m.governedCorrect} | ${m.incorrectToCorrect} | ${m.correctToIncorrect} | ${m.decisionsChanged} | ${percent(m.costAccounting.total.coverageRatio)} | ${milliseconds(m.latencyMs.aloneP95)} | ${milliseconds(m.latencyMs.governedP95)} | ${money(m.unitEconomics.estimatedCostPerGovernedDecisionUsd)} | ${money(m.unitEconomics.costPerCorrectGovernedDecisionUsd)} | ${money(m.modelCostUsd.alone)} | ${money(m.modelCostUsd.governed)} |`,
     ),
     '',
     `Specialist spend: ${money(report.summary.run.specialistSpendUsd)} | escalations: ${report.summary.run.escalations} | held: ${report.summary.run.casesHeld} | rejected: ${report.summary.run.casesRejected}`,
@@ -1259,6 +1480,24 @@ export async function main(argv: string[] = process.argv.slice(2)) {
   if (options.only) cases = cases.filter((item) => options.only!.has(item.id));
 
   const models = modelConfigsFromEnv(process.env);
+  if (options.requirePricedModels) {
+    if (models.length === 0) {
+      throw new Error('--require-priced-models: DILIGENCE_MODELS must name at least one model');
+    }
+    const unpriced = models.filter(
+      (config) =>
+        config.skipped ||
+        config.inputUsdPerMtok === undefined ||
+        config.outputUsdPerMtok === undefined,
+    );
+    if (unpriced.length > 0) {
+      throw new Error(
+        `--require-priced-models: missing endpoint config or input/output USD-per-million-token prices for ${unpriced
+          .map((config) => config.label)
+          .join(', ')}`,
+      );
+    }
+  }
   const spend = new SpendTracker(options.maxSpendUsd);
 
   if (!options.dryRun && !process.env.COGNIVERN_TOKEN && !process.env.COGNIVERN_API_KEY) {
@@ -1426,6 +1665,8 @@ export async function main(argv: string[] = process.argv.slice(2)) {
         provider: config.provider,
         model: config.model ?? null,
         route: config.gatewayKey ? 'gateway' : 'direct',
+        pricingConfigured:
+          config.inputUsdPerMtok !== undefined && config.outputUsdPerMtok !== undefined,
         ...(config.skipped ? { skipped: config.skipped } : {}),
       })),
       evaluatorMinersUsed: false,
@@ -1455,7 +1696,6 @@ export async function main(argv: string[] = process.argv.slice(2)) {
   if (options.publicOut) console.log(`Wrote public report: ${options.publicOut}`);
 }
 
-const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   main().catch((error) => {
     console.error(error instanceof Error ? error.message : error);

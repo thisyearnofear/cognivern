@@ -111,7 +111,11 @@ export interface ProviderSummary {
   errors: number;
   totalCostUsd: number;
   paidCalls: number;
+  costCoverage: number | null;
+  costPerPassedCaseUsd: number | null;
+  firstPassSuccessRate: number | null;
   avgLatencyMs: number | null;
+  p95LatencyMs: number | null;
   hitPrecision: number | null;
   hitRecall: number | null;
   falsePositives: number;
@@ -441,6 +445,12 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function percentile(values: number[], fraction: number): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.max(0, Math.ceil(sorted.length * fraction) - 1)];
+}
+
 export function summarizeProvider(
   provider: string,
   results: ProviderResult[],
@@ -480,6 +490,7 @@ export function summarizeProvider(
     }
   }
 
+  const totalCostUsd = costs.reduce((sum, value) => sum + value, 0);
   return {
     provider,
     planned: results.length,
@@ -488,10 +499,14 @@ export function summarizeProvider(
     failed,
     skipped: results.filter((result) => result.skipped).length,
     errors,
-    totalCostUsd: costs.reduce((sum, value) => sum + value, 0),
+    totalCostUsd,
     paidCalls: costs.filter((value) => value > 0).length,
+    costCoverage: executed.length > 0 ? costs.length / executed.length : null,
+    costPerPassedCaseUsd: passed > 0 ? totalCostUsd / passed : null,
+    firstPassSuccessRate: executed.length > 0 ? passed / executed.length : null,
     avgLatencyMs:
       latencies.length > 0 ? latencies.reduce((a, b) => a + b, 0) / latencies.length : null,
+    p95LatencyMs: percentile(latencies, 0.95),
     hitPrecision:
       truePositives + falsePositives > 0 ? truePositives / (truePositives + falsePositives) : null,
     hitRecall:
@@ -529,6 +544,12 @@ export function buildBenchmarkReport(input: {
       dryRun: input.dryRun,
       independentGroundTruth: true,
       evaluatorMinersUsed: false,
+      environment: 'testnet/devnet rehearsal unless independently evidenced otherwise',
+      baselineProvider: process.env.BENCHMARK_PROVIDER ?? null,
+      baselineBaseUrl:
+        process.env.BENCHMARK_BASE_URL ?? process.env.OPENAI_COMPAT_BASE_URL ?? null,
+      baselineInputUsdPerMTok: numberOrUndefined(process.env.BASELINE_INPUT_USD_PER_MTOK) ?? null,
+      baselineOutputUsdPerMTok: numberOrUndefined(process.env.BASELINE_OUTPUT_USD_PER_MTOK) ?? null,
     },
     summaries: providers.map((provider) => summarizeProvider(provider, input.results, casesById)),
     cases: input.suite.cases.map((item) => ({
@@ -563,11 +584,11 @@ export function toMarkdown(report: ReturnType<typeof buildBenchmarkReport>): str
     '',
     '## Provider summary',
     '',
-    '| Provider | Planned | Executed | Passed | Failed | Errors | Spend | Paid calls | Avg latency | Hit precision | Hit recall | FP | FN | Review | Unknown |',
-    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+    '| Provider | Planned | Executed | Passed | Failed | Errors | Spend | Paid calls | Cost coverage | Cost/pass | First-pass | Avg latency | p95 latency | Hit precision | Hit recall | FP | FN | Review | Unknown |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     ...report.summaries.map(
       (s) =>
-        `| ${s.provider} | ${s.planned} | ${s.executed} | ${s.passed} | ${s.failed} | ${s.errors} | ${money(s.totalCostUsd)} | ${s.paidCalls} | ${s.avgLatencyMs === null ? '—' : `${Math.round(s.avgLatencyMs)}ms`} | ${pct(s.hitPrecision)} | ${pct(s.hitRecall)} | ${s.falsePositives} | ${s.falseNegatives} | ${pct(s.reviewRate)} | ${pct(s.unknownRate)} |`,
+        `| ${s.provider} | ${s.planned} | ${s.executed} | ${s.passed} | ${s.failed} | ${s.errors} | ${money(s.totalCostUsd)} | ${s.paidCalls} | ${pct(s.costCoverage)} | ${s.costPerPassedCaseUsd === null ? '—' : money(s.costPerPassedCaseUsd)} | ${pct(s.firstPassSuccessRate)} | ${s.avgLatencyMs === null ? '—' : `${Math.round(s.avgLatencyMs)}ms`} | ${s.p95LatencyMs === null ? '—' : `${Math.round(s.p95LatencyMs)}ms`} | ${pct(s.hitPrecision)} | ${pct(s.hitRecall)} | ${s.falsePositives} | ${s.falseNegatives} | ${pct(s.reviewRate)} | ${pct(s.unknownRate)} |`,
     ),
     '',
     '## Case results',
