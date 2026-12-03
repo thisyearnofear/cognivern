@@ -52,7 +52,7 @@ Public accessibility was checked on December 3 at approximately 22:50 UTC:
 `/evidence/telegraph-s2-final-manifest.json`, the fresh Siemens chain artifact,
 and the approved Monad assurance artifact all returned HTTP 200. The three
 fetched evidence hashes matched the pinned SHA-256 values exactly. Keep these
-routes and artifacts accessible through judging. The `/telegraph` page also rendered the `Season II manifest` link in the served HTML. The manifest was revised again at 23:49 UTC to add the Gemini retry supplement; recheck the new pinned hash after deployment.
+routes and artifacts accessible through judging. The `/telegraph` page also rendered the `Season II manifest` link in the served HTML. After the 23:49 UTC manifest revision, a cache-busted public recheck at approximately 23:54 UTC returned HTTP 200 and exact hash matches for the final manifest, Gemini retry supplement, fresh Siemens chain, and approved Monad assurance artifact; `/supplier-assurance` rendered the retry-supplement link.
 
 ### Commercial strengthening completed inside the extension window
 
