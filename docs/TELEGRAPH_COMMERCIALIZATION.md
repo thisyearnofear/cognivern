@@ -4,6 +4,10 @@
 > commercial product. This is not a submission document; it is the operating
 > plan for what we build, measure, and sell next.
 
+Buyer-facing packaging: [`TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md`](./TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md)
+and the public `/supplier-assurance` evidence page. Outreach interview material is
+local working material, not committed operating truth.
+
 ## Commercial thesis
 
 Customers do not pay for another model call or another intelligence API. They

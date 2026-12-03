@@ -42,6 +42,7 @@ commit it or copy its contents into public docs.
 - [KEEPERHUB.md](./KEEPERHUB.md) — governed execution via KeeperHub keepers
 - [TELEGRAPH.md](./TELEGRAPH.md) — verified AI intelligence, confidence-gated, x402-paid
 - [TELEGRAPH_COMMERCIALIZATION.md](./TELEGRAPH_COMMERCIALIZATION.md) — plan for turning Telegraph decision assurance into paid commercial evidence
+- [TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md](./TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md) — buyer-facing Supplier Payment Assurance evidence brief and design-partner evaluation frame
 - [HYDRADB.md](./HYDRADB.md) — derived evidence/context graph
 - [GOVERNANCE_PROOFS.md](./GOVERNANCE_PROOFS.md) — append-only proof anchors on 0G and X Layer
 - [DYNAMIC.md](./DYNAMIC.md) — MPC server wallets

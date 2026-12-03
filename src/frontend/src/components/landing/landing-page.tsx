@@ -111,6 +111,9 @@ export function LandingPage() {
           <a href="#api" className="transition-colors hover:text-foreground">
             API
           </a>
+          <Link href="/supplier-assurance" className="transition-colors hover:text-foreground">
+            Assurance
+          </Link>
           <Link href="/verify" className="transition-colors hover:text-foreground">
             Verify
           </Link>
