@@ -76,6 +76,10 @@ routes and artifacts accessible through judging. The `/telegraph` page also rend
   legacy lineage as a separate approved historical profile. Optional registry
   cross-check capability boundaries are no longer confused with upstream source
   outages.
+- **Open-model collector hardening:** transient provider/network failures now
+  support opt-in bounded retries and publish safe attempt/error-kind metadata.
+  The default remains one attempt so ambiguous paid model calls are not
+  duplicated silently.
 - **Evidence-authenticity verification:** `verify_evidence_authenticity` now
   distinguishes caller-supplied shape, unsigned hash-linked evidence, signed
   evidence with an untrusted signer, and trusted signed CRE artifacts. The

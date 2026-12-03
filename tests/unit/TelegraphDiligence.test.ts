@@ -12,6 +12,7 @@ import {
   gateOutcome,
   governedPrompt,
   modelConfigsFromEnv,
+  modelErrorKind,
   parseDecision,
   parseRationale,
   main,
@@ -625,6 +626,17 @@ describe('finalGovernedDecision', () => {
   });
 });
 
+describe('modelErrorKind', () => {
+  it('classifies bounded provider and network failures without exposing raw errors', () => {
+    expect(modelErrorKind('HTTP 503: high demand (attempt 3/3)')).toBe('provider_server_error');
+    expect(modelErrorKind('HTTP 429: slow down')).toBe('provider_rate_limited');
+    expect(modelErrorKind('HTTP 400: bad request')).toBe('provider_client_error');
+    expect(modelErrorKind('fetch failed')).toBe('network_error');
+    expect(modelErrorKind('unexpected provider failure')).toBe('provider_error');
+    expect(modelErrorKind(null)).toBeNull();
+  });
+});
+
 describe('modelConfigsFromEnv', () => {
   it('normalizes labels and reads per-label env', () => {
     const configs = modelConfigsFromEnv({
@@ -1143,9 +1155,13 @@ describe('collector main boundaries', () => {
     vi.stubEnv('DILIGENCE_FAKE_MODEL', 'm1');
   }
 
-  function stubFetch(compliantPayloads: unknown[]) {
+  function stubFetch(
+    compliantPayloads: unknown[],
+    options: { modelResponder?: (callIndex: number) => Response } = {},
+  ) {
     const calls: { url: string; body: unknown }[] = [];
     let i = 0;
+    let modelCallIndex = 0;
     const fetchMock = vi.fn(async (input: unknown, init?: { body?: string }) => {
       const url = String(input);
       calls.push({ url, body: init?.body ? JSON.parse(init.body) : undefined });
@@ -1153,7 +1169,11 @@ describe('collector main boundaries', () => {
         return new Response(JSON.stringify(compliantPayloads[i++]), { status: 200 });
       }
       if (url.includes('chat/completions')) {
-        return new Response(JSON.stringify(modelJson()), { status: 200 });
+        modelCallIndex += 1;
+        return (
+          options.modelResponder?.(modelCallIndex) ??
+          new Response(JSON.stringify(modelJson()), { status: 200 })
+        );
       }
       throw new Error(`unexpected url ${url}`);
     });
@@ -1212,6 +1232,58 @@ describe('collector main boundaries', () => {
     expect(report.summary.perModel[0].unitEconomics.estimatedCostPerGovernedDecisionUsd).toBeCloseTo(0.051);
     expect(report.summary.perModel[0].unitEconomics.costPerCorrectGovernedDecisionUsd).toBeNull();
     expect(report.execution.models[0].pricingConfigured).toBe(true);
+  });
+
+  it('retries transient model 503 responses with bounded backoff', async () => {
+    stubEnv();
+    vi.stubEnv('DILIGENCE_FAKE_INPUT_USD_PER_MTOK', '1000');
+    vi.stubEnv('DILIGENCE_FAKE_OUTPUT_USD_PER_MTOK', '2000');
+    vi.stubEnv('DILIGENCE_MODEL_MAX_ATTEMPTS', '3');
+    vi.stubEnv('DILIGENCE_MODEL_RETRY_BASE_MS', '1');
+    const { calls } = stubFetch(
+      [compliantJson(registryPayload(), '7310099'), compliantJson(vendorPayload(), '710637')],
+      {
+        modelResponder: (callIndex) =>
+          callIndex <= 2
+            ? new Response(JSON.stringify([{ error: { message: 'high demand' } }]), {
+                status: 503,
+                headers: { 'retry-after': '0' },
+              })
+            : new Response(JSON.stringify(modelJson()), { status: 200 }),
+      },
+    );
+    const report = await runMain(['--require-priced-models']);
+    const modelCalls = calls.filter((c) => c.url.includes('chat/completions'));
+    expect(modelCalls).toHaveLength(4);
+    const row = report.cases[0].perModel[0];
+    expect(row.alone.attempts).toBe(3);
+    expect(row.alone.decision).toBe('hold');
+    expect(row.alone.error).toBeUndefined();
+    expect(row.governed.attempts).toBe(1);
+    expect(report.summary.run.costAccounting.coverageRatio).toBe(1);
+  });
+
+  it('does not retry a permanent model client error', async () => {
+    stubEnv();
+    vi.stubEnv('DILIGENCE_MODEL_MAX_ATTEMPTS', '3');
+    vi.stubEnv('DILIGENCE_MODEL_RETRY_BASE_MS', '1');
+    const { calls } = stubFetch(
+      [compliantJson(registryPayload(), '7310099'), compliantJson(vendorPayload(), '710637')],
+      {
+        modelResponder: (callIndex) =>
+          callIndex === 1
+            ? new Response(JSON.stringify({ error: { message: 'bad request' } }), { status: 400 })
+            : new Response(JSON.stringify(modelJson()), { status: 200 }),
+      },
+    );
+    const report = await runMain();
+    const modelCalls = calls.filter((c) => c.url.includes('chat/completions'));
+    expect(modelCalls).toHaveLength(2);
+    const row = report.cases[0].perModel[0];
+    expect(row.alone.attempts).toBe(1);
+    expect(row.alone.error).toContain('HTTP 400');
+    expect(row.alone.error).toContain('attempt 1/3');
+    expect(row.governed.attempts).toBe(1);
   });
 
   it('flagged registry evidence buys exactly one compliant call and no governed leg', async () => {

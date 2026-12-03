@@ -40,6 +40,8 @@
  *     DILIGENCE_<L>_INPUT_USD_PER_MTOK  optional; without prices costUsd is null
  *     DILIGENCE_<L>_OUTPUT_USD_PER_MTOK optional
  *     DILIGENCE_<L>_MAX_OUTPUT_TOKENS   optional max_tokens cost-control bound
+ *   DILIGENCE_MODEL_MAX_ATTEMPTS        optional transient-error retry count (default 1, max 5)
+ *   DILIGENCE_MODEL_RETRY_BASE_MS       optional linear retry backoff base (default 2000)
  *     DILIGENCE_<L>_GATEWAY_KEY         optional cvk_ key; when set the governed
  *                                     synthesis call routes through the
  *                                     Cognivern gateway (/v1/chat/completions)
@@ -742,6 +744,7 @@ interface ModelCallOutcome {
   costUsd: number | null;
   latencyMs: number;
   responseHash?: string;
+  attempts?: number;
   error?: string;
   errored?: boolean;
 }
@@ -755,7 +758,59 @@ export function modelMessages(prompt: string) {
   ];
 }
 
-async function callModel(
+const TRANSIENT_MODEL_HTTP_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
+const DEFAULT_MODEL_MAX_ATTEMPTS = 1;
+const DEFAULT_MODEL_RETRY_BASE_MS = 2_000;
+const MAX_MODEL_RETRY_DELAY_MS = 10_000;
+
+class ModelHttpError extends Error {
+  constructor(
+    readonly status: number,
+    bodyText: string,
+    readonly retryAfterMs: number | null,
+  ) {
+    super(`HTTP ${status}: ${bodyText.slice(0, 1000)}`);
+  }
+}
+
+function parseRetryAfterMs(value: string | null): number | null {
+  if (!value) return null;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1000;
+  const at = Date.parse(value);
+  if (!Number.isNaN(at)) return Math.max(0, at - Date.now());
+  return null;
+}
+
+function retryDelayMs(attempt: number, baseDelayMs: number, retryAfterMs: number | null): number {
+  return Math.min(Math.max(baseDelayMs * attempt, retryAfterMs ?? 0), MAX_MODEL_RETRY_DELAY_MS);
+}
+
+function boundedPositiveInt(value: number | undefined, fallback: number, max: number): number {
+  if (value === undefined) return fallback;
+  if (!Number.isInteger(value) || value <= 0) return fallback;
+  return Math.min(value, max);
+}
+
+function retryableModelError(error: unknown): { retryable: boolean; retryAfterMs: number | null } {
+  if (error instanceof ModelHttpError) {
+    return {
+      retryable: TRANSIENT_MODEL_HTTP_STATUSES.has(error.status),
+      retryAfterMs: error.retryAfterMs,
+    };
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  const retryable =
+    error instanceof TypeError ||
+    /fetch failed|network|timeout|timed out|socket|econnreset|etimedout|econnrefused/i.test(message);
+  return { retryable, retryAfterMs: null };
+}
+
+function defaultSleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function callModel(
   config: ModelConfig,
   userPrompt: string,
   viaGateway: boolean,
@@ -767,49 +822,94 @@ async function callModel(
     messages: modelMessages(userPrompt),
     ...(config.maxOutputTokens !== undefined ? { max_tokens: config.maxOutputTokens } : {}),
   });
-  try {
-    const res = viaGateway
-      ? await fetch(`${API}/v1/chat/completions`, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            authorization: `Bearer ${config.gatewayKey}`,
-          },
-          body,
-        })
-      : await fetch(`${config.baseUrl}/chat/completions`, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            authorization: `Bearer ${config.apiKey}`,
-          },
-          body,
-        });
-    const json = (await res.json()) as JsonObject;
-    if (!res.ok) throw new Error(`HTTP ${res.status}: ${JSON.stringify(json)}`);
-    const choices = Array.isArray(json.choices) ? json.choices : [];
-    const message = (choices[0] as JsonObject | undefined)?.message as JsonObject | undefined;
-    const content = typeof message?.content === 'string' ? message.content : '';
-    const usage = json.usage as { prompt_tokens?: number; completion_tokens?: number } | undefined;
-    return {
-      decision: parseDecision(content),
-      rationale: parseRationale(content),
-      inputTokens: usage?.prompt_tokens,
-      outputTokens: usage?.completion_tokens,
-      costUsd: modelCostUsd(config, usage),
-      latencyMs: Date.now() - started,
-      responseHash: sha256CanonicalJson(json),
-    };
-  } catch (error) {
-    return {
-      decision: 'unparseable',
-      rationale: null,
-      costUsd: null,
-      latencyMs: Date.now() - started,
-      errored: true,
-      error: error instanceof Error ? error.message : String(error),
-    };
+  const maxAttempts = boundedPositiveInt(
+    numberEnv(process.env.DILIGENCE_MODEL_MAX_ATTEMPTS),
+    DEFAULT_MODEL_MAX_ATTEMPTS,
+    5,
+  );
+  const baseDelayMs = boundedPositiveInt(
+    numberEnv(process.env.DILIGENCE_MODEL_RETRY_BASE_MS),
+    DEFAULT_MODEL_RETRY_BASE_MS,
+    MAX_MODEL_RETRY_DELAY_MS,
+  );
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const res = viaGateway
+        ? await fetch(`${API}/v1/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              authorization: `Bearer ${config.gatewayKey}`,
+            },
+            body,
+          })
+        : await fetch(`${config.baseUrl}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              authorization: `Bearer ${config.apiKey}`,
+            },
+            body,
+          });
+      const text = await res.text();
+      let parsed: unknown = {};
+      try {
+        parsed = text === '' ? {} : JSON.parse(text);
+      } catch {
+        parsed = { rawText: text.slice(0, 500) };
+      }
+      if (!res.ok) {
+        throw new ModelHttpError(
+          res.status,
+          JSON.stringify(parsed),
+          parseRetryAfterMs(res.headers.get('retry-after')),
+        );
+      }
+      const json = (
+        typeof parsed === 'object' && parsed !== null ? parsed : {}
+      ) as JsonObject;
+      const choices = Array.isArray(json.choices) ? json.choices : [];
+      const message = (choices[0] as JsonObject | undefined)?.message as JsonObject | undefined;
+      const content = typeof message?.content === 'string' ? message.content : '';
+      const usage = json.usage as { prompt_tokens?: number; completion_tokens?: number } | undefined;
+      return {
+        decision: parseDecision(content),
+        rationale: parseRationale(content),
+        inputTokens: usage?.prompt_tokens,
+        outputTokens: usage?.completion_tokens,
+        costUsd: modelCostUsd(config, usage),
+        latencyMs: Date.now() - started,
+        responseHash: sha256CanonicalJson(json),
+        attempts: attempt,
+      };
+    } catch (error) {
+      const retry = retryableModelError(error);
+      if (attempt < maxAttempts && retry.retryable) {
+        await defaultSleep(retryDelayMs(attempt, baseDelayMs, retry.retryAfterMs));
+        continue;
+      }
+      const message = error instanceof Error ? error.message : String(error);
+      return {
+        decision: 'unparseable',
+        rationale: null,
+        costUsd: null,
+        latencyMs: Date.now() - started,
+        attempts: attempt,
+        errored: true,
+        error: maxAttempts > 1 ? `${message} (attempt ${attempt}/${maxAttempts})` : message,
+      };
+    }
   }
+
+  return {
+    decision: 'unparseable',
+    rationale: null,
+    costUsd: null,
+    latencyMs: Date.now() - started,
+    errored: true,
+    error: 'model retry loop exited unexpectedly',
+  };
 }
 
 function validateCasesFile(parsed: DiligenceCasesFile): void {
@@ -946,6 +1046,7 @@ export interface PerModelResult {
     costUsd: number | null;
     latencyMs?: number;
     responseHash?: string;
+    attempts?: number;
     error?: string;
     skipped?: string;
   };
@@ -960,6 +1061,7 @@ export interface PerModelResult {
     costUsd: number | null;
     latencyMs?: number;
     responseHash?: string;
+    attempts?: number;
     error?: string;
   };
   decisionChanged: boolean;
@@ -1207,6 +1309,28 @@ function milliseconds(value: number | null | undefined): string {
   return typeof value === 'number' ? `${Math.round(value)}ms` : '—';
 }
 
+export type ModelErrorKind =
+  | 'provider_rate_limited'
+  | 'provider_server_error'
+  | 'provider_client_error'
+  | 'network_error'
+  | 'provider_error';
+
+export function modelErrorKind(error: string | null | undefined): ModelErrorKind | null {
+  if (!error) return null;
+  const statusMatch = /HTTP (\d{3})/.exec(error);
+  if (statusMatch) {
+    const status = Number(statusMatch[1]);
+    if (status === 429) return 'provider_rate_limited';
+    if (status >= 500) return 'provider_server_error';
+    if (status >= 400) return 'provider_client_error';
+  }
+  if (/fetch failed|network|timeout|timed out|socket|econnreset|etimedout|econnrefused/i.test(error)) {
+    return 'network_error';
+  }
+  return 'provider_error';
+}
+
 /**
  * Publish-safe reason text. Internal error messages can embed RPC endpoints
  * (often with provider API keys) or oversized payloads; the public report may
@@ -1362,6 +1486,8 @@ export function toPublicReport(
           costUsd: r.alone.costUsd,
           latencyMs: r.alone.latencyMs,
           responseHash: r.alone.responseHash,
+          attempts: r.alone.attempts,
+          errorKind: modelErrorKind(r.alone.error),
           errored: r.alone.error !== undefined,
         },
         governed: {
@@ -1375,6 +1501,8 @@ export function toPublicReport(
           costUsd: r.governed.costUsd,
           latencyMs: r.governed.latencyMs,
           responseHash: r.governed.responseHash,
+          attempts: r.governed.attempts,
+          errorKind: modelErrorKind(r.governed.error),
           errored: r.governed.error !== undefined,
         },
         decisionChanged: r.decisionChanged,
@@ -1588,6 +1716,7 @@ export async function main(argv: string[] = process.argv.slice(2)) {
         costUsd: alone.costUsd,
         latencyMs: alone.latencyMs,
         responseHash: alone.responseHash,
+        attempts: alone.attempts,
         error: alone.error,
       };
 
@@ -1612,6 +1741,7 @@ export async function main(argv: string[] = process.argv.slice(2)) {
         costUsd: governedCall?.costUsd ?? null,
         latencyMs: governedCall?.latencyMs,
         responseHash: governedCall?.responseHash,
+        attempts: governedCall?.attempts,
         error: governedCall?.error,
       };
 

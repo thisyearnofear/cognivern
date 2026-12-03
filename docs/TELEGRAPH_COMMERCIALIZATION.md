@@ -53,6 +53,11 @@ the governed decision.
   closed because stale miner ids were unpriced; the fixture was rotated to
   currently priced active miners (`6161`, `4860`, `4471`) before the completed
   run.
+- **Open-model collector hardened:** transient provider/network failures now
+  support opt-in bounded retries (`DILIGENCE_MODEL_MAX_ATTEMPTS`, linear capped
+  backoff, `Retry-After` awareness) and publish safe attempt/error-kind metadata.
+  The default remains one attempt so an ambiguous paid model call is never
+  duplicated without an explicit operator choice.
 - **Benchmark inputs broadened:** the fixed screening/policy benchmark now has
   five independently grounded cases — two positive sanctions controls, two
   fictional negative controls, and one zero-cost policy denial. Its provider
