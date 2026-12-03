@@ -1,6 +1,6 @@
 {
   "schema": "cognivern.telegraph-s2-final-evidence-manifest.v1",
-  "generatedAt": "2026-12-03T22:20:09.228130Z",
+  "generatedAt": "2026-12-03T22:50:00Z",
   "program": {
     "name": "Telegraph Protocol Season II",
     "track": "Apps & Agents",
@@ -54,7 +54,7 @@
       ],
       "limitations": [
         "not a claim of Alibaba adoption or partnership",
-        "Gemini usage/cost coverage incomplete",
+        "Gemini comparison rows in the active run were explicit provider-error rows (503 high demand), not successful zero-cost comparisons",
         "testnet specialist evidence"
       ]
     },
