@@ -1,6 +1,6 @@
 {
   "schema": "cognivern.telegraph-s2-final-evidence-manifest.v1",
-  "generatedAt": "2026-12-03T22:50:00Z",
+  "generatedAt": "2026-12-03T22:58:00Z",
   "program": {
     "name": "Telegraph Protocol Season II",
     "track": "Apps & Agents",
@@ -54,7 +54,8 @@
       ],
       "limitations": [
         "not a claim of Alibaba adoption or partnership",
-        "Gemini comparison rows in the active run were explicit provider-error rows (503 high demand), not successful zero-cost comparisons",
+        "Gemini comparison rows in the active open-model matrix were explicit provider-error rows (503 high demand), not successful zero-cost comparisons",
+        "the open-model matrix governed outcomes were deterministic compliance/review gate outcomes, not governed model synthesis",
         "testnet specialist evidence"
       ]
     },

@@ -40,14 +40,19 @@ the governed decision.
   consequence fields. It still does not purchase fresh intelligence,
   authenticate CRE/miner signatures, or execute the supplier payment.
 - **Open-model diligence evidence executed:** `supplier-diligence-open-models.json`
-  now covers all four canonical cases across Qwen (`qwen4-max`), Gemini
-  (`gemini-3.6-flash`), and Groq (`openai/gpt-oss-20b`). Measured cost was
-  `$0.0600` specialist testnet x402 plus `$0.00473625` observed model spend;
-  model cost coverage is explicitly incomplete at 8/12 calls because Gemini did
-  not return usage. The run rejected the listed entity, held the other three,
-  and did not proceed any payment. An initial same-day attempt failed closed
-  because stale miner ids were unpriced; the fixture was rotated to currently
-  priced active miners (`6161`, `4860`, `4471`) before the successful run.
+  now covers all four canonical cases with attempted comparison rows across
+  Qwen (`qwen4-max`), Gemini (`gemini-3.6-flash`), and Groq
+  (`openai/gpt-oss-20b`). Measured cost was `$0.0600` specialist testnet x402
+  plus `$0.00473625` observed successful model spend; model cost coverage is
+  explicitly incomplete at 8/12 calls because all four Gemini direct baseline
+  calls returned provider HTTP 503 high-demand errors. Those are explicit error
+  rows, not successful zero-cost comparisons. In this matrix the governed
+  outcomes were deterministic compliance/review gate outcomes rather than
+  governed model synthesis: the run rejected the listed entity, held the other
+  three, and did not proceed any payment. An initial same-day attempt failed
+  closed because stale miner ids were unpriced; the fixture was rotated to
+  currently priced active miners (`6161`, `4860`, `4471`) before the completed
+  run.
 - **Benchmark inputs broadened:** the fixed screening/policy benchmark now has
   five independently grounded cases — two positive sanctions controls, two
   fictional negative controls, and one zero-cost policy denial. Its provider

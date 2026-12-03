@@ -12,7 +12,7 @@ const DEFAULT_MANIFEST = path.join(
 const EXPECTED_SCHEMA = "cognivern.telegraph-s2-final-evidence-manifest.v1";
 const HASH_RE = /^[a-f0-9]{64}$/;
 const EXPECTED_MANIFEST_SHA256 =
-  "2c13e355c83597a9944b1ecefe0a55df30ca461baf0980e0ef2734fb448a7596";
+  "157472f08f20d69b97908d73811c21659fcf3f9aaa80ec7cdf531afeb95dd72a";
 
 type ArtifactIndexRow = {
   path?: unknown;
