@@ -19,7 +19,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: pnpm/action-setup@v6.0.9
+      - uses: pnpm/action-setup@v6
         with:
           version: '9.15.0'
       - uses: actions/setup-node@v7
