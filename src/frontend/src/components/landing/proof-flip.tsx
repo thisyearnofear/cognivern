@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { DecisionStamp } from "@/components/primitives/decision-stamp";
 import type { DecisionStampDecision } from "@/components/primitives/decision-stamp";
-import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
+import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING } from "@/lib/motion-tokens";
 
 /* ─── Live proof stats ─────────────────────────────────────────
    The diligence report is the strongest checkable artifact on the
@@ -137,7 +137,7 @@ export function ProofFlip() {
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, amount: "some" }}
           className="text-center mb-10"
         >
           <span
@@ -161,8 +161,9 @@ export function ProofFlip() {
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
+          viewport={{ once: true, amount: "some" }}
+          whileHover={reduceMotion ? undefined : { y: -2 }}
+          transition={MOTION_SPRING.snappy}
           className="overflow-hidden rounded-xl border border-border bg-card shadow-lg"
         >
           <div className="grid md:grid-cols-[1fr_auto_1fr]">

@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   Check,
+  ChevronDown,
   Download,
   ExternalLink,
   FileSearch,
@@ -26,11 +27,12 @@ import {
   type DiligenceDecision,
   type PublicDiligenceReport,
 } from "@/lib/diligence-report";
-import { ProofSummary, ReceiptRow, Reveal } from "./proof-replay";
+import { ProofSummary, ReceiptRow } from "./proof-replay";
 import { proofFromDiligenceReport } from "@/lib/proof";
 import { SegmentedControl } from "@/components/primitives/segmented-control";
 import { AnimatedValue } from "@/components/primitives/animated-value";
 import { playStamp, primeTactileSound } from "@/lib/tactile-sound";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
 
 /**
  * Public, login-free replay of a published supplier-diligence report.
@@ -528,7 +530,11 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
       {report && caseResult && proof && (
         <div className="mt-8 flex flex-col gap-8">
           {/* ── Step 01: plain-English question & verdict, above the fold ── */}
-          <Reveal>
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+          >
             <section aria-label="Question and verdict" className="space-y-4">
               <p className="text-xs font-semibold uppercase tracking-widest text-primary">
                 01 · Question &amp; verdict
@@ -578,7 +584,7 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
                 </div>
               )}
             </section>
-          </Reveal>
+          </motion.div>
 
           {/* ── Step 02–03: model alone vs governed outcome ── */}
           <section aria-label="Model alone versus governed outcome" className="space-y-6">
@@ -586,7 +592,11 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
               02–03 · Model alone vs. governed outcome
             </p>
           {/* ── Decision matrix: the story at a glance; cells select the comparator ── */}
-          <Reveal delay={0.05}>
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+          >
             <div className="rounded-xl border border-border bg-card p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="font-semibold text-foreground">
@@ -676,7 +686,7 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
                 </table>
               </div>
             </div>
-          </Reveal>
+          </motion.div>
 
           {/* ── Sticky context: what you're looking at right now ── */}
           <div className="sticky top-0 z-20 -mx-6 border-b border-border bg-background/85 px-6 py-2 backdrop-blur">
@@ -818,26 +828,46 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
             <div className="grid gap-4 sm:grid-cols-2">
               {/* Alone arm — hidden on mobile unless the serial view selects it */}
               <div
-                className={`rounded-xl border border-border bg-card p-5 ${
+                className={`relative rounded-xl border border-border bg-card p-5 ${
                   view === "alone" ? "" : "hidden sm:block"
                 }`}
               >
-                <ArmCard
-                  title={`What ${activeModel?.label ?? "the model"} decided alone`}
-                  decision={aloneDecision}
-                  expectedDecision={caseResult.expectedDecision}
-                  correct={perModel?.alone.correct}
-                  rationale={perModel?.alone.rationale}
-                  footer={
-                    perModel && (
-                      <TokenCost
-                        inputTokens={perModel.alone.inputTokens}
-                        outputTokens={perModel.alone.outputTokens}
-                        costUsd={perModel.alone.costUsd}
-                      />
-                    )
-                  }
-                />
+                {replaying && view === "alone" && !reduceMotion && (
+                  <motion.div
+                    key={`replay-${caseIndex}-${view}-${activeModel?.label}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 2.8, ease: "linear" }}
+                    aria-hidden
+                    className="absolute inset-x-0 top-0 h-0.5 origin-left rounded-t-xl bg-primary"
+                  />
+                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`alone-${caseIndex}-${activeModel?.label}`}
+                    initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+                  >
+                    <ArmCard
+                      title={`What ${activeModel?.label ?? "the model"} decided alone`}
+                      decision={aloneDecision}
+                      expectedDecision={caseResult.expectedDecision}
+                      correct={perModel?.alone.correct}
+                      rationale={perModel?.alone.rationale}
+                      footer={
+                        perModel && (
+                          <TokenCost
+                            inputTokens={perModel.alone.inputTokens}
+                            outputTokens={perModel.alone.outputTokens}
+                            costUsd={perModel.alone.costUsd}
+                          />
+                        )
+                      }
+                    />
+                  </motion.div>
+                </AnimatePresence>
               </div>
               {/* Governed arm — amber-tinted when governance changed the call */}
               <div
@@ -847,29 +877,49 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
                     : "border-border bg-card"
                 } ${view === "governed" ? "" : "hidden sm:block"}`}
               >
-                <ArmCard
-                  title="What the governed arm decided"
-                  decision={governedDecision}
-                  expectedDecision={caseResult.expectedDecision}
-                  correct={perModel?.governed.correct}
-                  rationale={perModel?.governed.rationale}
-                  footer={
-                    <>
-                      <p className="mt-3 text-xs text-muted-foreground">
-                        Decided by{" "}
-                        {perModel ? decidedByLabel(perModel.governed.decidedBy) : "—"} ·{" "}
-                        {whyLabel(caseResult.gate)}
-                      </p>
-                      {perModel && (
-                        <TokenCost
-                          inputTokens={perModel.governed.inputTokens}
-                          outputTokens={perModel.governed.outputTokens}
-                          costUsd={perModel.governed.costUsd}
-                        />
-                      )}
-                    </>
-                  }
-                />
+                {replaying && view === "governed" && !reduceMotion && (
+                  <motion.div
+                    key={`replay-${caseIndex}-${view}-${activeModel?.label}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 2.8, ease: "linear" }}
+                    aria-hidden
+                    className="absolute inset-x-0 top-0 h-0.5 origin-left rounded-t-xl bg-primary"
+                  />
+                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`governed-${caseIndex}-${activeModel?.label}`}
+                    initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+                  >
+                    <ArmCard
+                      title="What the governed arm decided"
+                      decision={governedDecision}
+                      expectedDecision={caseResult.expectedDecision}
+                      correct={perModel?.governed.correct}
+                      rationale={perModel?.governed.rationale}
+                      footer={
+                        <>
+                          <p className="mt-3 text-xs text-muted-foreground">
+                            Decided by{" "}
+                            {perModel ? decidedByLabel(perModel.governed.decidedBy) : "—"} ·{" "}
+                            {whyLabel(caseResult.gate)}
+                          </p>
+                          {perModel && (
+                            <TokenCost
+                              inputTokens={perModel.governed.inputTokens}
+                              outputTokens={perModel.governed.outputTokens}
+                              costUsd={perModel.governed.costUsd}
+                            />
+                          )}
+                        </>
+                      }
+                    />
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
           </div>
@@ -1025,7 +1075,18 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
             </p>
           </div>
 
-          {/* ── Commercial roll-up: what a buyer can audit without reading JSON ── */}
+          {/* ── Commercial roll-up + per-model metrics: one click away ── */}
+          <details className="group rounded-xl border border-border bg-card">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+              <span className="text-sm font-semibold text-foreground">
+                Per-model metrics &amp; cost accounting
+              </span>
+              <span className="inline-flex items-center gap-2 tabular-nums text-xs text-muted-foreground">
+                {runnableModels.length} models · {money(report.summary.run.specialistSpendUsd)} specialist spend
+                <ChevronDown className="h-4 w-4 transition-transform duration-150 group-open:rotate-180" aria-hidden />
+              </span>
+            </summary>
+            <div className="space-y-6 border-t border-border px-5 py-5">
           {commercialStats && (
             <div className="rounded-xl border border-border bg-card p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -1163,9 +1224,24 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
               review labor; it is null when pricing is incomplete.
             </p>
           </div>
+            </div>
+          </details>
 
-          {/* ── Proof envelope: receipts and mandate/spend with built-in disclosure ── */}
-          <ProofSummary proof={proof} />
+          {/* ── Proof envelope: receipts and mandate/spend, one click away ── */}
+          <details className="group rounded-xl border border-border bg-card">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
+              <span className="text-sm font-semibold text-foreground">
+                Cryptographic proof envelope &amp; receipts
+              </span>
+              <span className="inline-flex items-center gap-2 tabular-nums text-xs text-muted-foreground">
+                {proof.receipts.length} {proof.receipts.length === 1 ? "receipt" : "receipts"}
+                <ChevronDown className="h-4 w-4 transition-transform duration-150 group-open:rotate-180" aria-hidden />
+              </span>
+            </summary>
+            <div className="border-t border-border px-5 py-5">
+              <ProofSummary proof={proof} />
+            </div>
+          </details>
           </section>
 
           {/* ── Step 05: what this report does not prove ── */}

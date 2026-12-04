@@ -23,6 +23,7 @@ import { formatUsd } from "@/lib/budget-format";
 import { RoundVerify } from "./round-verify";
 import { Copyable } from "./proof-replay";
 import { DiligenceVerify } from "./diligence-verify";
+import { SegmentedControl } from "@/components/primitives/segmented-control";
 
 /**
  * Public, login-free verification of one anchored credit-ledger commitment.
@@ -179,28 +180,18 @@ export function VerifyClient({
         </div>
 
         {/* ── Mode toggle ── */}
-        <div className="mt-5 inline-flex rounded-lg border border-border bg-muted/40 p-0.5">
-          {(
-            [
-              { key: "credit", label: "Credit commitment" },
-              { key: "auction", label: "Auction round" },
-              { key: "diligence", label: "Diligence report" },
-            ] as const
-          ).map((option) => (
-            <button
-              key={option.key}
-              type="button"
-              aria-pressed={mode === option.key}
-              onClick={() => setMode(option.key)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                mode === option.key
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
+        <div className="mt-5">
+          <SegmentedControl
+            id="verify-mode"
+            ariaLabel="Verification type"
+            options={[
+              { value: "credit", label: "Credit commitment" },
+              { value: "auction", label: "Auction round" },
+              { value: "diligence", label: "Diligence report" },
+            ]}
+            value={mode}
+            onChange={setMode}
+          />
         </div>
 
         {mode === "diligence" ? (
@@ -209,11 +200,8 @@ export function VerifyClient({
               Supplier diligence: a model alone vs the same model governed
             </h1>
             <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-              One supplier, one model, two arms: what the model decided alone,
-              and what it decided once Cognivern governance bought independent
-              specialist evidence and enforced the declared policy. The report
-              is a redacted static file — decisions, costs, hashes, run ids —
-              published for anyone to inspect.
+              Same supplier, same model: unassisted answer vs. governed decision
+              with purchased evidence.
             </p>
             <DiligenceVerify initialReportId={initialReportId || "supplier-diligence"} />
           </>
@@ -223,9 +211,8 @@ export function VerifyClient({
               Verify an auction round
             </h1>
             <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-              Every sealed-bid round publishes its outcome and its on-ledger
-              contract ids; agent-governed rounds also publish a hashed event
-              trail. Anyone with this link can check them — no account required.
+              Sealed-bid outcomes, on-ledger contract IDs, and hashed
+              governance trails — no account required.
             </p>
             <RoundVerify initialRoundId={initialRoundId} />
           </>
@@ -235,9 +222,8 @@ export function VerifyClient({
               Verify a sponsored-inference commitment
             </h1>
             <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-              When a sponsor meters an inference budget through Cognivern, snapshots of the ledger are
-              committed to a Merkle root and anchored on public networks. Anyone with this link can
-              check that the books said what we say they said — no account, no request to us required.
+              Merkle-anchored credit ledger snapshots verifiable against 0G
+              and Filecoin — no account required.
             </p>
 
         {/* ── Lookup ── */}

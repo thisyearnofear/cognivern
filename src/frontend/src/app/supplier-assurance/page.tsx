@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WorkflowEvaluationCta } from "@/components/assurance/workflow-evaluation-cta";
+import { AssuranceGateExplorer } from "@/components/assurance/assurance-gate-explorer";
 
 export const metadata: Metadata = {
   title: "Supplier Payment Assurance — Cognivern",
@@ -188,7 +189,7 @@ export default function SupplierAssurancePage() {
               Before an agent pays a supplier, prove the decision.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-              Supplier Payment Assurance buys bounded specialist evidence, applies policy and human-review gates, then returns a portable proceed / hold / reject artifact with cost, lineage, and explicit trust boundaries.
+              Bounded specialist evidence, fail-closed policy gates, and a portable proof artifact before funds move.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
@@ -229,20 +230,7 @@ export default function SupplierAssurancePage() {
           </aside>
         </section>
 
-        <section className="grid gap-4 border-y border-border py-8 md:grid-cols-4" aria-label="Decision process">
-          {[
-            ["01", "Mandate", "Supplier, amount, rail, evidence budget, and release policy are bounded before evidence is bought."],
-            ["02", "Evidence", "Independent specialist calls produce paid assertions with run IDs, response hashes, and cost accounting."],
-            ["03", "Gate", "Sanctions, registry, vendor verification, completeness, lineage, and approval policy fail closed."],
-            ["04", "Artifact", "A portable decision record states proceed, hold, or reject — and exactly what was not proven."],
-          ].map(([step, title, body]) => (
-            <div key={step} className="relative pl-8">
-              <span className="absolute left-0 top-0 font-mono text-xs text-primary" style={mono}>{step}</span>
-              <h2 className="text-sm font-semibold" style={heading}>{title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
-            </div>
-          ))}
-        </section>
+        <AssuranceGateExplorer />
 
         <section id="evidence" className="scroll-mt-8 py-14">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -261,40 +249,40 @@ export default function SupplierAssurancePage() {
           <div className="grid gap-4 md:grid-cols-2">
             <EvidenceCard index="A" title="Fresh evidence can be complete" status="structurally sufficient" tone="emerald">
               <p>
-                Two fresh Telegraph specialist purchases produced clear screens, registry evidence, and vendor verification for Siemens at a total cost of <strong className="text-foreground">$0.04 testnet</strong>.
+                Two fresh specialist purchases produced a structurally sufficient Siemens chain for <strong className="text-foreground">$0.04 testnet</strong>.
               </p>
               <p>
-                Release state: <span className="font-mono text-xs" style={mono}>evidence_complete_not_payment_authorized</span>
+                <span className="font-mono text-xs" style={mono}>evidence_complete_not_payment_authorized</span>
               </p>
               <ExhibitLink href="/evidence/diligence/siemens-fresh-evidence-chain-20261203.json">Inspect chain artifact</ExhibitLink>
             </EvidenceCard>
 
             <EvidenceCard index="B" title="Paid access can release a decision" status="proceed path" tone="blue">
               <p>
-                A distinct payer settled a <strong className="text-foreground">$0.001 testnet USDC</strong> Monad x402 access payment. The assurance endpoint returned <span className="font-mono text-xs" style={mono}>proceed / eligible_not_executed</span> for the approved high-value scenario.
+                A distinct payer settled <strong className="text-foreground">$0.001 testnet USDC</strong> on Monad x402; the assurance endpoint returned an eligible proceed.
               </p>
               <p>
-                Transaction: <Hash value="0x0f048e9e25f19a9c5924977d87047cc15e23ba31eb8ec052b091c27a843ee9bc" />
+                <span className="font-mono text-xs" style={mono}>proceed / eligible_not_executed</span> · tx <Hash value="0x0f048e9e25f19a9c5924977d87047cc15e23ba31eb8ec052b091c27a843ee9bc" />
               </p>
               <ExhibitLink href="/evidence/diligence/monad-x402-supplier-payment-assurance-approved.json">Inspect approved artifact</ExhibitLink>
             </EvidenceCard>
 
             <EvidenceCard index="C" title="Missing approval fails closed" status="control case" tone="amber">
               <p>
-                The same high-value supplier scenario held when operator approval was absent. This negative control matters as much as the happy path: incomplete authorization must not become release.
+                The same scenario stopped when operator approval was absent — incomplete authorization never becomes release.
               </p>
               <p>
-                Decision: <span className="font-mono text-xs" style={mono}>hold / human approval absent</span>
+                <span className="font-mono text-xs" style={mono}>hold / human approval absent</span>
               </p>
               <ExhibitLink href="/evidence/diligence/monad-x402-supplier-payment-assurance.json">Inspect control artifact</ExhibitLink>
             </EvidenceCard>
 
             <EvidenceCard index="D" title="Governance changes outcomes" status="model comparison" tone="slate">
               <p>
-                Four canonical supplier cases ran across Qwen, Gemini, and Groq. The governed system rejected a listed entity and held the other three; no supplier payment proceeded.
+                Four canonical cases across Qwen, Gemini, and Groq: governed runs rejected a listed entity and held the rest.
               </p>
               <p>
-                Cost coverage is explicit. A separate baseline-only retry exercised bounded transient retries; Gemini still failed closed as provider_server_error, so no successful Gemini comparison is claimed.
+                <span className="font-mono text-xs" style={mono}>1 reject + 3 holds</span> · Gemini retry failed closed as <span className="font-mono text-xs" style={mono}>provider_server_error</span>, so no successful Gemini comparison is claimed.
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-2"><ExhibitLink href="/evidence/diligence/supplier-diligence-open-models.json">Inspect matrix</ExhibitLink><ExhibitLink href="/evidence/diligence/supplier-diligence-gemini-baseline-retry-20261203.json">Inspect retry supplement</ExhibitLink></div>
             </EvidenceCard>
@@ -359,10 +347,10 @@ export default function SupplierAssurancePage() {
               <h2 className="text-xl font-semibold tracking-tight" style={heading}>What is proven</h2>
             </div>
             <ul className="space-y-3">
-              <BoundaryItem positive>Fresh specialist evidence can be purchased, linked, structurally validated, and costed for a real registered supplier.</BoundaryItem>
-              <BoundaryItem positive>Monad x402 payment verification and settlement can gate access to a richer assurance artifact.</BoundaryItem>
-              <BoundaryItem positive>High-value payments fail closed when required operator approval is absent.</BoundaryItem>
-              <BoundaryItem positive>Public artifacts expose decision state, run lineage, evidence hashes, cost, latency, and negative controls.</BoundaryItem>
+              <BoundaryItem positive><strong className="font-medium text-foreground">Purchased evidence</strong> — fresh specialist calls linked, validated, and costed for a real supplier.</BoundaryItem>
+              <BoundaryItem positive><strong className="font-medium text-foreground">Paid access gates</strong> — Monad x402 settlement can unlock a richer assurance artifact.</BoundaryItem>
+              <BoundaryItem positive><strong className="font-medium text-foreground">Fail-closed release</strong> — high-value payment stops when operator approval is absent.</BoundaryItem>
+              <BoundaryItem positive><strong className="font-medium text-foreground">Auditable artifacts</strong> — decision state, lineage, hashes, cost, latency, and negative controls.</BoundaryItem>
             </ul>
           </div>
 
@@ -372,10 +360,10 @@ export default function SupplierAssurancePage() {
               <h2 className="text-xl font-semibold tracking-tight" style={heading}>What is not yet proven</h2>
             </div>
             <ul className="space-y-3">
-              <BoundaryItem positive={false}>No production supplier payment was executed; release eligibility is not payment authorization.</BoundaryItem>
-              <BoundaryItem positive={false}>Current CRE artifacts are unsigned hash-linked evidence, not trusted-signer-authenticated evidence.</BoundaryItem>
-              <BoundaryItem positive={false}>Paid miner assertions are not independent legal or compliance truth.</BoundaryItem>
-              <BoundaryItem positive={false}>There is not yet customer revenue, production compliance coverage, or a live design-partner deployment.</BoundaryItem>
+              <BoundaryItem positive={false}><strong className="font-medium text-foreground">No executed payment</strong> — release eligibility is not payment authorization.</BoundaryItem>
+              <BoundaryItem positive={false}><strong className="font-medium text-foreground">Unsigned evidence</strong> — hash-linked CRE artifacts, not trusted-signer authentication.</BoundaryItem>
+              <BoundaryItem positive={false}><strong className="font-medium text-foreground">Not legal truth</strong> — paid miner assertions are not independent compliance determinations.</BoundaryItem>
+              <BoundaryItem positive={false}><strong className="font-medium text-foreground">No production proof</strong> — no customer revenue, compliance coverage, or live deployment yet.</BoundaryItem>
             </ul>
           </div>
         </section>
@@ -391,7 +379,7 @@ export default function SupplierAssurancePage() {
                 The test is simple: would this artifact change your payment release process?
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-background/90">
-                The useful design partner is a procurement, finance-operations, compliance, or agent-platform operator with a real first-payment or supplier-onboarding decision. Bring one workflow; compare today’s evidence, review latency, exception rate, and audit trail against the artifact above.
+                Bring one onboarding or first-payment workflow; compare today’s review trail against the artifact above.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">

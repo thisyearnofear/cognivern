@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import {
   ArrowRight,
   Shield,
@@ -20,6 +20,8 @@ import { usePreferencesStore } from "@/stores/preferences-store";
 import { DecisionPreview } from "@/components/governance/decision-preview";
 import { BoundaryBar } from "@/components/primitives/boundary-bar";
 import { primeTactileSound } from "@/lib/tactile-sound";
+import { AnimatedValue } from "@/components/primitives/animated-value";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
 import { DecisionStamp } from "@/components/primitives/decision-stamp";
 import { ProofFlip } from "@/components/landing/proof-flip";
 import { LoopExplorer } from "@/components/landing/loop-explorer";
@@ -164,10 +166,15 @@ export function LandingPage() {
       </header>
 
       {/* ── Mobile navigation drawer ── */}
+      <AnimatePresence>
       {mobileNavOpen ? (
-        <nav
+        <motion.nav
           id="mobile-landing-nav"
           aria-label="Landing sections"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
           className="fixed inset-x-0 top-[65px] z-40 border-b border-border bg-background/95 backdrop-blur-xl lg:hidden"
         >
           <div className="flex flex-col px-4 py-3 text-sm">
@@ -200,8 +207,9 @@ export function LandingPage() {
               ),
             )}
           </div>
-        </nav>
+        </motion.nav>
       ) : null}
+      </AnimatePresence>
 
       <main>
 
@@ -219,7 +227,7 @@ export function LandingPage() {
               transition={{ duration: 0.5 }}
               className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium mb-8 border border-primary/20"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               Governance for agentic work
             </motion.span>
 
@@ -241,10 +249,8 @@ export function LandingPage() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-lg text-muted-foreground max-w-xl mx-auto mt-6 leading-relaxed"
             >
-              Start with Supplier Payment Assurance: before an agent releases
-              funds, Cognivern buys bounded evidence, enforces your policy
-              limits, and returns a public proof artifact — powered by one
-              governance control plane.
+              Start with Supplier Payment Assurance: bounded evidence, policy
+              limits, and public proof before funds move.
             </motion.p>
 
             <motion.div
@@ -311,7 +317,13 @@ export function LandingPage() {
                 <div className="p-5 md:border-r md:border-border">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-sm text-muted-foreground">Requested amount</span>
-                    <span className="text-3xl font-bold text-foreground" style={{ fontFamily: "var(--font-space-grotesk)" }}>${demoAmount}</span>
+                    <AnimatedValue
+                      value={demoAmount}
+                      prefix="$"
+                      minChars={5}
+                      className="text-3xl font-bold text-foreground"
+                      style={{ fontFamily: "var(--font-space-grotesk)" }}
+                    />
                   </div>
                   <BoundaryBar
                     className="mt-6"
@@ -376,7 +388,7 @@ export function LandingPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: "some" }}
           >
             <h2
               className="text-3xl font-bold text-foreground mb-4"

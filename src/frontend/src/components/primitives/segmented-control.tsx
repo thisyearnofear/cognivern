@@ -16,6 +16,8 @@ interface SegmentedControlProps<T extends string> {
   /** Unique instance id — used in the shared layoutId so highlight pills never collide across instances. */
   id: string;
   label?: string;
+  /** Accessible name for the control group when no visible label is shown. */
+  ariaLabel?: string;
   options: SegmentedControlOption<T>[];
   value: T;
   onChange: (value: T) => void;
@@ -30,6 +32,7 @@ interface SegmentedControlProps<T extends string> {
 export function SegmentedControl<T extends string>({
   id,
   label,
+  ariaLabel,
   options,
   value,
   onChange,
@@ -44,7 +47,7 @@ export function SegmentedControl<T extends string>({
       ) : null}
       <div
         role="group"
-        aria-label={label}
+        aria-label={label ?? ariaLabel}
         className={`${label ? "mt-1.5 " : ""}inline-flex flex-wrap gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5`}
       >
         {options.map((option) => {

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Gift, Lock, ShieldCheck } from "lucide-react";
+import { MOTION_SPRING } from "@/lib/motion-tokens";
 
 /**
  * Band 5 — compact audience doors. Supplier Payment Assurance leads as the
@@ -11,6 +12,7 @@ import { ArrowRight, Gift, Lock, ShieldCheck } from "lucide-react";
  * landing of its own.
  */
 export function AudienceDoors() {
+  const reduceMotion = useReducedMotion();
   return (
     <section className="border-t border-border">
       <div className="max-w-5xl mx-auto px-6 py-14">
@@ -18,7 +20,9 @@ export function AudienceDoors() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: "some" }}
+            whileHover={reduceMotion ? undefined : { y: -2 }}
+            transition={MOTION_SPRING.snappy}
             className="flex items-start gap-4 rounded-xl border border-primary/30 bg-primary/[0.04] p-5"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
@@ -37,8 +41,7 @@ export function AudienceDoors() {
                 </span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-                Buy bounded registry and sanctions evidence before release, with
-                fail-closed policy and audit artifacts.
+                Bounded registry and sanctions evidence before funds leave.
               </p>
               <div className="mt-2.5 flex flex-wrap items-center gap-3">
                 <Link
@@ -60,8 +63,9 @@ export function AudienceDoors() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.08 }}
+            viewport={{ once: true, amount: "some" }}
+            whileHover={reduceMotion ? undefined : { y: -2, transition: MOTION_SPRING.snappy }}
+            transition={{ ...MOTION_SPRING.snappy, delay: 0.08 }}
             className="flex items-start gap-4 rounded-xl border border-border bg-card p-5"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
@@ -75,7 +79,7 @@ export function AudienceDoors() {
                 Running a hackathon?
               </h2>
               <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-                Sponsor a cohort at cost — metered inference budgets, verifiable receipts.
+                Metered inference keys at cost with verifiable sponsor receipts.
               </p>
               <div className="mt-2.5 flex flex-wrap items-center gap-3">
                 <Link
@@ -97,8 +101,9 @@ export function AudienceDoors() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.16 }}
+            viewport={{ once: true, amount: "some" }}
+            whileHover={reduceMotion ? undefined : { y: -2, transition: MOTION_SPRING.snappy }}
+            transition={{ ...MOTION_SPRING.snappy, delay: 0.16 }}
             className="flex items-start gap-4 rounded-xl border border-border bg-card p-5"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
@@ -112,7 +117,7 @@ export function AudienceDoors() {
                 Procuring with agents?
               </h2>
               <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-                Confidential sealed-bid vendor selection on Canton, public proof per outcome.
+                Sealed-bid vendor selection on Canton with public outcome proofs.
               </p>
               <Link
                 href="/procure"

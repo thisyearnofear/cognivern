@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageState } from "@/components/ui/error-state";
@@ -86,14 +88,20 @@ function useMonadX402Proof(): MonadX402Proof {
 
 function MonadX402ProofStrip() {
   const proof = useMonadX402Proof();
+  const reduceMotion = useReducedMotion();
   return (
-    <div className="rounded-xl border border-primary/20 bg-primary/[0.03] px-4 py-3">
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+      className="rounded-xl border border-primary/20 bg-primary/[0.03] px-4 py-3"
+    >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
         <span className="inline-flex items-center gap-1.5 font-medium text-primary">
           <Network className="h-3.5 w-3.5" aria-hidden />
           Monad x402 paid evidence endpoint
         </span>
-        <span className="text-muted-foreground">
+        <span className="tabular-nums text-muted-foreground">
           ${proof.amountUsd} testnet USDC settled · distinct payer/payee: {proof.payerIsPayee ? "no" : "yes"} · {proof.latencyMs}ms
         </span>
         <a
@@ -116,7 +124,7 @@ function MonadX402ProofStrip() {
         </a>
       </div>
       <p className="mt-1.5 text-[11px] text-muted-foreground">
-        Testnet settlement proof for paid supplier-payment assurance release. The approved high-value Siemens scenario reached proceed / eligible_not_executed; no supplier payment was executed.{' '}
+        Approved Siemens scenario reached proceed / eligible_not_executed — $0 supplier payment executed.{' '}
         <a
           href="/evidence/diligence/monad-x402-supplier-payment-assurance.json"
           target="_blank"
@@ -126,20 +134,26 @@ function MonadX402ProofStrip() {
           Fail-closed control artifact
         </a>
       </p>
-    </div>
+    </motion.div>
   );
 }
 
 
 function FreshSiemensEvidenceStrip() {
+  const reduceMotion = useReducedMotion();
   return (
-    <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] px-4 py-3">
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out, delay: 0.06 }}
+      className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] px-4 py-3"
+    >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
         <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
           Fresh Siemens evidence chain
         </span>
-        <span className="text-muted-foreground">
+        <span className="tabular-nums text-muted-foreground">
           2 specialist purchases · $0.04 testnet · structurally sufficient · no model cost
         </span>
         <a
@@ -162,9 +176,9 @@ function FreshSiemensEvidenceStrip() {
         </a>
       </div>
       <p className="mt-1.5 text-[11px] text-muted-foreground">
-        Registry and vendor verification completed with clear screens. CRE artifacts are unsigned hash-linked evidence, not trusted-signer authentication; no supplier payment was authorized or executed.
+        Registry and vendor verification completed — unsigned hash-linked evidence; no payment authorized.
       </p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -195,30 +209,26 @@ export function TelegraphPage() {
         />
 
         {!isOperational ? (
-          <div className="rounded-xl border border-primary/25 bg-primary/[0.04] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-1.5">
-                <Badge variant="outline" className="border-primary/40 text-primary">
-                  Public evidence mode
-                </Badge>
-                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                  You are viewing recorded testnet evidence artifacts without
-                  signing in. Live workspace telemetry, node endpoints, and
-                  operational spend counters appear after sign-in.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button size="sm" onClick={() => setShowAuthModal(true)}>
-                  Sign in for workspace operations
-                </Button>
-                <Link
-                  href="/supplier-assurance"
-                  className="inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-2"
-                >
-                  Supplier Payment Assurance brief
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                </Link>
-              </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/[0.04] px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Badge variant="outline" className="border-primary/40 text-primary">
+                Public evidence mode
+              </Badge>
+              <span className="text-xs text-muted-foreground">
+                Recorded testnet proofs · live workspace telemetry unlocks on sign-in
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button size="sm" onClick={() => setShowAuthModal(true)}>
+                Sign in
+              </Button>
+              <Link
+                href="/supplier-assurance"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2"
+              >
+                Assurance brief
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
             </div>
           </div>
         ) : (
@@ -267,13 +277,23 @@ export function TelegraphPage() {
                 Workspace operations (sign-in required)
               </h2>
             </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {[
+                "Node & daemon health",
+                "Workspace spend",
+                "CRE ledger & inbox",
+                "Live signal feed",
+              ].map((capability) => (
+                <div
+                  key={capability}
+                  className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-center text-xs font-medium text-muted-foreground"
+                >
+                  {capability}
+                </div>
+              ))}
+            </div>
             <p className="text-sm leading-relaxed text-muted-foreground max-w-2xl">
-              After sign-in this page shows live node and daemon health,
-              workspace-scoped governed call counts and spend, the CRE
-              intelligence ledger with its escalation inbox, and the live
-              signal feed. Recorded public testnet evidence artifacts above
-              are benchmark proofs and are kept separate from your
-              workspace&apos;s operational counters.
+              Public testnet proofs above stay separate from your workspace counters.
             </p>
             <div>
               <Button variant="outline" onClick={() => setShowAuthModal(true)}>

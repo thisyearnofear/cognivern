@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, ClipboardCopy, Download, FileSearch } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowUpRight, Check, ClipboardCopy, Download, FileSearch } from "lucide-react";
+import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING } from "@/lib/motion-tokens";
 
 const ROLES = [
   "Procurement",
@@ -44,13 +46,21 @@ function OptionPills({
               type="button"
               aria-pressed={selected}
               onClick={() => onChange(option)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background ${
+              className={`relative rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background ${
                 selected
-                  ? "border-background bg-background text-foreground"
+                  ? "border-background text-foreground"
                   : "border-background/40 text-background/90 hover:border-background/70 hover:text-background"
               }`}
             >
-              {option}
+              {selected && (
+                <motion.span
+                  layoutId={`workflow-pill-${id}`}
+                  transition={MOTION_SPRING.snappy}
+                  aria-hidden
+                  className="absolute inset-0 rounded-full bg-background"
+                />
+              )}
+              <span className="relative z-10">{option}</span>
             </button>
           );
         })}
@@ -123,9 +133,8 @@ export function WorkflowEvaluationCta() {
         Evaluate one supplier workflow
       </div>
       <p className="mt-2 text-sm leading-relaxed text-background/90">
-        Answer four questions and get a structured evaluation brief. This is a
-        shadow-mode workflow comparison — no production payment automation
-        required.
+        Shadow-mode comparison against one workflow — no live payment
+        automation required.
       </p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -199,8 +208,23 @@ export function WorkflowEvaluationCta() {
           onClick={() => void copyBrief()}
           className="inline-flex items-center justify-center gap-2 rounded-full border border-background/40 px-5 py-2.5 text-sm font-medium text-background transition-colors hover:bg-background/10"
         >
-          <ClipboardCopy className="h-4 w-4" aria-hidden />
-          Copy evaluation brief
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={copied ? "copied" : "copy"}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+              className="inline-flex items-center gap-2"
+            >
+              {copied ? (
+                <Check className="h-4 w-4" aria-hidden />
+              ) : (
+                <ClipboardCopy className="h-4 w-4" aria-hidden />
+              )}
+              {copied ? "Copied brief" : "Copy evaluation brief"}
+            </motion.span>
+          </AnimatePresence>
         </button>
         <a
           href="/briefs/supplier-payment-assurance-brief.md"
