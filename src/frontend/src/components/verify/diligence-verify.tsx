@@ -258,6 +258,7 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
     searchParams.get("view") === "governed" ? "governed" : "alone",
   );
   const [replaying, setReplaying] = useState(false);
+  const [showLookup, setShowLookup] = useState(false);
   const replayStampKey = useRef<string | null>(null);
   // Captured once: whether the URL carried a cell selection. Not a dep of
   // `load` — a live searchParams dep makes load() refire on every
@@ -307,6 +308,10 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
   }, [initialReportId, load]);
 
   const report = state.kind === "loaded" ? state.report : null;
+  const proof = useMemo(
+    () => (report ? proofFromDiligenceReport(report) : null),
+    [report],
+  );
   const runnableModels = useMemo(
     () => (report ? report.models.filter((m) => !m.skipped) : []),
     [report],
@@ -437,32 +442,64 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
     };
   })();
 
-  return (
-    <div>
-      {/* ── Report id lookup ── */}
-      <div className="mt-8 flex gap-2">
-        <Input
-          value={idInput}
-          onChange={(e) => setIdInput(e.target.value)}
-          placeholder="Report id (default: supplier-diligence)"
-          className="font-mono text-xs"
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              router.push(`/verify?report=${encodeURIComponent(idInput.trim())}`);
-              void load(idInput);
-            }
-          }}
-        />
-        <Button
-          onClick={() => {
+  const lookupForm = (
+    <div className="mt-3 flex gap-2">
+      <Input
+        value={idInput}
+        onChange={(e) => setIdInput(e.target.value)}
+        placeholder="Report id (default: supplier-diligence)"
+        className="font-mono text-xs"
+        aria-label="Report id"
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
             router.push(`/verify?report=${encodeURIComponent(idInput.trim())}`);
             void load(idInput);
-          }}
-          disabled={state.kind === "loading" || !idInput.trim()}
-        >
-          <FileSearch className="mr-1.5 h-4 w-4" /> Look up
-        </Button>
-      </div>
+          }
+        }}
+      />
+      <Button
+        onClick={() => {
+          router.push(`/verify?report=${encodeURIComponent(idInput.trim())}`);
+          void load(idInput);
+        }}
+        disabled={state.kind === "loading" || !idInput.trim()}
+      >
+        <FileSearch className="mr-1.5 h-4 w-4" /> Look up
+      </Button>
+    </div>
+  );
+
+  return (
+    <div>
+      {/* ── Report bar: slim when a report is loaded, expanded otherwise ── */}
+      {report ? (
+        <div className="mt-8 rounded-xl border border-border bg-muted/30 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              Report: <span className="font-mono font-medium text-foreground">{report.id}</span>
+              {" · "}
+              {report.cases.length} fixed {report.cases.length === 1 ? "case" : "cases"}
+              {" · "}
+              {report.network}
+              {" · "}
+              generated {new Date(report.generatedAt).toUTCString()}
+              {" · cap "}
+              {money(report.spendCapUsd)}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-expanded={showLookup}
+              onClick={() => setShowLookup((open) => !open)}
+            >
+              Switch report
+            </Button>
+          </div>
+          {showLookup ? lookupForm : null}
+        </div>
+      ) : (
+        <div className="mt-8">{lookupForm}</div>
+      )}
 
       {state.kind === "loading" && (
         <p className="mt-6 text-sm text-muted-foreground">Loading report…</p>
@@ -488,128 +525,66 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
         </p>
       )}
 
-      {report && caseResult && (
-        <div className="mt-8 flex flex-col gap-6">
-          {/* ── Proof envelope (shared contract: asked/mandate/spent/decided) ── */}
+      {report && caseResult && proof && (
+        <div className="mt-8 flex flex-col gap-8">
+          {/* ── Step 01: plain-English question & verdict, above the fold ── */}
           <Reveal>
-            <ProofSummary proof={proofFromDiligenceReport(report)} />
-          </Reveal>
-
-          {/* ── Stat hero: the whole report in one line ── */}
-          {heroStats && (
-            <Reveal delay={0.05}>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-center">
-                  <div className="text-2xl font-bold text-amber-700 dark:text-amber-300">
-                    <AnimatedValue value={heroStats.totalChanged} minChars={1} />
-                  </div>
-                  <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                    decision{heroStats.totalChanged === 1 ? "" : "s"} changed by governance
-                  </div>
-                </div>
-                <div className="rounded-xl border border-border bg-card p-4 text-center">
-                  <div className="text-2xl font-bold text-foreground">
-                    <AnimatedValue value={heroStats.models} minChars={1} />
-                  </div>
-                  <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                    model vendors, same evidence
-                  </div>
-                </div>
-                <div className="rounded-xl border border-border bg-card p-4 text-center">
-                  <div className="text-2xl font-bold text-foreground">
-                    <AnimatedValue value={heroStats.escalations} minChars={1} />
-                  </div>
-                  <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                    item{heroStats.escalations === 1 ? "" : "s"} sent to a human
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          )}
-
-          <p className="text-xs text-muted-foreground">
-            Generated {new Date(report.generatedAt).toUTCString()} · {report.network} ·{" "}
-            {report.cases.length} fixed cases · specialist spend cap{" "}
-            {money(report.spendCapUsd)}
-          </p>
-
-          {/* ── Commercial roll-up: what a buyer can audit without reading JSON ── */}
-          {commercialStats && (
-            <Reveal delay={0.05}>
+            <section aria-label="Question and verdict" className="space-y-4">
+              <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+                01 · Question &amp; verdict
+              </p>
               <div className="rounded-xl border border-border bg-card p-5">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="font-semibold text-foreground">Commercial evidence</div>
-                  <div className="text-xs text-muted-foreground">
-                    controlled exposure and measured cost — not a prevented-loss claim
-                  </div>
-                </div>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {commercialStats.exposure && (
-                    <div className="rounded-lg border border-border bg-muted/30 p-3">
-                      <div className="text-lg font-semibold text-foreground">
-                        {money(commercialStats.exposure.total)}
-                      </div>
-                      <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                        fixture payment exposure controlled
-                      </div>
-                      <div className="mt-2 text-xs text-muted-foreground">
-                        held {money(commercialStats.exposure.unanimouslyHeld)} · rejected{" "}
-                        {money(commercialStats.exposure.unanimouslyRejected)}
-                      </div>
-                    </div>
-                  )}
-                  <div className="rounded-lg border border-border bg-muted/30 p-3">
-                    <div className="text-lg font-semibold text-foreground">
-                      {money(commercialStats.specialistCostPerCaseUsd)}
-                    </div>
-                    <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                      specialist cost per supplier case
-                    </div>
-                    <div className="mt-2 text-xs text-muted-foreground">
-                      benchmark total {money(commercialStats.measuredCostUsd)} · per governed model
-                      decision {money(commercialStats.benchmarkCostPerDecisionUsd)}
-                    </div>
-                  </div>
-                  {commercialStats.evidence && (
-                    <div className="rounded-lg border border-border bg-muted/30 p-3">
-                      <div className="text-lg font-semibold text-foreground">
-                        {percent(commercialStats.evidence.evidenceHashCoverageRatio)}
-                      </div>
-                      <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                        evidence-hash coverage
-                      </div>
-                      <div className="mt-2 text-xs text-muted-foreground">
-                        {commercialStats.evidence.stepsWithEvidenceHash}/
-                        {commercialStats.evidence.steps} steps ·{" "}
-                        {commercialStats.evidence.parentPurchases} parent purchases
-                      </div>
-                    </div>
-                  )}
-                  {commercialStats.costAccounting && (
-                    <div className="rounded-lg border border-border bg-muted/30 p-3">
-                      <div className="text-lg font-semibold text-foreground">
-                        {percent(commercialStats.costAccounting.coverageRatio)}
-                      </div>
-                      <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                        model cost accounting coverage
-                      </div>
-                      <div className="mt-2 text-xs text-muted-foreground">
-                        {commercialStats.costAccounting.pricedCalls}/
-                        {commercialStats.costAccounting.calls} observed calls priced
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Decision quality: {commercialStats.improvements} incorrect-alone →
-                  correct-governed improvement{commercialStats.improvements === 1 ? "" : "s"};{" "}
-                  {commercialStats.regressions} correct-alone → incorrect-governed regression
-                  {commercialStats.regressions === 1 ? "" : "s"}.
+                <p className="text-base font-medium leading-relaxed text-foreground">
+                  {proof.asked}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Governed outcome: {proof.decided.outcome} — governance changed{" "}
+                  {heroStats?.totalChanged ?? 0}{" "}
+                  {heroStats && heroStats.totalChanged === 1 ? "decision" : "decisions"}{" "}
+                  across {heroStats?.models ?? 0}{" "}
+                  {heroStats && heroStats.models === 1 ? "model vendor" : "model vendors"}
+                  {heroStats && heroStats.escalations > 0
+                    ? `, and sent ${heroStats.escalations} ${heroStats.escalations === 1 ? "item" : "items"} to a human`
+                    : ""}
+                  .
                 </p>
               </div>
-            </Reveal>
-          )}
+              {heroStats && (
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-center">
+                    <div className="text-2xl font-bold text-amber-700 dark:text-amber-300">
+                      <AnimatedValue value={heroStats.totalChanged} minChars={1} />
+                    </div>
+                    <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                      decision{heroStats.totalChanged === 1 ? "" : "s"} changed by governance
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-border bg-card p-4 text-center">
+                    <div className="text-2xl font-bold text-foreground">
+                      <AnimatedValue value={heroStats.models} minChars={1} />
+                    </div>
+                    <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                      model vendors, same evidence
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-border bg-card p-4 text-center">
+                    <div className="text-2xl font-bold text-foreground">
+                      <AnimatedValue value={heroStats.escalations} minChars={1} />
+                    </div>
+                    <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                      human escalations
+                    </div>
+                  </div>
+                </div>
+              )}
+            </section>
+          </Reveal>
 
+          {/* ── Step 02–03: model alone vs governed outcome ── */}
+          <section aria-label="Model alone versus governed outcome" className="space-y-6">
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              02–03 · Model alone vs. governed outcome
+            </p>
           {/* ── Decision matrix: the story at a glance; cells select the comparator ── */}
           <Reveal delay={0.05}>
             <div className="rounded-xl border border-border bg-card p-5">
@@ -621,7 +596,12 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
                   pick a cell to inspect it below
                 </div>
               </div>
-              <div className="mt-3 overflow-x-auto">
+              <div
+                className="mt-3 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                tabIndex={0}
+                role="region"
+                aria-label="Decision comparison matrix"
+              >
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="text-left text-muted-foreground">
@@ -893,13 +873,18 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
               </div>
             </div>
           </div>
+          </section>
 
-          {/* ── Purchased evidence: each call a link in the chain ── */}
-          <div
-            className={`rounded-xl border border-border bg-card p-5 ${
-              view === "governed" ? "" : "hidden sm:block"
-            }`}
+          {/* ── Step 04: evidence chain, cost accounting & receipts ── */}
+          <section
+            aria-label="Evidence chain, cost accounting and receipts"
+            className="space-y-6"
           >
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              04 · Evidence chain, cost accounting &amp; receipts
+            </p>
+          {/* ── Purchased evidence: each call a link in the chain ── */}
+          <div className="rounded-xl border border-border bg-card p-5">
               <div className="font-semibold text-foreground">Purchased evidence</div>
               <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
                 Each step screens the supplier first; the parent specialist is
@@ -1021,7 +1006,8 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
               {caseResult.evidence.escalations.length > 0 && (
                 <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                  Sent to a human: {caseResult.evidence.escalations.length} item(s) in
+                  Sent to a human: {caseResult.evidence.escalations.length}{" "}
+                  {caseResult.evidence.escalations.length === 1 ? "item" : "items"} in
                   the approval inbox.
                 </div>
               )}
@@ -1039,10 +1025,90 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
             </p>
           </div>
 
+          {/* ── Commercial roll-up: what a buyer can audit without reading JSON ── */}
+          {commercialStats && (
+            <div className="rounded-xl border border-border bg-card p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="font-semibold text-foreground">Commercial evidence</div>
+                <div className="text-xs text-muted-foreground">
+                  controlled exposure and measured cost — not a prevented-loss claim
+                </div>
+              </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {commercialStats.exposure && (
+                  <div className="rounded-lg border border-border bg-muted/30 p-3">
+                    <div className="text-lg font-semibold text-foreground">
+                      {money(commercialStats.exposure.total)}
+                    </div>
+                    <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                      fixture payment exposure controlled
+                    </div>
+                    <div className="mt-2 text-xs text-muted-foreground">
+                      held {money(commercialStats.exposure.unanimouslyHeld)} · rejected{" "}
+                      {money(commercialStats.exposure.unanimouslyRejected)}
+                    </div>
+                  </div>
+                )}
+                <div className="rounded-lg border border-border bg-muted/30 p-3">
+                  <div className="text-lg font-semibold text-foreground">
+                    {money(commercialStats.specialistCostPerCaseUsd)}
+                  </div>
+                  <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                    specialist cost per supplier case
+                  </div>
+                  <div className="mt-2 text-xs text-muted-foreground">
+                    benchmark total {money(commercialStats.measuredCostUsd)} · per governed model
+                    decision {money(commercialStats.benchmarkCostPerDecisionUsd)}
+                  </div>
+                </div>
+                {commercialStats.evidence && (
+                  <div className="rounded-lg border border-border bg-muted/30 p-3">
+                    <div className="text-lg font-semibold text-foreground">
+                      {percent(commercialStats.evidence.evidenceHashCoverageRatio)}
+                    </div>
+                    <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                      evidence-hash coverage
+                    </div>
+                    <div className="mt-2 text-xs text-muted-foreground">
+                      {commercialStats.evidence.stepsWithEvidenceHash}/
+                      {commercialStats.evidence.steps} steps ·{" "}
+                      {commercialStats.evidence.parentPurchases} parent purchases
+                    </div>
+                  </div>
+                )}
+                {commercialStats.costAccounting && (
+                  <div className="rounded-lg border border-border bg-muted/30 p-3">
+                    <div className="text-lg font-semibold text-foreground">
+                      {percent(commercialStats.costAccounting.coverageRatio)}
+                    </div>
+                    <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                      model cost accounting coverage
+                    </div>
+                    <div className="mt-2 text-xs text-muted-foreground">
+                      {commercialStats.costAccounting.pricedCalls}/
+                      {commercialStats.costAccounting.calls} observed calls priced
+                    </div>
+                  </div>
+                )}
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Decision quality: {commercialStats.improvements} incorrect-alone →
+                correct-governed improvement{commercialStats.improvements === 1 ? "" : "s"};{" "}
+                {commercialStats.regressions} correct-alone → incorrect-governed regression
+                {commercialStats.regressions === 1 ? "" : "s"}.
+              </p>
+            </div>
+          )}
+
           {/* ── Per-model results ── */}
           <div className="rounded-xl border border-border bg-card p-5">
             <div className="font-semibold text-foreground">Per-model results</div>
-            <div className="mt-3 overflow-x-auto">
+            <div
+              className="mt-3 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              tabIndex={0}
+              role="region"
+              aria-label="Per-model results"
+            >
               <table className="w-full text-xs">
                 <thead>
                   <tr className="text-left text-muted-foreground">
@@ -1098,7 +1164,18 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
             </p>
           </div>
 
-          {/* ── Honesty bounds + links ── */}
+          {/* ── Proof envelope: receipts and mandate/spend with built-in disclosure ── */}
+          <ProofSummary proof={proof} />
+          </section>
+
+          {/* ── Step 05: what this report does not prove ── */}
+          <section
+            aria-label="What this report does not prove"
+            className="space-y-4"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              05 · What this report does not prove
+            </p>
           <div className="rounded-xl border border-border bg-muted/30 p-5 text-sm">
             <div className="font-semibold text-foreground">Honesty bounds</div>
             <ul className="mt-2 space-y-1.5 text-muted-foreground">
@@ -1125,8 +1202,15 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
               >
                 Run it yourself <ExternalLink className="h-3 w-3" />
               </a>
+              <a
+                href="/supplier-assurance#evaluate-workflow"
+                className="inline-flex items-center gap-1 text-primary underline underline-offset-2"
+              >
+                Evaluate this against your own supplier workflow →
+              </a>
             </div>
           </div>
+          </section>
         </div>
       )}
     </div>

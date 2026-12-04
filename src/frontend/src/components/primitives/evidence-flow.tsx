@@ -645,7 +645,7 @@ function LoopSchematic({
                         ? "border-primary/60 bg-primary/10 text-primary"
                         : stage.status === "live"
                           ? "border-border bg-card text-muted-foreground group-hover:border-primary/40"
-                          : "border-dashed border-muted-foreground/40 bg-transparent text-muted-foreground/60",
+                          : "border-dashed border-muted-foreground/40 bg-transparent text-muted-foreground",
                     )}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
@@ -660,7 +660,7 @@ function LoopSchematic({
                   {stage.label}
                 </span>
                 {stage.status === "building" && (
-                  <span className="text-[8.5px] uppercase tracking-widest text-muted-foreground/60">
+                  <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
                     building
                   </span>
                 )}

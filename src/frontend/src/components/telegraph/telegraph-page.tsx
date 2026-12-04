@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { PageState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AuthModal } from "@/components/auth/auth-modal";
+import { useAuthStore, useAuthHydrated } from "@/stores/auth-store";
 import {
   useTelegraphStatus,
   useTelegraphCategories,
@@ -118,7 +121,7 @@ function MonadX402ProofStrip() {
           href="/evidence/diligence/monad-x402-supplier-payment-assurance.json"
           target="_blank"
           rel="noreferrer"
-          className="text-primary hover:underline"
+          className="text-primary underline underline-offset-2"
         >
           Fail-closed control artifact
         </a>
@@ -177,6 +180,10 @@ function FreshSiemensEvidenceStrip() {
  */
 export function TelegraphPage() {
   const { data: status, isLoading, error } = useTelegraphStatus();
+  const isAppAuthenticated = useAuthStore((s) => s.isConnected);
+  const hasHydrated = useAuthHydrated();
+  const isOperational = hasHydrated && isAppAuthenticated;
+  const [showAuthModal, setShowAuthModal] = useState(false);
 
   return (
     <div className="min-h-screen bg-background">
@@ -186,28 +193,95 @@ export function TelegraphPage() {
           title="Verified signals"
           description="External intelligence, confidence-gated before it drives spend."
         />
-        {/* Compact worked-example strip: one line, one link. Threshold and
-            receipt mechanics surface on the inspect page itself. */}
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/5 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-400"
-            title="Miner calls pay ~$0.01 x402 USDC; confidence at or above threshold approves, below holds — each call receipts a telegraph.signal artifact."
-          >
-            <ShieldAlert className="h-3 w-3" aria-hidden />
-            Siemens: proceeded after purchased evidence — qwen alone held
-          </span>
-          <Link
-            href="/verify?report=supplier-diligence&case=0&model=qwen&view=governed"
-            className="text-primary hover:underline font-medium"
-          >
-            Inspect the decision →
-          </Link>
-          <span className="text-[11px]">Recorded testnet example · No new charge</span>
-        </div>
-        <MonadX402ProofStrip />
-        <FreshSiemensEvidenceStrip />
 
-        {isLoading ? (
+        {!isOperational ? (
+          <div className="rounded-xl border border-primary/25 bg-primary/[0.04] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1.5">
+                <Badge variant="outline" className="border-primary/40 text-primary">
+                  Public evidence mode
+                </Badge>
+                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                  You are viewing recorded testnet evidence artifacts without
+                  signing in. Live workspace telemetry, node endpoints, and
+                  operational spend counters appear after sign-in.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button size="sm" onClick={() => setShowAuthModal(true)}>
+                  Sign in for workspace operations
+                </Button>
+                <Link
+                  href="/supplier-assurance"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-2"
+                >
+                  Supplier Payment Assurance brief
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                </Link>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <Badge className="bg-emerald-600 hover:bg-emerald-600 gap-1">
+              <CheckCircle2 className="h-3 w-3" aria-hidden />
+              Workspace operations
+            </Badge>
+            <span className="text-xs text-muted-foreground">
+              Signed-in view: live telemetry and workspace-scoped counters.
+            </span>
+          </div>
+        )}
+
+        {/* Verified public testnet evidence — always rendered; kept separate
+            from the workspace operational counters below. */}
+        <section aria-label="Verified public testnet evidence" className="space-y-4">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/5 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-400"
+              title="Miner calls pay ~$0.01 x402 USDC; confidence at or above threshold approves, below holds — each call receipts a telegraph.signal artifact."
+            >
+              <ShieldAlert className="h-3 w-3" aria-hidden />
+              Siemens: proceeded after purchased evidence — qwen alone held
+            </span>
+            <Link
+              href="/verify?report=supplier-diligence&case=0&model=qwen&view=governed"
+              className="font-medium text-primary underline underline-offset-2"
+            >
+              Inspect the decision →
+            </Link>
+            <span className="text-[11px]">Recorded testnet example · No new charge</span>
+          </div>
+          <MonadX402ProofStrip />
+          <FreshSiemensEvidenceStrip />
+        </section>
+
+        {!isOperational ? (
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+            <div className="flex items-center gap-2">
+              <Gauge className="h-5 w-5 text-primary" />
+              <h2
+                className="text-lg font-semibold"
+                style={{ fontFamily: "var(--font-space-grotesk)" }}
+              >
+                Workspace operations (sign-in required)
+              </h2>
+            </div>
+            <p className="text-sm leading-relaxed text-muted-foreground max-w-2xl">
+              After sign-in this page shows live node and daemon health,
+              workspace-scoped governed call counts and spend, the CRE
+              intelligence ledger with its escalation inbox, and the live
+              signal feed. Recorded public testnet evidence artifacts above
+              are benchmark proofs and are kept separate from your
+              workspace&apos;s operational counters.
+            </p>
+            <div>
+              <Button variant="outline" onClick={() => setShowAuthModal(true)}>
+                Sign in to open workspace
+              </Button>
+            </div>
+          </div>
+        ) : isLoading ? (
           <div className="space-y-8">
             <Skeleton className="h-40 w-full rounded-xl" />
             <Skeleton className="h-56 w-full rounded-xl" />
@@ -249,6 +323,7 @@ export function TelegraphPage() {
           </>
         ) : null}
       </div>
+      <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
     </div>
   );
 }
@@ -352,13 +427,13 @@ function StatusCard({ status }: { status: NonNullable<ReturnType<typeof useTeleg
         />
         <StatusField
           label="Engine"
-          value={status.engineUrl}
+          value={displayEndpoint(status.engineUrl)}
           tone={status.enabled ? "positive" : "neutral"}
           mono
         />
         <StatusField
           label="Node URL"
-          value={status.nodeUrl}
+          value={displayEndpoint(status.nodeUrl)}
           tone="neutral"
           mono
         />
@@ -384,6 +459,41 @@ function timeAgo(iso: string | null | undefined): string {
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return `${hrs}h ago`;
   return `${Math.floor(hrs / 24)}d ago`;
+}
+
+const UTC_MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+/** Deterministic date label rendered before mount — identical on server and
+ *  client so hydration never depends on locale, timezone, or the wall clock. */
+function utcDateLabel(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return `${UTC_MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()} UTC`;
+}
+
+const noopSubscribe = () => () => {};
+
+/** Hydration-safe relative timestamp: SSR and the first client render show a
+ *  fixed UTC date; only after mount does it switch to a live "… ago" label. */
+function RelativeTime({ iso }: { iso: string | null | undefined }) {
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+  return (
+    <time dateTime={iso ?? undefined} title={iso ?? undefined}>
+      {iso ? (mounted ? timeAgo(iso) : utcDateLabel(iso)) : "never"}
+    </time>
+  );
+}
+
+/** Loopback addresses are internal deployment detail — never render them. */
+function displayEndpoint(url: string): string {
+  return /localhost|127\.0\.0\.1/.test(url) ? "Managed internal endpoint" : url;
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -443,10 +553,17 @@ function ConsumptionSection() {
           message={error instanceof Error ? error.message : "Request failed"}
         />
       ) : !data?.available ? (
-        <p className="text-sm text-muted-foreground">
-          {data?.reason ||
-            "No governed calls recorded yet — stats accumulate when the signal digest consumes real daemon signals."}
-        </p>
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            {data?.reason ||
+              "No governed calls recorded yet — stats accumulate when the signal digest consumes real daemon signals."}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Recorded public testnet evidence artifacts shown above are
+            benchmark proofs and are kept separate from these workspace
+            operational counters.
+          </p>
+        </div>
       ) : (
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -508,7 +625,7 @@ function ConsumptionSection() {
                         ) : null}
                         <span className="inline-flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          {timeAgo(call.timestamp as string)}
+                          <RelativeTime iso={call.timestamp as string} />
                         </span>
                       </div>
                     </div>
@@ -534,6 +651,14 @@ function ConsumptionSection() {
               No individual calls recorded yet.
             </p>
           )}
+
+          {data.totalCalls === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              Note: recorded public testnet evidence artifacts shown above are
+              benchmark proofs and are kept separate from these workspace
+              operational counters.
+            </p>
+          ) : null}
         </>
       )}
     </div>
@@ -610,11 +735,18 @@ function LedgerSection() {
           message={error instanceof Error ? error.message : "Request failed"}
         />
       ) : !data || data.totals.calls === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No governed calls recorded for this workspace yet. Paid miner calls via{" "}
-          <span className="font-mono">/api/telegraph/call</span>, the engine-ask
-          endpoint, or the signal digest appear here with their receipts.
-        </p>
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            No governed calls recorded for this workspace yet. Paid miner calls via{" "}
+            <span className="font-mono">/api/telegraph/call</span>, the engine-ask
+            endpoint, or the signal digest appear here with their receipts.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Recorded public testnet evidence artifacts shown above are
+            benchmark proofs and are kept separate from these workspace
+            operational counters.
+          </p>
+        </div>
       ) : (
         <LedgerBody data={data} />
       )}
@@ -827,7 +959,7 @@ function LedgerBody({ data }: { data: TelegraphLedgerReport }) {
                     )}
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3 w-3" />
-                      {timeAgo(r.timestamp)}
+                      <RelativeTime iso={r.timestamp} />
                     </span>
                     {r.paymentNetwork && (
                       <span className="font-mono text-[10px]">{r.paymentNetwork}</span>

@@ -164,7 +164,7 @@ export function MandateReservoir({
             <>
               {" "}
               <span aria-hidden>→</span>{" "}
-              <span className={cn("font-semibold", exceedsCap ? "text-amber-600" : "text-emerald-600")}>
+              <span className={cn("font-semibold", exceedsCap ? "text-amber-800 dark:text-amber-300" : "text-emerald-700 dark:text-emerald-400")}>
                 {Math.round(segments.afterRatio * 100)}%
               </span>{" "}
               <span className="text-muted-foreground">

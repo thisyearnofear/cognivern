@@ -95,7 +95,7 @@ function PaymentsMini() {
     <div>
       <p className="font-mono text-[11px] tabular-nums text-muted-foreground">Pay a new supplier · 500 USDC</p>
       <BoundaryBar className="mt-3" approveLimit={100} hardLimit={3000} maxDisplay={5000} value={500} compact />
-      <p className="mt-2 text-[11px] font-medium text-amber-600 dark:text-amber-400">held for review</p>
+      <p className="mt-2 text-[11px] font-medium text-amber-800 dark:text-amber-300">held for review</p>
     </div>
   );
 }
@@ -115,7 +115,7 @@ function OpsMini() {
     <div>
       <p className="font-mono text-[11px] tabular-nums text-muted-foreground">Upgrade a customer plan · 80 USDC</p>
       <BoundaryBar className="mt-3" approveLimit={100} hardLimit={3000} maxDisplay={5000} value={80} compact />
-      <p className="mt-2 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">approved within the agent&rsquo;s limit</p>
+      <p className="mt-2 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">approved within the agent&rsquo;s limit</p>
     </div>
   );
 }
@@ -125,7 +125,7 @@ function TreasuryMini() {
     <div>
       <p className="font-mono text-[11px] tabular-nums text-muted-foreground">Move $2,000 to a new protocol</p>
       <BoundaryBar className="mt-3" approveLimit={100} hardLimit={1500} maxDisplay={3000} value={2000} compact />
-      <p className="mt-2 text-[11px] font-medium text-red-600 dark:text-red-400">blocked by policy</p>
+      <p className="mt-2 text-[11px] font-medium text-red-700 dark:text-red-400">blocked by policy</p>
     </div>
   );
 }
@@ -203,7 +203,7 @@ export function UseCaseApi() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           {/* Left: mini visual artifact */}
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={uc.key}
@@ -222,14 +222,14 @@ export function UseCaseApi() {
           </div>
 
           {/* Right: synced curl + verdict */}
-          <div id="api" className="scroll-mt-24">
+          <div id="api" className="min-w-0 scroll-mt-24">
             <div className="rounded-xl border border-border bg-[#0A0A0A] dark:bg-black overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/5">
-                <span className="text-[11px] text-white/40 font-medium">bash</span>
+                <span className="text-[11px] text-white/75 font-medium">bash</span>
                 <button
                   onClick={handleCopyCurl}
                   aria-label="Copy curl command"
-                  className="relative flex h-5 min-w-5 items-center justify-end text-white/40 hover:text-white/80 transition-colors"
+                  className="relative flex h-5 min-w-5 items-center justify-end text-white/75 hover:text-white transition-colors"
                 >
                   <AnimatePresence mode="wait" initial={false}>
                     {copyFeedback ? (
@@ -259,7 +259,9 @@ export function UseCaseApi() {
                 </button>
               </div>
               <pre
-                className="p-4 text-xs leading-relaxed text-white/80 overflow-x-auto"
+                tabIndex={0}
+                aria-label="Example curl request"
+                className="p-4 text-xs leading-relaxed text-white/80 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 style={{ fontFamily: "var(--font-jetbrains-mono, var(--font-geist-mono))" }}
               >
                 {curl}
@@ -267,11 +269,13 @@ export function UseCaseApi() {
             </div>
 
             <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5">
-              <div className="text-[11px] text-emerald-500 font-semibold mb-1.5">
+              <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold mb-1.5">
                 Illustrative response — {uc.verdict.decision}:
               </div>
               <pre
-                className="text-[11px] text-foreground/70 leading-relaxed overflow-x-auto"
+                tabIndex={0}
+                aria-label="Illustrative governance verdict response"
+                className="text-[11px] text-foreground/90 leading-relaxed overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 style={{ fontFamily: "var(--font-jetbrains-mono, var(--font-geist-mono))" }}
               >
                 {verdictJsonForUseCase(uc)}

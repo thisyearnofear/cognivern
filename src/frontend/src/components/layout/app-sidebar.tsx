@@ -169,7 +169,7 @@ export function AppSidebar() {
                       <SidebarMenuButton
                         onClick={() => router.push(item.href)}
                         isActive={isActive}
-                        className="relative h-9 rounded-lg px-3 font-normal text-amber-600 dark:text-amber-400"
+                        className="relative h-9 rounded-lg px-3 font-normal text-amber-800 dark:text-amber-300"
                         aria-label={`Navigate to ${item.label}`}
                         tooltip={item.description}
                       >
@@ -219,7 +219,7 @@ export function AppSidebar() {
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={() => startDemoTour((path) => router.push(path))}
-                className="h-9 rounded-lg px-3 text-amber-600 dark:text-amber-400"
+                className="h-9 rounded-lg px-3 text-amber-800 dark:text-amber-300"
               >
                 <PlayCircle className="h-[18px] w-[18px]" />
                 <span>Try Demo</span>

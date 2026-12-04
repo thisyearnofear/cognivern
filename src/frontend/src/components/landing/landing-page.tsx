@@ -8,6 +8,8 @@ import {
   ArrowRight,
   Shield,
   ExternalLink,
+  Menu,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthModal } from "@/components/auth/auth-modal";
@@ -44,6 +46,7 @@ export function LandingPage() {
   const hasHydrated = useAuthHydrated();
   const { isConnected: walletConnected } = useAccount();
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [demoAmount, setDemoAmount] = useState(50);
 
   const { scrollYProgress } = useScroll();
@@ -89,8 +92,18 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* ── Header ── */}
-      <header className="fixed top-0 inset-x-0 z-50 flex items-center justify-between px-6 py-4 bg-background/80 backdrop-blur-xl border-b border-border">
+      <header className="fixed top-0 inset-x-0 z-50 flex items-center justify-between px-4 sm:px-6 py-4 bg-background/80 backdrop-blur-xl border-b border-border">
         <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-foreground lg:hidden"
+            aria-expanded={mobileNavOpen}
+            aria-controls="mobile-landing-nav"
+            onClick={() => setMobileNavOpen((open) => !open)}
+          >
+            {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
+            Menu
+          </button>
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary border border-primary/20">
             <Shield size={16} />
           </div>
@@ -128,6 +141,7 @@ export function LandingPage() {
             <Button
               variant="default"
               size="sm"
+              className="shrink-0"
               onClick={() => router.push("/dashboard")}
             >
               {isAppAuthenticated
@@ -140,6 +154,7 @@ export function LandingPage() {
             <Button
               variant="default"
               size="sm"
+              className="shrink-0"
               onClick={() => setShowAuthModal(true)}
             >
               Sign In
@@ -147,6 +162,48 @@ export function LandingPage() {
           )}
         </div>
       </header>
+
+      {/* ── Mobile navigation drawer ── */}
+      {mobileNavOpen ? (
+        <nav
+          id="mobile-landing-nav"
+          aria-label="Landing sections"
+          className="fixed inset-x-0 top-[65px] z-40 border-b border-border bg-background/95 backdrop-blur-xl lg:hidden"
+        >
+          <div className="flex flex-col px-4 py-3 text-sm">
+            {[
+              { href: "/supplier-assurance", label: "Supplier Assurance" },
+              { href: "/verify", label: "Verify" },
+              { href: "#proof", label: "Proof" },
+              { href: "#the-loop", label: "The loop" },
+              { href: "#use-cases", label: "Use cases" },
+              { href: "#api", label: "API" },
+            ].map((item) =>
+              item.href.startsWith("#") ? (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileNavOpen(false)}
+                  className="rounded-md px-2 py-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileNavOpen(false)}
+                  className="rounded-md px-2 py-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
+          </div>
+        </nav>
+      ) : null}
+
+      <main>
 
       {/* ── Band 1: Hero + interactive boundary instrument ── */}
       <motion.section style={{ opacity: heroOpacity }} className="relative overflow-hidden">
@@ -184,26 +241,38 @@ export function LandingPage() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-lg text-muted-foreground max-w-xl mx-auto mt-6 leading-relaxed"
             >
-              Set the limits once. Agents handle routine spend; exceptions pause
-              for your call — with public proof.
+              Start with Supplier Payment Assurance: before an agent releases
+              funds, Cognivern buys bounded evidence, enforces your policy
+              limits, and returns a public proof artifact — powered by one
+              governance control plane.
             </motion.p>
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="flex gap-4 justify-center flex-wrap mt-8"
+              className="mt-8"
             >
-              <Button variant="default" size="lg" onClick={handleTryDemo}>
-                Try a governed request <ArrowRight />
-              </Button>
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() => router.push("/verify?report=supplier-diligence")}
-              >
-                Inspect a live run <ArrowRight className="h-4 w-4 ml-1" />
-              </Button>
+              <div className="flex gap-4 justify-center flex-wrap">
+                <Button variant="default" size="lg" onClick={handleTryDemo}>
+                  Try a governed request <ArrowRight />
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => router.push("/supplier-assurance")}
+                >
+                  Supplier Payment Assurance <ArrowRight className="h-4 w-4 ml-1" />
+                </Button>
+              </div>
+              <p className="mt-4 text-sm">
+                <Link
+                  href="/verify?report=supplier-diligence"
+                  className="text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
+                >
+                  Or inspect a live verification replay — no login →
+                </Link>
+              </p>
             </motion.div>
           </div>
 
@@ -337,6 +406,7 @@ export function LandingPage() {
           </motion.div>
         </div>
       </section>
+      </main>
 
       {/* ── Footer ── */}
       <footer className="border-t border-border py-8 px-6">
@@ -347,7 +417,21 @@ export function LandingPage() {
               <span className="text-border">|</span>
               <span>Governance for agentic work</span>
             </div>
-            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+              <Link
+                href="/supplier-assurance"
+                className="hover:text-foreground transition-colors"
+              >
+                Supplier Assurance
+              </Link>
+              <span className="hidden sm:inline">·</span>
+              <Link
+                href="/verify?report=supplier-diligence"
+                className="hover:text-foreground transition-colors"
+              >
+                Verify
+              </Link>
+              <span className="hidden sm:inline">·</span>
               <a
                 href="https://github.com/thisyearnofear/cognivern"
                 target="_blank"
@@ -377,7 +461,7 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="text-center text-xs text-muted-foreground/60 pt-4">
+          <div className="text-center text-xs text-muted-foreground pt-4">
             Built for autonomous agent governance
           </div>
         </div>

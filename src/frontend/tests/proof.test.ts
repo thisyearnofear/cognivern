@@ -59,7 +59,7 @@ describe("proofFromCommitment", () => {
     expect(proof.schema).toBe("cognivern.proof.v1");
     expect(proof.kind).toBe("credit-commitment");
     expect(proof.title).toBe("Hackathon credits");
-    expect(proof.asked).toContain("7 participant(s)");
+    expect(proof.asked).toContain("7 participants");
     expect(proof.asked).toContain("funded by Acme");
     expect(proof.mandate).toEqual({ id: "prog-1", label: "Hackathon credits" });
     expect(proof.spent.usd).toBe(1234.5);
@@ -108,7 +108,7 @@ describe("proofFromRound", () => {
       "Governance run",
       "Governance events",
     ]);
-    expect(proof.receipts[5].value).toBe("2 hashed event(s)");
+    expect(proof.receipts[5].value).toBe("2 hashed events");
     expect(proof.limits.length).toBeGreaterThan(0);
   });
 
@@ -136,12 +136,12 @@ describe("proofFromDiligenceReport", () => {
     expect(proof.schema).toBe("cognivern.proof.v1");
     expect(proof.kind).toBe("diligence-report");
     expect(proof.asked).toBe(
-      "Should each of 4 supplier(s) be onboarded and paid?",
+      "Should each of 4 suppliers be onboarded and paid?",
     );
     expect(proof.mandate.id).toBe("telegraph-supplier-diligence");
     // First non-skipped model (model-a) governed finals: reject, proceed, hold, hold
     expect(proof.decided.outcome).toBe("1 rejected, 2 held, 1 proceeded");
-    expect(proof.decided.detail).toBe("2 item(s) sent to human review");
+    expect(proof.decided.detail).toBe("2 items sent to human review");
     expect(proof.receipts).toHaveLength(4);
     expect(proof.receipts[0].label).toBe("listed-entity evidence");
     expect(proof.limits).toEqual(report.honestyBounds);
@@ -175,5 +175,19 @@ describe("proofFromDiligenceReport", () => {
     expect(proof.decided.outcome).toBe(
       "1 rejected, 2 held, 1 awaiting a model",
     );
+  });
+
+  it("uses singular copy for a single-case report", () => {
+    const single = structuredClone(fixture) as unknown as {
+      cases: unknown[];
+      summary: { run: { escalations: number } };
+    };
+    single.cases = single.cases.slice(0, 1);
+    single.summary.run.escalations = 1;
+    const parsed = parsePublicDiligenceReport(single);
+    if (!parsed) throw new Error("must parse");
+    const proof = proofFromDiligenceReport(parsed);
+    expect(proof.asked).toBe("Should this 1 supplier be onboarded and paid?");
+    expect(proof.decided.detail).toBe("1 item sent to human review");
   });
 });

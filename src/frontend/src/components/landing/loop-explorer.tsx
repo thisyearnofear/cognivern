@@ -127,7 +127,7 @@ function SpendPreview() {
           </div>
         </div>
       </div>
-      <p className="mt-2 text-center text-[10px] uppercase tracking-widest text-muted-foreground/60">
+      <p className="mt-2 text-center text-[10px] uppercase tracking-widest text-muted-foreground">
         Sample receipt
       </p>
     </div>
@@ -182,7 +182,7 @@ function AllocatePreview() {
             className={`flex h-14 w-20 flex-col items-center justify-center rounded-lg border text-[10px] font-medium ${
               i === 0
                 ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                : "border-dashed border-muted-foreground/40 text-muted-foreground/60"
+                : "border-dashed border-muted-foreground/40 text-muted-foreground"
             }`}
           >
             <span className="font-mono text-[9px] uppercase tracking-widest">tranche {i + 1}</span>
@@ -245,7 +245,12 @@ export function LoopExplorer() {
           </p>
         </motion.div>
 
-        <div className="overflow-x-auto pb-1">
+        <div
+          className="overflow-x-auto pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          tabIndex={0}
+          role="region"
+          aria-label="Mandate loop stages"
+        >
           <EvidenceFlow
             variant="loop"
             ringId="landing-loop"

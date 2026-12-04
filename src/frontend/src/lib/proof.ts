@@ -20,6 +20,10 @@ import {
   type RoundVerification,
 } from "@/lib/verify-records";
 
+function plural(n: number, singular: string, pluralWord: string): string {
+  return n === 1 ? singular : pluralWord;
+}
+
 export function proofFromCommitment(c: PublicCommitment): PublicProof {
   const receipts: ProofReceipt[] = [
     { label: "Commitment root", value: c.commitmentRoot },
@@ -50,7 +54,7 @@ export function proofFromCommitment(c: PublicCommitment): PublicProof {
     id: c.id,
     title: c.program?.name ?? "Credit commitment",
     asked:
-      `Sponsored inference credits for ${c.participantCount} participant(s)` +
+      `Sponsored inference credits for ${c.participantCount} ${plural(c.participantCount, "participant", "participants")}` +
       (c.program?.sponsorName ? `, funded by ${c.program.sponsorName}` : "") +
       ".",
     mandate: { id: c.programId, label: c.program?.name ?? null },
@@ -87,11 +91,12 @@ export function proofFromRound(r: RoundVerification): PublicProof {
     receipts.push({ label: "Settled asset", value: r.settledAssetCid });
   }
   if (r.governanceTimeline) {
+    const n = r.governanceTimeline.events.length;
     receipts.push(
       { label: "Governance run", value: r.governanceTimeline.runId },
       {
         label: "Governance events",
-        value: `${r.governanceTimeline.events.length} hashed event(s)`,
+        value: `${n} hashed ${plural(n, "event", "events")}`,
       },
     );
   }
@@ -184,7 +189,10 @@ export function proofFromDiligenceReport(
     kind: "diligence-report",
     id: report.id,
     title: "Supplier diligence report",
-    asked: `Should each of ${report.cases.length} supplier(s) be onboarded and paid?`,
+    asked:
+      report.cases.length === 1
+        ? "Should this 1 supplier be onboarded and paid?"
+        : `Should each of ${report.cases.length} suppliers be onboarded and paid?`,
     mandate: { id: report.mandateId ?? null, label: null },
     spent: {
       usd: unpricedModelCost ? specialistSpend : specialistSpend + modelCostTotal,
@@ -195,7 +203,7 @@ export function proofFromDiligenceReport(
       outcome: parts.join(", ") || "no decisions recorded",
       detail:
         report.summary.run.escalations > 0
-          ? `${report.summary.run.escalations} item(s) sent to human review`
+          ? `${report.summary.run.escalations} ${plural(report.summary.run.escalations, "item", "items")} sent to human review`
           : null,
     },
     receipts,

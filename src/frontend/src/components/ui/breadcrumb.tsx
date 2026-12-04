@@ -62,7 +62,7 @@ export function Breadcrumb() {
   const info = getPageInfo(pathname);
 
   return (
-    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground/60 mb-4">
+    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground mb-4">
       <a
         href="/dashboard"
         className="flex items-center gap-1 hover:text-foreground transition-colors"

@@ -12,6 +12,8 @@ import {
   Stamp,
   XCircle,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { WorkflowEvaluationCta } from "@/components/assurance/workflow-evaluation-cta";
 
 export const metadata: Metadata = {
   title: "Supplier Payment Assurance — Cognivern",
@@ -70,7 +72,7 @@ function EvidenceCard({
   };
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
-      <div className="absolute right-4 top-4 select-none font-mono text-5xl font-bold text-foreground/[0.045]" style={mono}>
+      <div aria-hidden="true" className="absolute right-4 top-4 select-none font-mono text-5xl font-bold text-foreground/[0.045]" style={mono}>
         {index}
       </div>
       <div className={`mb-4 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${tones[tone]}`}>
@@ -156,16 +158,23 @@ export default function SupplierAssurancePage() {
               Cognivern
             </span>
           </Link>
-          <nav className="flex items-center gap-5 text-sm text-muted-foreground" aria-label="Evidence navigation">
-            <Link href="/verify?report=supplier-diligence" className="transition-colors hover:text-foreground">
+          <nav className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" aria-label="Evidence navigation">
+            <Link href="/verify?report=supplier-diligence" className="px-2 py-1.5 transition-colors hover:text-foreground">
               Verify
             </Link>
-            <Link href="/telegraph" className="transition-colors hover:text-foreground">
+            <Link href="/telegraph" className="px-2 py-1.5 transition-colors hover:text-foreground">
               Telegraph
             </Link>
-            <a href="#evidence" className="transition-colors hover:text-foreground">
+            <a href="#evidence" className="px-2 py-1.5 transition-colors hover:text-foreground">
               Evidence
             </a>
+            <a
+              href="#evaluate-workflow"
+              className="whitespace-nowrap rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 font-medium text-primary transition-colors hover:bg-primary/15"
+            >
+              Evaluate workflow
+            </a>
+            <ThemeToggle />
           </nav>
         </header>
 
@@ -181,6 +190,22 @@ export default function SupplierAssurancePage() {
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
               Supplier Payment Assurance buys bounded specialist evidence, applies policy and human-review gates, then returns a portable proceed / hold / reject artifact with cost, lineage, and explicit trust boundaries.
             </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href="#evaluate-workflow"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-transform hover:-translate-y-0.5"
+              >
+                Evaluate one supplier workflow
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </a>
+              <Link
+                href="/verify?report=supplier-diligence"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted/60"
+              >
+                Inspect verification replay
+                <FileSearch className="h-4 w-4" aria-hidden />
+              </Link>
+            </div>
           </div>
 
           <aside className="rounded-3xl border border-border bg-card/80 p-5 shadow-xl shadow-black/[0.03] backdrop-blur">
@@ -293,7 +318,12 @@ export default function SupplierAssurancePage() {
                 </div>
               </div>
             </div>
-            <div className="overflow-x-auto p-0">
+            <div
+              className="overflow-x-auto p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              tabIndex={0}
+              role="region"
+              aria-label="Artifact ledger"
+            >
               <table className="w-full min-w-[620px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-border text-xs uppercase tracking-[0.14em] text-muted-foreground">
@@ -350,17 +380,17 @@ export default function SupplierAssurancePage() {
           </div>
         </section>
 
-        <section className="mb-14 rounded-3xl border border-border bg-foreground px-6 py-8 text-background sm:px-8">
+        <section id="evaluate-workflow" className="mb-14 scroll-mt-8 rounded-3xl border border-border bg-foreground px-6 py-8 text-background sm:px-8">
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
-              <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.24em] opacity-75">
+              <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.24em] text-background/90">
                 <Network className="h-4 w-4" aria-hidden />
                 Design-partner validation
               </div>
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl" style={heading}>
                 The test is simple: would this artifact change your payment release process?
               </h2>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed opacity-75">
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-background/90">
                 The useful design partner is a procurement, finance-operations, compliance, or agent-platform operator with a real first-payment or supplier-onboarding decision. Bring one workflow; compare today’s evidence, review latency, exception rate, and audit trail against the artifact above.
               </p>
             </div>
@@ -382,6 +412,9 @@ export default function SupplierAssurancePage() {
                 <ArrowUpRight className="h-4 w-4" aria-hidden />
               </a>
             </div>
+          </div>
+          <div className="mt-8">
+            <WorkflowEvaluationCta />
           </div>
         </section>
       </div>

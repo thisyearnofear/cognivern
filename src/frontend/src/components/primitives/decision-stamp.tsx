@@ -39,6 +39,7 @@ export function DecisionStamp({
       initial={reduceMotion ? false : { opacity: 0, scale: 1.9, rotate: -18 }}
       animate={{ opacity: 1, scale: 1, rotate: -6 }}
       transition={reduceMotion ? { duration: 0 } : MOTION_SPRING.stamp}
+      role="img"
       aria-label={`Decision: ${style.label}`}
       className={cn(
         "inline-flex items-center rounded-md border-2 px-2.5 py-1 shadow-sm",

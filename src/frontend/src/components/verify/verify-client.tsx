@@ -156,6 +156,12 @@ export function VerifyClient({
             Cognivern
           </Link>
           <div className="flex items-center gap-3">
+            <Link
+              href="/supplier-assurance"
+              className="text-xs font-medium text-primary underline underline-offset-2"
+            >
+              Supplier Assurance
+            </Link>
             <ThemeToggle />
             <Link
               href="/"

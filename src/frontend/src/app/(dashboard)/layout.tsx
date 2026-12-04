@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PanelLeftIcon } from "lucide-react";
 import {
   SidebarProvider,
   SidebarInset,
-  SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { SignInPrompt } from "@/components/layout/sign-in-prompt";
@@ -21,6 +24,26 @@ function DemoSimulator() {
   return null;
 }
 
+function MobileMenuButton({ isOsPage }: { isOsPage: boolean }) {
+  const { toggleSidebar } = useSidebar();
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={toggleSidebar}
+      aria-label="Toggle sidebar navigation"
+      className={
+        isOsPage
+          ? "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+          : "text-muted-foreground"
+      }
+    >
+      <PanelLeftIcon className="h-4 w-4" aria-hidden />
+      <span className="text-xs font-medium">Menu</span>
+    </Button>
+  );
+}
+
 export default function DashboardLayout({
   children,
 }: {
@@ -33,11 +56,31 @@ export default function DashboardLayout({
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="flex flex-col">
-        <header className={`flex items-center gap-2 px-4 pt-2 md:hidden ${isOsPage ? "bg-[#0a0a0a]" : ""}`}>
-          <SidebarTrigger
-            aria-label="Toggle sidebar navigation"
-            className={isOsPage ? "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800" : ""}
-          />
+        <header
+          className={`flex items-center justify-between gap-2 border-b border-border px-4 py-2 md:hidden ${isOsPage ? "border-transparent bg-[#0a0a0a]" : ""}`}
+        >
+          <div className="flex items-center gap-1">
+            <MobileMenuButton isOsPage={isOsPage} />
+            <Link
+              href="/"
+              className={`ml-2 text-sm font-semibold ${isOsPage ? "text-zinc-200" : "text-foreground"}`}
+            >
+              Cognivern
+            </Link>
+          </div>
+          {isOsPage ? null : (
+            <nav className="flex items-center gap-4 text-xs font-medium text-muted-foreground" aria-label="Quick links">
+              <Link href="/supplier-assurance" className="transition-colors hover:text-foreground">
+                Assurance
+              </Link>
+              <Link
+                href="/verify?report=supplier-diligence"
+                className="transition-colors hover:text-foreground"
+              >
+                Verify
+              </Link>
+            </nav>
+          )}
         </header>
         {isOsPage ? null : <SignInPrompt />}
         {isOsPage ? null : <DemoBanner />}
