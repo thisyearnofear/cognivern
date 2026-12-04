@@ -14,6 +14,7 @@ import { sha256CanonicalJson } from '@backend/services/telegraph/stableJson.js';
 import { verifyTelegraphEvidenceAuthenticity } from '@backend/services/telegraph/evidenceAuthenticity.js';
 import { evaluateTaskResult } from '@backend/services/telegraph/taskResultEvaluator.js';
 import { evaluateRiskCircuitBreaker } from '@backend/services/telegraph/riskCircuitBreaker.js';
+import { buildErc8004FeedbackFromAssurance } from '@backend/services/telegraph/erc8004AssuranceBridge.js';
 import { getEvidenceSignerInfo, signCreAttestationArtifact } from '@backend/services/telegraph/evidenceSigner.js';
 
 const logger = new Logger('McpTelegraphVerificationController');
@@ -379,6 +380,28 @@ const TOOL_MANIFESTS = {
       },
     },
   },
+  build_erc8004_reputation_feedback: {
+    name: 'build_erc8004_reputation_feedback',
+    description:
+      'Convert a Cognivern assurance/verification/circuit-breaker artifact hash into a Monad ERC-8004 ReputationRegistry giveFeedback payload with ready calldata (agentId optional). The payload is never broadcast here; anchoredOnChain stays false until submitted.',
+    input_schema: {
+      type: 'object',
+      required: ['domain', 'outcome', 'evidenceHash'],
+      properties: {
+        domain: {
+          type: 'string',
+          enum: ['supplier-payment-assurance', 'task-verification', 'risk-circuit-breaker'],
+        },
+        outcome: { type: 'string' },
+        evidenceHash: { type: 'string' },
+        agentId: { type: 'string' },
+        endpoint: { type: 'string' },
+        feedbackURI: { type: 'string' },
+        chainId: { type: 'number' },
+        reputationRegistry: { type: 'string' },
+      },
+    },
+  },
 } as const;
 
 type ToolName = keyof typeof TOOL_MANIFESTS;
@@ -517,6 +540,36 @@ export class McpTelegraphVerificationController {
           },
         });
         result = { ...decision, attestation };
+      } else if (tool === 'build_erc8004_reputation_feedback') {
+        const { domain, outcome, evidenceHash } = req.body ?? {};
+        const validDomain =
+          domain === 'supplier-payment-assurance' ||
+          domain === 'task-verification' ||
+          domain === 'risk-circuit-breaker';
+        const hashClean =
+          typeof evidenceHash === 'string'
+            ? evidenceHash.startsWith('0x')
+              ? evidenceHash.slice(2)
+              : evidenceHash
+            : '';
+        if (
+          !validDomain ||
+          typeof outcome !== 'string' ||
+          outcome.trim().length === 0 ||
+          !/^[0-9a-fA-F]{64}$/.test(hashClean)
+        ) {
+          res.status(400).json({
+            success: false,
+            error: {
+              code: 'BAD_REQUEST',
+              message:
+                'domain (supplier-payment-assurance | task-verification | risk-circuit-breaker), outcome (non-empty string), and evidenceHash (64-hex) are required',
+            },
+            timestamp,
+          });
+          return;
+        }
+        result = buildErc8004FeedbackFromAssurance(req.body);
       } else {
         result = paymentScreeningPlan(req.body ?? {});
       }

@@ -21,6 +21,7 @@ const MCP_BASE =
 const MCP_URL = `${MCP_BASE}/verify_task_result`;
 const CB_URL = `${MCP_BASE}/evaluate_risk_circuit_breaker`;
 const X402_URL = `${MCP_BASE}/monad-x402/evidence`;
+const ERC8004_URL = `${MCP_BASE}/build_erc8004_reputation_feedback`;
 
 type Workflow = "task" | "circuit-breaker";
 
@@ -379,6 +380,11 @@ export function EvaluatorVerify() {
   -H 'Content-Type: application/json' \\
   -d '${JSON.stringify({ event: { type: "exploit", title: "...", severity: "critical" }, signal: { verdict: "confirmed", confidence: 0.9 } })}'`;
 
+  const curlErc8004 = `curl -s ${ERC8004_URL} \\
+  -H 'Content-Type: application/json' \\
+  -d '${JSON.stringify({ domain: "task-verification", outcome: "accept", evidenceHash: "<64-hex evidenceHash>", agentId: "42" })}'
+# Returns giveFeedback calldata; anchoredOnChain: false until broadcast`;
+
   const curlX402 = `curl -s ${X402_URL} \\
   -H 'Content-Type: application/json' \\
   -H 'X-Payment: <x402 exact-evm payment>' \\
@@ -502,6 +508,19 @@ export function EvaluatorVerify() {
             </div>
           </dl>
         )}
+        {liveResult?.evidenceHash && (
+          <div className="mt-4 rounded-lg border border-violet-300 bg-violet-50/60 p-3 dark:border-violet-800 dark:bg-violet-950/30">
+            <p className="text-xs font-semibold text-violet-700 dark:text-violet-300">
+              Monad ERC-8004 Reputation Link
+            </p>
+            <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
+              feedbackHash: 0x{liveResult.evidenceHash}
+            </p>
+            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+              POST /api/erc8004/agents/:agentId/feedback — anchoredOnChain: false until broadcast
+            </p>
+          </div>
+        )}
       </div>
 
       <details className="rounded-xl border border-border/60 bg-card p-5 text-sm">
@@ -529,6 +548,17 @@ export function EvaluatorVerify() {
               className="overflow-x-auto rounded-lg bg-muted/60 p-3 font-mono text-xs"
             >
               {curlCb}
+            </pre>
+          </div>
+          <div>
+            <p className="mb-1 text-xs text-muted-foreground">
+              ERC-8004 reputation feedback — POST /api/mcp/telegraph-verification/build_erc8004_reputation_feedback
+            </p>
+            <pre
+              tabIndex={0}
+              className="overflow-x-auto rounded-lg bg-muted/60 p-3 font-mono text-xs"
+            >
+              {curlErc8004}
             </pre>
           </div>
           <div>

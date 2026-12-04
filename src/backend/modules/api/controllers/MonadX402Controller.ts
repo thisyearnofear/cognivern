@@ -15,6 +15,8 @@ import { sha256CanonicalJson } from '@backend/services/telegraph/stableJson.js';
 import { evaluateSupplierPaymentAssurance } from '@backend/services/telegraph/supplierPaymentAssurance.js';
 import { evaluateTaskResult } from '@backend/services/telegraph/taskResultEvaluator.js';
 import { getEvidenceSignerInfo, signCreAttestationArtifact } from '@backend/services/telegraph/evidenceSigner.js';
+import { buildErc8004FeedbackFromAssurance } from '@backend/services/telegraph/erc8004AssuranceBridge.js';
+import { erc8004Config } from '@backend/shared/config/index.js';
 
 export const MONAD_X402_DEFAULTS = {
   network: 'eip155:10143',
@@ -54,6 +56,11 @@ export class MonadX402Controller {
         supplierPaymentExecuted: false,
         supportedModes: ['supplier_payment_assurance', 'task_verification'],
         evidenceSigner: getEvidenceSignerInfo(),
+        erc8004ReputationBridge: {
+          supported: true,
+          chainId: erc8004Config.chainId,
+          reputationRegistry: erc8004Config.reputationRegistry,
+        },
       },
       ...(config.enabled ? {} : { error: 'MONAD_X402_PAY_TO is not configured' }),
     });
@@ -155,7 +162,19 @@ export class MonadX402Controller {
           network: config.network,
         },
       });
-      res.json({ success: true, data: { ...evidence, evidenceHash, attestation } });
+      const erc8004Feedback = buildErc8004FeedbackFromAssurance({
+        domain: 'task-verification',
+        outcome: verification.releaseAction,
+        evidenceHash,
+        agentId:
+          typeof req.body?.erc8004AgentId === 'string' ? req.body.erc8004AgentId : undefined,
+        endpoint: `https://api.cognivern.persidian.com/api${MONAD_X402_DEFAULTS.route}`,
+        feedbackURI:
+          typeof req.body?.feedbackURI === 'string'
+            ? req.body.feedbackURI
+            : 'https://cognivern.persidian.com/supplier-assurance',
+      });
+      res.json({ success: true, data: { ...evidence, evidenceHash, attestation, erc8004Feedback } });
       return;
     }
 
@@ -193,12 +212,25 @@ export class MonadX402Controller {
         network: config.network,
       },
     });
+    const erc8004Feedback = buildErc8004FeedbackFromAssurance({
+      domain: 'supplier-payment-assurance',
+      outcome: assessment.decision.decision,
+      evidenceHash,
+      agentId:
+        typeof req.body?.erc8004AgentId === 'string' ? req.body.erc8004AgentId : undefined,
+      endpoint: `https://api.cognivern.persidian.com/api${MONAD_X402_DEFAULTS.route}`,
+      feedbackURI:
+        typeof req.body?.feedbackURI === 'string'
+          ? req.body.feedbackURI
+          : 'https://cognivern.persidian.com/supplier-assurance',
+    });
     res.json({
       success: true,
       data: {
         ...evidence,
         evidenceHash,
         attestation,
+        erc8004Feedback,
       },
     });
   }
