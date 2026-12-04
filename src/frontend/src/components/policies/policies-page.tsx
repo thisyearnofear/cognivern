@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useCallback, useMemo, useEffect } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +47,7 @@ import { apiClient } from "@/lib/api-client";
 import { mutate } from "swr";
 import { HelpIcon } from "@/components/ui/help-icon";
 import { authFetch } from "@/lib/auth-fetch";
+import { useAuthStore } from "@/stores/auth-store";
 import { formatWeiAsEth } from "@/lib/budget-format";
 import { BoundaryBar } from "@/components/primitives/boundary-bar";
 import { EmptyPolicyPlate } from "@/components/illustrations/empty-policy-plate";
@@ -125,6 +127,8 @@ export function PoliciesPage() {
   const { data: rawPolicies, isLoading, error } = usePolicies();
   const { data: auditLogs } = useAuditLogs();
   const { view: rail } = useConfidentialRail();
+  const isConnected = useAuthStore((s) => s.isConnected);
+  const reduceMotion = useReducedMotion();
   const [showCreate, setShowCreate] = useState(false);
   const [quickCreating, setQuickCreating] = useState<string | null>(null);
   const [historyPolicy, setHistoryPolicy] = useState<{
@@ -156,6 +160,7 @@ export function PoliciesPage() {
   const [releasingHold, setReleasingHold] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isConnected) return;
     let cancelled = false;
     const fetchHolds = async () => {
       try {
@@ -171,7 +176,7 @@ export function PoliciesPage() {
     fetchHolds();
     const interval = setInterval(fetchHolds, 15000);
     return () => { cancelled = true; clearInterval(interval); };
-  }, []);
+  }, [isConnected]);
 
   const handleReleaseHold = useCallback(
     async (policyId: string, policyName: string) => {
@@ -312,7 +317,7 @@ export function PoliciesPage() {
       <PageHeader
         eyebrow="Funded mandate"
         title="Policies"
-        description="Set the boundaries that decide what systems can do automatically and what needs review."
+        description="Set boundaries for what runs automatically and what holds."
         action={
           <>
             {error && <Badge variant="destructive" className="text-xs">Error</Badge>}
@@ -335,16 +340,17 @@ export function PoliciesPage() {
       {/* Held Policies Banner */}
       {holds.length > 0 && (
         <motion.div
-          initial={{ opacity: 0, y: -8 }}
+          initial={reduceMotion ? false : { opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
           className="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50/80 dark:bg-amber-950/30 overflow-hidden"
         >
           <div className="flex items-center gap-2 px-4 py-3 border-b border-amber-200 dark:border-amber-800">
-            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="h-4 w-4 text-amber-800 dark:text-amber-300" />
             <span className="font-semibold text-sm text-amber-800 dark:text-amber-200">
               {holds.length} {holds.length === 1 ? "Policy" : "Policies"} Auto-Held
             </span>
-            <Badge variant="outline" className="text-[10px] border-amber-300 text-amber-600 dark:border-amber-700 dark:text-amber-400 ml-auto">
+            <Badge variant="outline" className="text-[10px] border-amber-300 text-amber-800 dark:border-amber-700 dark:text-amber-300 ml-auto">
               News-triggered
             </Badge>
           </div>
@@ -353,7 +359,7 @@ export function PoliciesPage() {
               <div key={hold.policyId} className="px-4 py-3 flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <Pause className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                    <Pause className="h-3.5 w-3.5 text-amber-800 dark:text-amber-300 flex-shrink-0" />
                     <span className="font-medium text-sm text-foreground">{hold.policyName}</span>
                     <Badge
                       variant={
@@ -420,9 +426,9 @@ export function PoliciesPage() {
             {POLICY_TEMPLATES.map((t, i) => (
               <motion.div
                 key={t.id}
-                initial={{ opacity: 0, y: 12 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: i * 0.08 }}
+                transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out, delay: i * 0.05 }}
               >
               <button
                 key={t.id}
@@ -486,9 +492,9 @@ export function PoliciesPage() {
           {policies.map((policy, i) => (
             <motion.div
               key={policy.id}
-              initial={{ opacity: 0, y: 12 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: i * 0.05 }}
+              transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out, delay: i * 0.04 }}
               className={`bg-card p-5 transition-colors ${
                 policy.confidential
                   ? "border-l-2 border-amber-400/50"
@@ -507,10 +513,10 @@ export function PoliciesPage() {
                     }`}
                   >
                     {policy.confidential ? (
-                      <Lock className="h-5 w-5 text-amber-600" />
+                      <Lock className="h-5 w-5 text-amber-800 dark:text-amber-300" />
                     ) : (
                       <ShieldCheck
-                        className={`h-5 w-5 ${policy.status === "active" ? "text-emerald-600" : "text-stone-400"}`}
+                        className={`h-5 w-5 ${policy.status === "active" ? "text-emerald-700 dark:text-emerald-400" : "text-stone-400"}`}
                       />
                     )}
                   </div>
@@ -525,7 +531,7 @@ export function PoliciesPage() {
                   {policy.confidential && (
                     <Badge
                       variant="outline"
-                      className="text-[10px] border-amber-300 text-amber-600 dark:border-amber-700 dark:text-amber-400"
+                      className="text-[10px] border-amber-300 text-amber-800 dark:border-amber-700 dark:text-amber-300"
                     >
                       {rail.badge}
                     </Badge>

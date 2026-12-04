@@ -48,7 +48,12 @@ import { DecisionPreview, type DecisionOutcome } from "@/components/governance/d
 import { resolveDecision } from "@/lib/decision-language";
 import { BoundaryBar } from "@/components/primitives/boundary-bar";
 import { EvidenceFlow, gatePhaseFromFheSteps } from "@/components/primitives/evidence-flow";
-import { DEMO_APPROVE_THRESHOLD, DEMO_HARD_LIMIT } from "@cognivern/shared";
+import { DEMO_APPROVE_THRESHOLD, DEMO_HARD_LIMIT, resolveDemoDecision } from "@cognivern/shared";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
+import { useAuthStore } from "@/stores/auth-store";
+import { useDemoStore } from "@/stores/demo-store";
+import { playStamp, primeTactileSound } from "@/lib/tactile-sound";
 
 function getSuggestion(reason: string): string {
   const lower = reason.toLowerCase();
@@ -59,6 +64,39 @@ function getSuggestion(reason: string): string {
   if (lower.includes("chain"))
     return "Allow this chain in your Chain Restriction policy";
   return "Review this policy in Policies and adjust the rule condition";
+}
+
+/** Deterministic local evaluation for signed-out judges and demo mode —
+ *  identical thresholds to the landing hero and dashboard QuickCheck. */
+function buildLocalDemoEvaluation(type: string, amount: number): GovernanceEvaluation {
+  const decision = resolveDemoDecision(amount);
+  return {
+    allowed: decision === "approved",
+    decision,
+    reasoning:
+      decision === "approved"
+        ? `Within the automatic approval limit for this ${type}`
+        : decision === "held"
+          ? `At or above $${DEMO_APPROVE_THRESHOLD} — held for operator review`
+          : `Above the $${DEMO_HARD_LIMIT.toLocaleString()} hard limit — stopped before execution`,
+    policyChecks: [
+      {
+        policyId: "demo-budget-policy",
+        result: decision !== "denied",
+        reason:
+          decision === "approved"
+            ? `Under the $${DEMO_APPROVE_THRESHOLD} approval threshold`
+            : decision === "held"
+              ? "Requires human review"
+              : `Over the $${DEMO_HARD_LIMIT.toLocaleString()} hard limit`,
+      },
+    ],
+    timestamp: new Date().toISOString(),
+  };
+}
+
+function playStampFor(decision: string | undefined) {
+  playStamp(decision === "approved" ? "approved" : decision === "held" ? "held" : "stopped");
 }
 
 const ACTION_TYPES = [
@@ -168,6 +206,9 @@ export function GovernanceCheck() {
   const searchParams = useSearchParams();
   const { data: agents } = useAgents();
   const { view: rail } = useConfidentialRail();
+  const isAuthenticated = useAuthStore((s) => s.isConnected);
+  const demoMode = useDemoStore((s) => s.demoMode);
+  const reduceMotion = useReducedMotion();
   // Pre-fill from URL params for both internal handoffs (agent detail page
   // → ?agent=<id>) and shareable result links (?type / ?amount / ?desc).
   // A shared link sent in Slack should land the recipient on the exact
@@ -294,6 +335,7 @@ export function GovernanceCheck() {
   }, [nlInput]);
 
   const handleEvaluate = useCallback(async () => {
+    primeTactileSound();
     setEvaluating(true);
     setError(null);
     setErrorCode(null);
@@ -303,6 +345,19 @@ export function GovernanceCheck() {
 
     try {
       const parsed = nlInput.trim() ? parseNlInput(nlInput) : null;
+
+      if (!isAuthenticated || demoMode) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        const evaluation = buildLocalDemoEvaluation(
+          parsed?.type || actionType,
+          parseFloat(parsed?.amount || amount) || 200,
+        );
+        setResult(evaluation);
+        playStampFor(evaluation.decision);
+        setEvaluating(false);
+        return;
+      }
+
       const evalParams = {
         agentId: effectiveAgentId || "unknown",
         action: {
@@ -367,6 +422,8 @@ export function GovernanceCheck() {
     actionDesc,
     amount,
     parseNlInput,
+    isAuthenticated,
+    demoMode,
     setFheRunId,
     resetFheSteps,
     connectToFheSse,
@@ -377,6 +434,7 @@ export function GovernanceCheck() {
   // settled yet when we call the API, so we don't rely on them).
   const runExample = useCallback(
     async (ex: (typeof EXAMPLES)[number]) => {
+      primeTactileSound();
       setNlInput(ex.desc);
       setActionType(ex.type);
       setActionDesc(ex.desc);
@@ -388,6 +446,14 @@ export function GovernanceCheck() {
       setFheRunId(null);
       resetFheSteps();
       try {
+        if (!isAuthenticated || demoMode) {
+          await new Promise((resolve) => setTimeout(resolve, 250));
+          const evaluation = buildLocalDemoEvaluation(ex.type, ex.amount);
+          setResult(evaluation);
+          playStampFor(evaluation.decision);
+          setEvaluating(false);
+          return;
+        }
         const evalParams = {
           agentId: effectiveAgentId || "unknown",
           action: {
@@ -436,16 +502,26 @@ export function GovernanceCheck() {
         setEvaluating(false);
       }
     },
-    [effectiveAgentId, connectToFheSse, resetFheSteps, setFheRunId],
+    [effectiveAgentId, connectToFheSse, resetFheSteps, setFheRunId, isAuthenticated, demoMode],
   );
 
   const handleRetryWithAmount = useCallback(
     (newAmount: number) => {
+      primeTactileSound();
       setAmount(String(newAmount));
       setNlInput("");
       setEvaluating(true);
       setError(null);
       setResult(null);
+      if (!isAuthenticated || demoMode) {
+        void new Promise((resolve) => setTimeout(resolve, 250)).then(() => {
+          const evaluation = buildLocalDemoEvaluation(actionType, newAmount);
+          setResult(evaluation);
+          playStampFor(evaluation.decision);
+          setEvaluating(false);
+        });
+        return;
+      }
       apiClient
         .evaluateGovernance({
           agentId: effectiveAgentId || "unknown",
@@ -468,7 +544,7 @@ export function GovernanceCheck() {
         )
         .finally(() => setEvaluating(false));
     },
-    [effectiveAgentId, actionType, actionDesc],
+    [effectiveAgentId, actionType, actionDesc, isAuthenticated, demoMode],
   );
 
   return (
@@ -476,7 +552,7 @@ export function GovernanceCheck() {
       <PageHeader
         eyebrow="Governed action"
         title="Governance Check"
-        description="Run one action through your active policy boundary and see the decision before anything moves."
+        description="Test one spend action against active policy before funds move."
       />
 
       <DisclosureSection
@@ -514,6 +590,13 @@ export function GovernanceCheck() {
                   <button
                     type="button"
                     disabled={transcribing}
+                    aria-label={
+                      recording
+                        ? "Stop voice input"
+                        : transcribing
+                          ? "Transcribing voice input"
+                          : "Start voice input"
+                    }
                     onClick={toggleVoiceInput}
                     className={`flex items-center justify-center gap-1 text-xs px-3 py-2 rounded-md border transition-colors shrink-0 ${
                       recording
@@ -558,8 +641,16 @@ export function GovernanceCheck() {
                   </svg>
                 </button>
 
+                <AnimatePresence initial={false}>
                 {showAdvanced && (
-                  <div className="space-y-4 mt-4 pt-4 border-t border-border">
+                  <motion.div
+                    key="advanced-fields"
+                    className="space-y-4 mt-4 pt-4 border-t border-border"
+                    initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+                  >
                     <div className="space-y-2">
                       <label htmlFor="agent" className="text-sm font-medium">
                         API Identity
@@ -568,7 +659,7 @@ export function GovernanceCheck() {
                         value={effectiveAgentId}
                         onValueChange={(v) => v && setAgentId(v)}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="agent">
                           <SelectValue placeholder="Select an identity" />
                         </SelectTrigger>
                         <SelectContent>
@@ -594,7 +685,7 @@ export function GovernanceCheck() {
                           if (action) setActionDesc(action.description);
                         }}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="action-type">
                           <SelectValue placeholder="Select action type" />
                         </SelectTrigger>
                         <SelectContent>
@@ -649,8 +740,9 @@ export function GovernanceCheck() {
                         placeholder="200"
                       />
                     </div>
-                  </div>
+                  </motion.div>
                 )}
+                </AnimatePresence>
               </div>
 
               {/* "You're testing" summary — mirrors the Create Policy and

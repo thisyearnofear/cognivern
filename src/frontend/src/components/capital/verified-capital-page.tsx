@@ -31,6 +31,10 @@ import {
 import { trackUxEvent } from "@/lib/ux-events";
 import { DisclosureSection } from "@/components/ui/disclosure-section";
 import { EnvioEvidencePanel } from "@/components/capital/envio-evidence-panel";
+import { PageState } from "@/components/ui/error-state";
+import { AuthModal } from "@/components/auth/auth-modal";
+import { EmptySpendPlate } from "@/components/illustrations/empty-spend-plate";
+import { useAuthStore, useAuthHydrated } from "@/stores/auth-store";
 
 interface CleanverseStatus {
   enabled: boolean;
@@ -103,6 +107,9 @@ function toBaseUnits(humanAmount: string, decimals: number): string | null {
 }
 
 export function VerifiedCapitalPage({ hideHeader = false }: { hideHeader?: boolean }) {
+  const isConnected = useAuthStore((s) => s.isConnected);
+  const hasHydrated = useAuthHydrated();
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [status, setStatus] = useState<CleanverseStatus | null>(null);
   const [resolvedDepositAddress, setResolvedDepositAddress] = useState<string | null>(null);
   const [depositLookupBusy, setDepositLookupBusy] = useState(false);
@@ -143,7 +150,10 @@ export function VerifiedCapitalPage({ hideHeader = false }: { hideHeader?: boole
     [wallets],
   );
 
+  const canQuery = hasHydrated && isConnected;
+
   useEffect(() => {
+    if (!canQuery) return;
     let cancelled = false;
     (async () => {
       try {
@@ -198,7 +208,7 @@ export function VerifiedCapitalPage({ hideHeader = false }: { hideHeader?: boole
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [canQuery]);
 
   const depositChain = status?.chain;
   const resolveDepositAddress = useCallback(async () => {
@@ -337,6 +347,21 @@ export function VerifiedCapitalPage({ hideHeader = false }: { hideHeader?: boole
         ? execution.transactionHash
         : undefined;
   const previewStatus = typeof preview?.status === "string" ? preview.status : null;
+
+  if (hasHydrated && !isConnected) {
+    return (
+      <>
+        <PageState
+          variant="empty"
+          title="Sign in to settle verified capital"
+          message="Verified settlement is scoped to your workspace identities and wallets."
+          illustration={<EmptySpendPlate />}
+          action={{ label: "Sign in", onClick: () => setShowAuthModal(true) }}
+        />
+        <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
+      </>
+    );
+  }
 
   return (
     <div className="relative mx-auto max-w-3xl space-y-8 px-4 py-10">

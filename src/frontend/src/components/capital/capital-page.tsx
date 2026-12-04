@@ -10,6 +10,7 @@ import { MandateContextPanel } from '@/components/capital/mandate-context-panel'
 import { MandateReviewTool, getReviewProgress } from '@/components/capital/mandate-review-tool';
 import { MandateReservoir } from '@/components/primitives/mandate-reservoir';
 import { EmptySpendPlate } from '@/components/illustrations/empty-spend-plate';
+import { AuthModal } from '@/components/auth/auth-modal';
 import { apiClient, type AllocationRecommendation, type FundedMandate, type FundedMandateStatement, type MandateContext, type MandateContextSyncHealth, type MandateStatementExport, type OutcomeObservation, type PublishedMandateStatementSummary, type SpendAttributionReport } from '@/lib/api-client';
 import { useAuthStore } from '@/stores/auth-store';
 
@@ -98,6 +99,7 @@ function buildMandateActivity(
 export function CapitalPage({ hideHeader = false }: { hideHeader?: boolean }) {
   const router = useRouter();
   const isConnected = useAuthStore((state) => state.isConnected);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [report, setReport] = useState<SpendAttributionReport | null>(null);
   const [mandates, setMandates] = useState<FundedMandate[]>([]);
   const [syncHealth, setSyncHealth] = useState<MandateContextSyncHealth | null>(null);
@@ -235,7 +237,18 @@ export function CapitalPage({ hideHeader = false }: { hideHeader?: boolean }) {
   }, [isConnected, selectedMandateId]);
 
   if (!isConnected) {
-    return <PageState variant="empty" title="Sign in to view capital attribution" message="The ledger is scoped to your workspace." />;
+    return (
+      <>
+        <PageState
+          variant="empty"
+          title="Sign in to view capital attribution"
+          message="The ledger is scoped to your workspace."
+          illustration={<EmptySpendPlate />}
+          action={{ label: 'Sign in', onClick: () => setShowAuthModal(true) }}
+        />
+        <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
+      </>
+    );
   }
   if (loading) {
     return <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading attribution ledger…</div>;

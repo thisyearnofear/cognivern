@@ -19,14 +19,16 @@ a signed evidence bundle and spend-guard evaluation; low-confidence signals
 pause in a human approval inbox; and sampled inference answers are judged by
 paid evaluator miners into a cost-per-verified-answer leaderboard.
 
-## Final deadline-extension status — December 3, 2026
+## Final deadline-extension status — December 4, 2026
 
-Season II development was extended to **December 3, 23:59 UTC**. The official
-final submission form is scheduled to open **December 4, 08:00 UTC** and close
-**December 8, 08:00 UTC**. The early Anjoman submission/listing
-(`57548219-d7dd-4e58-a2f4-48dc89013485`) is preserved as evidence of the earlier
-submission flow, but the final official submission still must be checked and
-completed inside the announced window.
+The official Season II submission form is **now live** at
+`https://anjoman.ai/dashboard/submit`. Per the December 4 Co-Founder
+announcement, **development is allowed to continue throughout the submission
+period**: all eligible contributions completed before **Tuesday, December 8,
+2026, at 08:00 UTC** will be considered for judging across all three tracks,
+missions, commercial use cases, and integrations. The early Anjoman
+submission/listing (`57548219-d7dd-4e58-a2f4-48dc89013485`) and public posts do
+not replace completing the official submission form before the deadline.
 
 A machine-readable final evidence index is now published at
 [`../src/frontend/public/evidence/telegraph-s2-final-manifest.json`](../src/frontend/public/evidence/telegraph-s2-final-manifest.json)

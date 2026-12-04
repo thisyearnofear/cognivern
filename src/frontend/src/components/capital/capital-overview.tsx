@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { motion, useReducedMotion } from "motion/react";
+import { MOTION_SPRING } from "@/lib/motion-tokens";
 import { ArrowUpRight, CreditCard, Gavel, RadioTower, Wallet } from "lucide-react";
 import { MONEY_ACTIONS } from "@cognivern/shared";
 import { PageHeader } from "@/components/ui/page-header";
@@ -38,6 +40,7 @@ export function CapitalOverview() {
   // Remount the attribution view when the credentials identity changes so
   // mandate review state (and any tools registered against it) can never
   // leak across accounts, workspaces, or modes. Keyed on non-secret fields.
+  const reduceMotion = useReducedMotion();
   const attributionScopeKey = useAuthStore(
     (s) =>
       `${s.authUser?.id ?? "signed-out"}:${s.workspace?.id ?? "no-workspace"}:${s.workspaceMode}`,
@@ -60,7 +63,7 @@ export function CapitalOverview() {
       <PageHeader
         eyebrow="Attributable spend"
         title="Spend & Outcomes"
-        description="Fund an action, review what a mandate spent, what it produced, and whether the evidence supports another allocation."
+        description="Fund an action, track spend, and inspect verified outcomes."
       />
 
       <section aria-label="What you can fund" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
@@ -74,10 +77,12 @@ export function CapitalOverview() {
                   ? RadioTower
                   : CreditCard;
           return (
-            <button
+            <motion.button
               key={action.id}
               type="button"
               title={`Receipt: ${action.receipt}`}
+              whileHover={reduceMotion ? undefined : { y: -2 }}
+              transition={MOTION_SPRING.snappy}
               onClick={() => {
                 trackUxEvent("money_action_discover", "spend_money_map", action.id);
                 router.push(action.href);
@@ -92,11 +97,11 @@ export function CapitalOverview() {
                   <span className="truncate text-sm font-semibold">{action.label}</span>
                   <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </span>
-                <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+                <span className="mt-0.5 block truncate text-[11px] tabular-nums text-muted-foreground">
                   {action.cost} · {action.settlement}
                 </span>
               </span>
-            </button>
+            </motion.button>
           );
         })}
       </section>

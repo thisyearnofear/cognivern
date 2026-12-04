@@ -1,6 +1,7 @@
 'use client';
 
-import { motion } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion-tokens';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -38,13 +39,17 @@ const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.07 },
+    transition: { staggerChildren: 0.04 },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.35 } },
+  hidden: { opacity: 0, y: 8 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.out },
+  },
 };
 
 function AgentCard({
@@ -140,7 +145,7 @@ function AgentCard({
         {isDemo ? (
           <Badge
             variant="outline"
-            className="text-violet-600 border-violet-300 dark:border-violet-700 dark:text-violet-400"
+            className="text-violet-700 border-violet-300 dark:border-violet-700 dark:text-violet-300"
           >
             demo
           </Badge>
@@ -158,7 +163,7 @@ function AgentCard({
               {agent.status}
             </Badge>
             {agent.source === 'sample' && (
-              <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-300">
+              <Badge variant="outline" className="text-[10px] text-amber-800 border-amber-400 dark:text-amber-300 dark:border-amber-700">
                 Sample
               </Badge>
             )}
@@ -168,11 +173,11 @@ function AgentCard({
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div>
           <div className="text-xs text-muted-foreground">Trades</div>
-          <div className="font-medium">{agent.trades}</div>
+          <div className="font-medium tabular-nums">{agent.trades}</div>
         </div>
         <div>
           <div className="text-xs text-muted-foreground">Budget</div>
-          <div className="font-medium text-xs">{agent.budget}</div>
+          <div className="font-medium text-xs tabular-nums">{agent.budget}</div>
         </div>
         <div className="col-span-2">
           <div className="text-xs text-muted-foreground">Chain</div>
@@ -193,6 +198,7 @@ export function AgentsPage() {
   const [batchBusy, setBatchBusy] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
   const [revokeConfirmOpen, setRevokeConfirmOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const agentList = useMemo(() => agents || [], [agents]);
 
@@ -284,7 +290,7 @@ export function AgentsPage() {
       <PageHeader
         eyebrow="Governed action"
         title="Identities"
-        description="Connect the bots, scripts, and workflows that may act through Cognivern."
+        description="Connect bots, scripts, and workflows with accountable credentials."
         action={
           <>
             {error && <Badge variant="destructive" className="text-xs">Error</Badge>}
@@ -321,8 +327,16 @@ export function AgentsPage() {
       )}
 
       {/* Batch action bar — visible while in selection mode. */}
+      <AnimatePresence initial={false}>
       {selectionMode && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5">
+        <motion.div
+          key="agent-batch-bar"
+          initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+          transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5"
+        >
           <span className="inline-flex items-center gap-1.5 text-sm font-medium">
             <SquareCheckBig className="h-4 w-4 text-primary" />
             {selectedAgents.length} selected
@@ -367,8 +381,9 @@ export function AgentsPage() {
               Revoke
             </Button>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       <Dialog open={revokeConfirmOpen} onOpenChange={setRevokeConfirmOpen}>
         <DialogContent>
@@ -413,7 +428,7 @@ export function AgentsPage() {
 
       <DisclosureSection
         title="Passkey vault"
-        description="Optional — one passkey wraps a root; derive per-agent spend keys when you need device-bound custody."
+        description="Optional device-bound passkey root for per-agent spend keys."
         className="overflow-hidden"
       >
         <div className="p-4">
@@ -423,7 +438,7 @@ export function AgentsPage() {
 
       <DisclosureSection
         title="Onchain agent identity"
-        description="Optional — ERC-8004 identity and reputation when Monad registries are configured."
+        description="Optional ERC-8004 identity and reputation on Monad."
       >
         <div className="space-y-2 p-4 text-xs text-muted-foreground">
           <p>
@@ -473,7 +488,7 @@ export function AgentsPage() {
                 id="example-identities"
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-border rounded-b-xl overflow-hidden"
                 variants={containerVariants}
-                initial="hidden"
+                initial={reduceMotion ? false : "hidden"}
                 animate="visible"
               >
                 {showcase.map((agent) => (
@@ -509,7 +524,7 @@ export function AgentsPage() {
               <motion.div
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden"
                 variants={containerVariants}
-                initial="hidden"
+                initial={reduceMotion ? false : "hidden"}
                 animate="visible"
               >
                 {user.map((agent) => (

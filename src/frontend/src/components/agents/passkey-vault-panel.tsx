@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { apiClient } from '@/lib/api-client';
+import { useAuthStore } from '@/stores/auth-store';
 
 /**
  * Passkey vault panel — "one passkey, many agent keys".
@@ -81,6 +82,7 @@ export function PasskeyVaultPanel({
   const [agentId, setAgentId] = useState('');
   const [mandateId, setMandateId] = useState('');
   const [loadError, setLoadError] = useState<string | null>(null);
+  const isConnected = useAuthStore((s) => s.isConnected);
 
   const refresh = useCallback(async () => {
     const [statusRes, keysRes] = await Promise.all([
@@ -95,11 +97,12 @@ export function PasskeyVaultPanel({
   useEffect(() => {
     // Defer so the effect body doesn't synchronously setState on mount
     // (react-hooks/set-state-in-effect).
+    if (!isConnected) return;
     const id = window.setTimeout(() => {
       void refresh();
     }, 0);
     return () => window.clearTimeout(id);
-  }, [refresh]);
+  }, [refresh, isConnected]);
 
   const handleEnroll = async () => {
     setBusy('enroll');
@@ -201,6 +204,14 @@ export function PasskeyVaultPanel({
   };
 
   const unlocked = Boolean(status?.enrolled && !status?.locked);
+
+  if (!isConnected) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        Sign in to manage passkey-derived agent keys.
+      </p>
+    );
+  }
 
   return (
     <div className="space-y-4">

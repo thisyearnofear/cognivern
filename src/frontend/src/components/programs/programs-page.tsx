@@ -2,10 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "motion/react";
+import { MOTION_SPRING } from "@/lib/motion-tokens";
 import { ArrowRight, ShieldAlert, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageState } from "@/components/ui/error-state";
+import { AuthModal } from "@/components/auth/auth-modal";
+import { EmptySpendPlate } from "@/components/illustrations/empty-spend-plate";
 import {
   apiClient,
   type FundedMandate,
@@ -16,7 +20,7 @@ import {
   detectProgramSignals,
   type AttributionRecord,
 } from "@/lib/program-signals";
-import { useAuthStore } from "@/stores/auth-store";
+import { useAuthStore, useAuthHydrated } from "@/stores/auth-store";
 
 interface ProgramCard {
   mandate: FundedMandate;
@@ -61,12 +65,19 @@ function utilization(mandate: FundedMandate): number {
 export function ProgramsPage() {
   const router = useRouter();
   const workspaceId = useAuthStore((state) => state.workspace?.id);
+  const isConnected = useAuthStore((s) => s.isConnected);
+  const hasHydrated = useAuthHydrated();
+  const reduceMotion = useReducedMotion();
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [mandates, setMandates] = useState<FundedMandate[] | null>(null);
   const [attribution, setAttribution] = useState<SpendAttributionReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const canQuery = hasHydrated && isConnected;
+
   useEffect(() => {
+    if (!canQuery) return;
     let cancelled = false;
     async function load() {
       setLoading(true);
@@ -96,7 +107,7 @@ export function ProgramsPage() {
     return () => {
       cancelled = true;
     };
-  }, [workspaceId]);
+  }, [workspaceId, canQuery]);
 
   const cards = useMemo<ProgramCard[]>(() => {
     if (!mandates) return [];
@@ -132,6 +143,26 @@ export function ProgramsPage() {
     [cards],
   );
 
+  if (hasHydrated && !isConnected) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Population governance"
+          title="Programs"
+          description="Shared treasuries, member agents, and collective policy across mandates."
+        />
+        <PageState
+          variant="empty"
+          title="Sign in to inspect programs"
+          message="Funded mandates and shared treasuries appear here once you connect a workspace."
+          illustration={<EmptySpendPlate />}
+          action={{ label: "Sign in", onClick: () => setShowAuthModal(true) }}
+        />
+        <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <PageState
@@ -156,7 +187,7 @@ export function ProgramsPage() {
       <PageHeader
         eyebrow="Population governance"
         title="Programs"
-        description="Funded mandates are programs: a shared treasury, a member agent population, and collective policy. This is the layer per-agent views cannot see."
+        description="Shared treasuries, member agents, and collective policy across mandates."
       />
 
       {sorted.length === 0 ? (
@@ -168,9 +199,11 @@ export function ProgramsPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {sorted.map((card) => (
-            <button
+            <motion.button
               key={card.mandate.id}
               type="button"
+              whileHover={reduceMotion ? undefined : { y: -2 }}
+              transition={MOTION_SPRING.snappy}
               onClick={() => router.push(`/programs/${card.mandate.id}`)}
               className="group flex flex-col gap-3 rounded-xl border bg-card p-4 text-left transition-colors hover:border-primary/50"
             >
@@ -193,7 +226,7 @@ export function ProgramsPage() {
                   {card.mandate.agentIds.length} agents
                 </Badge>
                 {card.heldCount > 0 && (
-                  <Badge variant="outline" className="border-amber-500/50 text-amber-600">
+                  <Badge variant="outline" className="border-amber-500/50 text-amber-800 dark:text-amber-300">
                     {card.heldCount} held
                   </Badge>
                 )}
@@ -220,10 +253,17 @@ export function ProgramsPage() {
                   return (
                     <div key={asset} className="flex items-center gap-2 text-xs">
                       <span className="w-14 shrink-0 font-mono text-muted-foreground">{asset}</span>
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+                        role="progressbar"
+                        aria-label={`${asset} committed: ${Math.round(pct)}%`}
+                        aria-valuenow={Math.round(pct)}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
                         <div
-                          className={`h-full rounded-full ${pct >= 100 ? "bg-destructive" : pct >= 80 ? "bg-amber-500" : "bg-primary"}`}
-                          style={{ width: `${pct}%` }}
+                          className={`h-full w-full origin-left rounded-full transition-transform ${pct >= 100 ? "bg-destructive" : pct >= 80 ? "bg-amber-500" : "bg-primary"}`}
+                          style={{ transform: `scaleX(${pct / 100})` }}
                         />
                       </div>
                       <span className="w-16 shrink-0 text-right font-mono text-muted-foreground">
@@ -239,7 +279,7 @@ export function ProgramsPage() {
                   {card.totalSignals} population signal{card.totalSignals === 1 ? "" : "s"}
                 </p>
               )}
-            </button>
+            </motion.button>
           ))}
         </div>
       )}

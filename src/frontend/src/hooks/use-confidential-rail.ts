@@ -2,6 +2,7 @@
 
 import useSWR from 'swr';
 import { apiClient } from '@/lib/api-client';
+import { useAuthStore } from '@/stores/auth-store';
 import {
   railViewFromFlareStatus,
   type ConfidentialRailView,
@@ -16,8 +17,9 @@ export function useConfidentialRail(): {
   view: ConfidentialRailView;
   loading: boolean;
 } {
+  const isConnected = useAuthStore((s) => s.isConnected);
   const { data, isLoading } = useSWR(
-    '/api/flare/status',
+    isConnected ? '/api/flare/status' : null,
     async () => {
       const res = await apiClient.getFlareStatus();
       if (!res.success || !res.data) return null;
