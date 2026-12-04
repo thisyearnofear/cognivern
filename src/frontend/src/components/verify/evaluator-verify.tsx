@@ -10,37 +10,40 @@ import { DecisionStamp } from "@/components/primitives/decision-stamp";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
 
 /**
- * Interactive workbench for the public `verify_task_result` evaluator.
+ * Interactive workbench for the public evaluator MCP tools.
  * Scenarios run a deterministic local preview of the same fail-closed rules
  * the API enforces; the live call posts to the public MCP endpoint and shows
  * the returned evidence hash and CRE attestation.
  */
 
-const MCP_URL =
-  "https://api.cognivern.persidian.com/api/mcp/telegraph-verification/verify_task_result";
-const X402_URL =
-  "https://api.cognivern.persidian.com/api/mcp/telegraph-verification/monad-x402/evidence";
+const MCP_BASE =
+  "https://api.cognivern.persidian.com/api/mcp/telegraph-verification";
+const MCP_URL = `${MCP_BASE}/verify_task_result`;
+const CB_URL = `${MCP_BASE}/evaluate_risk_circuit_breaker`;
+const X402_URL = `${MCP_BASE}/monad-x402/evidence`;
 
-type ScenarioId = "clear" | "missing-approval" | "failed-check";
+type Workflow = "task" | "circuit-breaker";
+
+type CheckStatus = "pass" | "fail" | "missing" | "unknown";
 
 interface Check {
   name: string;
-  status: "pass" | "fail" | "missing" | "unknown";
+  status: CheckStatus;
   required: boolean;
 }
 
 interface Scenario {
-  id: ScenarioId;
+  id: string;
   label: string;
+  chips: Check[];
   body: Record<string, unknown>;
-  checks: Check[];
 }
 
-const SCENARIOS: Scenario[] = [
+const TASK_SCENARIOS: Scenario[] = [
   {
     id: "clear",
     label: "Verified clear task",
-    checks: [
+    chips: [
       { name: "sanctions_screening", status: "pass", required: true },
       { name: "registry_lookup", status: "pass", required: true },
       { name: "output_schema", status: "pass", required: true },
@@ -61,7 +64,7 @@ const SCENARIOS: Scenario[] = [
   {
     id: "missing-approval",
     label: "Missing operator approval",
-    checks: [
+    chips: [
       { name: "sanctions_screening", status: "pass", required: true },
       { name: "registry_lookup", status: "pass", required: true },
       { name: "operator_signoff", status: "missing", required: true },
@@ -82,7 +85,7 @@ const SCENARIOS: Scenario[] = [
   {
     id: "failed-check",
     label: "Failed sanctions check",
-    checks: [
+    chips: [
       { name: "sanctions_screening", status: "fail", required: true },
       { name: "registry_lookup", status: "pass", required: true },
       { name: "output_schema", status: "pass", required: true },
@@ -101,10 +104,75 @@ const SCENARIOS: Scenario[] = [
   },
 ];
 
-type Verdict = "correct" | "incorrect" | "incomplete" | "unverifiable";
+type CbAction =
+  | "auto_hold"
+  | "hold_precautionary"
+  | "review_only"
+  | "no_hold_cleared"
+  | "monitor_only";
 
-function evaluateLocally(scenario: Scenario) {
-  const required = scenario.checks.filter((c) => c.required);
+const CB_SCENARIOS: Scenario[] = [
+  {
+    id: "confirmed-exploit",
+    label: "Confirmed protocol exploit",
+    chips: [
+      { name: "severity:critical", status: "fail", required: true },
+      { name: "signal:confirmed", status: "pass", required: true },
+      { name: "confidence:0.91", status: "pass", required: true },
+    ],
+    body: {
+      event: {
+        id: "demo-exploit",
+        type: "exploit",
+        title: "Unverified reports of a $40M drain on a treasury protocol",
+        severity: "critical",
+        affectedProtocols: ["treasury-protocol"],
+      },
+      signal: { verdict: "confirmed", confidence: 0.91, runId: "run-demo-1" },
+      matchedPolicies: [{ policyId: "pol-treasury-ops", policyName: "Treasury ops spend" }],
+    },
+  },
+  {
+    id: "false-alarm",
+    label: "False-alarm rumor (cleared)",
+    chips: [
+      { name: "severity:high", status: "fail", required: true },
+      { name: "signal:clear", status: "pass", required: true },
+      { name: "confidence:0.88", status: "pass", required: true },
+    ],
+    body: {
+      event: {
+        id: "demo-false-alarm",
+        type: "exploit",
+        title: "Rumored bridge exploit circulating on social channels",
+        severity: "high",
+      },
+      signal: { verdict: "clear", confidence: 0.88, runId: "run-demo-2" },
+    },
+  },
+  {
+    id: "critical-unverified",
+    label: "Critical unverified alert",
+    chips: [
+      { name: "severity:critical", status: "fail", required: true },
+      { name: "signal:unconfirmed", status: "unknown", required: true },
+      { name: "fail-closed", status: "missing", required: true },
+    ],
+    body: {
+      event: {
+        id: "demo-unverified",
+        type: "depeg",
+        title: "Stablecoin depeg alert without verifiable confirmation",
+        severity: "critical",
+        affectedTokens: ["USDX"],
+      },
+      signal: { verdict: "unconfirmed", confidence: 0.4 },
+    },
+  },
+];
+
+function evaluateTaskScenario(scenario: Scenario) {
+  const required = scenario.chips.filter((c) => c.required);
   const failed = required.filter((c) => c.status === "fail");
   const incomplete = required.filter(
     (c) => c.status === "missing" || c.status === "unknown",
@@ -122,7 +190,7 @@ function evaluateLocally(scenario: Scenario) {
     holdReasons.push("human_approval_absent");
   }
 
-  let verdict: Verdict;
+  let verdict: "correct" | "incorrect" | "incomplete" | "unverifiable";
   let releaseAction: "accept" | "hold" | "reject";
   let reasons: string[];
   if (rejectReasons.length > 0) {
@@ -140,33 +208,100 @@ function evaluateLocally(scenario: Scenario) {
   }
 
   return {
-    verdict,
-    releaseAction,
+    headline: verdict,
+    action: releaseAction,
     reasons,
-    completeness: {
-      requiredTotal: required.length,
-      requiredPassed: required.filter((c) => c.status === "pass").length,
-      ratio: required.length
-        ? required.filter((c) => c.status === "pass").length / required.length
+    detail:
+      required.length > 0
+        ? `${required.filter((c) => c.status === "pass").length}/${required.length} required checks passed`
         : null,
-    },
-    stamp: releaseAction === "accept" ? "approved" : releaseAction === "reject" ? "denied" : "held",
+    stamp:
+      releaseAction === "accept"
+        ? "approved"
+        : releaseAction === "reject"
+          ? "denied"
+          : "held",
   } as const;
 }
 
-const VERDICT_STYLE: Record<Verdict, string> = {
+function evaluateCbScenario(scenario: Scenario) {
+  const event = scenario.body.event as { severity: string };
+  const signal = scenario.body.signal as
+    | { verdict: string; confidence?: number; minConfidence?: number }
+    | undefined;
+  const minConfidence = signal?.minConfidence ?? 0.65;
+  const confidenceMet = signal
+    ? typeof signal.confidence === "number" && signal.confidence >= minConfidence
+    : false;
+  const confirmed = signal?.verdict === "confirmed" && confidenceMet;
+  const cleared = signal?.verdict === "clear" && confidenceMet;
+  const severity = event.severity;
+
+  let action: CbAction;
+  let shouldHoldPolicies: boolean;
+  let reasons: string[];
+  if (cleared && severity !== "critical") {
+    action = "no_hold_cleared";
+    shouldHoldPolicies = false;
+    reasons = ["telegraph_signal_cleared_false_alarm"];
+  } else if (cleared) {
+    action = "review_only";
+    shouldHoldPolicies = false;
+    reasons = ["critical_event_cleared_by_signal_review_recommended"];
+  } else if (confirmed && severity !== "low") {
+    action = "auto_hold";
+    shouldHoldPolicies = true;
+    reasons = ["telegraph_signal_confirmed_incident"];
+  } else if (severity === "critical" || (severity === "high" && !signal)) {
+    action = "hold_precautionary";
+    shouldHoldPolicies = true;
+    reasons = [
+      signal
+        ? "critical_event_unverified_fail_closed"
+        : "high_severity_no_verification_fail_closed",
+    ];
+  } else if (severity === "high" || severity === "medium") {
+    action = "review_only";
+    shouldHoldPolicies = false;
+    reasons = ["unconfirmed_signal_routed_to_operator"];
+  } else {
+    action = "monitor_only";
+    shouldHoldPolicies = false;
+    reasons = ["low_severity_monitor_only"];
+  }
+
+  return {
+    headline: action,
+    action: shouldHoldPolicies ? "hold" : "no hold",
+    reasons,
+    detail: shouldHoldPolicies
+      ? "matching spend policies paused until operator release"
+      : "no policies paused",
+    stamp: action === "no_hold_cleared" ? "approved" : action === "monitor_only" ? "approved" : "held",
+  } as const;
+}
+
+const HEADLINE_STYLE: Record<string, string> = {
   correct: "text-emerald-700 border-emerald-300 bg-emerald-50 dark:text-emerald-400 dark:border-emerald-800 dark:bg-emerald-950/40",
+  accept: "text-emerald-700 border-emerald-300 bg-emerald-50 dark:text-emerald-400 dark:border-emerald-800 dark:bg-emerald-950/40",
+  no_hold_cleared: "text-emerald-700 border-emerald-300 bg-emerald-50 dark:text-emerald-400 dark:border-emerald-800 dark:bg-emerald-950/40",
+  monitor_only: "text-emerald-700 border-emerald-300 bg-emerald-50 dark:text-emerald-400 dark:border-emerald-800 dark:bg-emerald-950/40",
   incorrect: "text-red-700 border-red-300 bg-red-50 dark:text-red-400 dark:border-red-800 dark:bg-red-950/40",
+  reject: "text-red-700 border-red-300 bg-red-50 dark:text-red-400 dark:border-red-800 dark:bg-red-950/40",
+  auto_hold: "text-red-700 border-red-300 bg-red-50 dark:text-red-400 dark:border-red-800 dark:bg-red-950/40",
   incomplete: "text-amber-800 border-amber-300 bg-amber-50 dark:text-amber-300 dark:border-amber-800 dark:bg-amber-950/40",
+  hold: "text-amber-800 border-amber-300 bg-amber-50 dark:text-amber-300 dark:border-amber-800 dark:bg-amber-950/40",
+  hold_precautionary: "text-amber-800 border-amber-300 bg-amber-50 dark:text-amber-300 dark:border-amber-800 dark:bg-amber-950/40",
+  review_only: "text-amber-800 border-amber-300 bg-amber-50 dark:text-amber-300 dark:border-amber-800 dark:bg-amber-950/40",
   unverifiable: "text-muted-foreground border-border bg-muted/40",
 };
 
-const CHECK_ICON = {
+const CHECK_ICON: Record<CheckStatus, React.ReactNode> = {
   pass: <Check className="h-3 w-3" aria-hidden />,
   fail: <CircleAlert className="h-3 w-3" aria-hidden />,
   missing: <Minus className="h-3 w-3" aria-hidden />,
   unknown: <Minus className="h-3 w-3" aria-hidden />,
-} as const;
+};
 
 interface LiveResult {
   evidenceHash?: string;
@@ -175,27 +310,51 @@ interface LiveResult {
 
 export function EvaluatorVerify() {
   const reduceMotion = useReducedMotion() ?? false;
-  const [scenarioId, setScenarioId] = useState<ScenarioId>("clear");
-  const scenario = SCENARIOS.find((s) => s.id === scenarioId) ?? SCENARIOS[0];
-  const preview = useMemo(() => evaluateLocally(scenario), [scenario]);
+  const [workflow, setWorkflow] = useState<Workflow>("task");
+  const [scenarioId, setScenarioId] = useState("clear");
+
+  const scenarios = workflow === "task" ? TASK_SCENARIOS : CB_SCENARIOS;
+  const scenario = scenarios.find((s) => s.id === scenarioId) ?? scenarios[0];
+  const preview = useMemo(
+    () =>
+      workflow === "task"
+        ? evaluateTaskScenario(scenario)
+        : evaluateCbScenario(scenario),
+    [workflow, scenario],
+  );
 
   const [calling, setCalling] = useState(false);
   const [liveResult, setLiveResult] = useState<LiveResult | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
+
+  const liveEndpoint = workflow === "task" ? MCP_URL : CB_URL;
+  const liveTool = workflow === "task" ? "verify_task_result" : "evaluate_risk_circuit_breaker";
+
+  const switchWorkflow = (next: Workflow) => {
+    setWorkflow(next);
+    setScenarioId(next === "task" ? "clear" : "confirmed-exploit");
+    setLiveResult(null);
+    setLiveError(null);
+  };
+  const switchScenario = (next: string) => {
+    setScenarioId(next);
+    setLiveResult(null);
+    setLiveError(null);
+  };
 
   const callLive = async () => {
     setCalling(true);
     setLiveResult(null);
     setLiveError(null);
     try {
-      const res = await fetch(MCP_URL, {
+      const res = await fetch(liveEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(scenario.body),
       });
       if (!res.ok) {
         setLiveError(
-          `Endpoint returned ${res.status} — the public API may not have deployed verify_task_result yet.`,
+          `Endpoint returned ${res.status} — the public API may not have deployed ${liveTool} yet.`,
         );
         return;
       }
@@ -206,7 +365,7 @@ export function EvaluatorVerify() {
         setLiveError("Endpoint responded without a verification result.");
       }
     } catch {
-      setLiveError("Could not reach the public API — it may not have deployed verify_task_result yet.");
+      setLiveError(`Could not reach the public API — it may not have deployed ${liveTool} yet.`);
     } finally {
       setCalling(false);
     }
@@ -215,6 +374,10 @@ export function EvaluatorVerify() {
   const curlMcp = `curl -s ${MCP_URL} \\
   -H 'Content-Type: application/json' \\
   -d '${JSON.stringify({ task: { objective: "..." }, candidate: { decision: "approve" } })}'`;
+
+  const curlCb = `curl -s ${CB_URL} \\
+  -H 'Content-Type: application/json' \\
+  -d '${JSON.stringify({ event: { type: "exploit", title: "...", severity: "critical" }, signal: { verdict: "confirmed", confidence: 0.9 } })}'`;
 
   const curlX402 = `curl -s ${X402_URL} \\
   -H 'Content-Type: application/json' \\
@@ -225,23 +388,30 @@ export function EvaluatorVerify() {
   return (
     <div className="mt-8 space-y-6">
       <SegmentedControl
+        id="evaluator-workflow"
+        label="Evaluator workflow"
+        options={[
+          { value: "task", label: "Task verification" },
+          { value: "circuit-breaker", label: "Risk circuit breaker" },
+        ]}
+        value={workflow}
+        onChange={switchWorkflow}
+      />
+
+      <SegmentedControl
         id="evaluator-scenario"
         label="Scenario"
-        options={SCENARIOS.map((s) => ({ value: s.id, label: s.label }))}
-        value={scenarioId}
-        onChange={(next) => {
-          setScenarioId(next);
-          setLiveResult(null);
-          setLiveError(null);
-        }}
+        options={scenarios.map((s) => ({ value: s.id, label: s.label }))}
+        value={scenario.id}
+        onChange={switchScenario}
       />
 
       <div className="rounded-xl border border-border/60 bg-card p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Required checks
+          {workflow === "task" ? "Required checks" : "Event + signal"}
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {scenario.checks.map((check) => (
+          {scenario.chips.map((check) => (
             <Badge
               key={check.name}
               variant="outline"
@@ -262,7 +432,7 @@ export function EvaluatorVerify() {
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={scenarioId}
+          key={`${workflow}:${scenario.id}`}
           initial={reduceMotion ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
@@ -270,15 +440,15 @@ export function EvaluatorVerify() {
           className="relative rounded-xl border border-border/60 bg-card p-5"
         >
           <div className="flex flex-wrap items-center gap-3">
-            <Badge variant="outline" className={VERDICT_STYLE[preview.verdict]}>
-              {preview.verdict}
+            <Badge variant="outline" className={HEADLINE_STYLE[preview.headline]}>
+              {preview.headline}
             </Badge>
             <span className="text-sm font-medium text-foreground">
-              release: {preview.releaseAction}
+              {workflow === "task" ? `release: ${preview.action}` : preview.action}
             </span>
-            {preview.completeness.ratio !== null && (
+            {preview.detail && (
               <span className="text-xs text-muted-foreground tabular-nums">
-                {preview.completeness.requiredPassed}/{preview.completeness.requiredTotal} required checks passed
+                {preview.detail}
               </span>
             )}
           </div>
@@ -289,10 +459,7 @@ export function EvaluatorVerify() {
               </li>
             ))}
           </ul>
-          <DecisionStamp
-            decision={preview.stamp}
-            className="pointer-events-none mt-3 sm:absolute sm:right-5 sm:top-5 sm:mt-0"
-          />
+          <DecisionStamp decision={preview.stamp} />
         </motion.div>
       </AnimatePresence>
 
@@ -344,13 +511,24 @@ export function EvaluatorVerify() {
         <div className="mt-3 space-y-4">
           <div>
             <p className="mb-1 text-xs text-muted-foreground">
-              Free MCP tool — POST /api/mcp/telegraph-verification/verify_task_result
+              Task verifier — POST /api/mcp/telegraph-verification/verify_task_result
             </p>
             <pre
               tabIndex={0}
               className="overflow-x-auto rounded-lg bg-muted/60 p-3 font-mono text-xs"
             >
               {curlMcp}
+            </pre>
+          </div>
+          <div>
+            <p className="mb-1 text-xs text-muted-foreground">
+              Risk circuit breaker — POST /api/mcp/telegraph-verification/evaluate_risk_circuit_breaker
+            </p>
+            <pre
+              tabIndex={0}
+              className="overflow-x-auto rounded-lg bg-muted/60 p-3 font-mono text-xs"
+            >
+              {curlCb}
             </pre>
           </div>
           <div>

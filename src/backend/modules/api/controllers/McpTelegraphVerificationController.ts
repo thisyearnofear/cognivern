@@ -13,6 +13,7 @@ import { Logger } from '@backend/shared/logging/Logger.js';
 import { sha256CanonicalJson } from '@backend/services/telegraph/stableJson.js';
 import { verifyTelegraphEvidenceAuthenticity } from '@backend/services/telegraph/evidenceAuthenticity.js';
 import { evaluateTaskResult } from '@backend/services/telegraph/taskResultEvaluator.js';
+import { evaluateRiskCircuitBreaker } from '@backend/services/telegraph/riskCircuitBreaker.js';
 import { getEvidenceSignerInfo, signCreAttestationArtifact } from '@backend/services/telegraph/evidenceSigner.js';
 
 const logger = new Logger('McpTelegraphVerificationController');
@@ -325,6 +326,59 @@ const TOOL_MANIFESTS = {
       },
     },
   },
+  evaluate_risk_circuit_breaker: {
+    name: 'evaluate_risk_circuit_breaker',
+    description:
+      'Evaluate a risk event against an optional verified Telegraph signal and return a deterministic circuit-breaker action (auto_hold, hold_precautionary, review_only, no_hold_cleared, monitor_only) plus an EIP-191 signed CRE attestation. Verified incidents auto-hold matching spend policies; cleared signals avoid false-alarm downtime; unverified critical alerts fail closed.',
+    input_schema: {
+      type: 'object',
+      required: ['event'],
+      properties: {
+        event: {
+          type: 'object',
+          required: ['type', 'title', 'severity'],
+          properties: {
+            id: { type: 'string' },
+            type: {
+              type: 'string',
+              enum: ['exploit', 'depeg', 'sanction', 'vulnerability', 'regulatory'],
+            },
+            title: { type: 'string' },
+            summary: { type: 'string' },
+            severity: { type: 'string', enum: ['low', 'medium', 'high', 'critical'] },
+            affectedProtocols: { type: 'array', items: { type: 'string' } },
+            affectedTokens: { type: 'array', items: { type: 'string' } },
+            timestamp: { type: 'string' },
+          },
+        },
+        signal: {
+          type: 'object',
+          required: ['verdict'],
+          properties: {
+            minerId: { type: 'string' },
+            intent: { type: 'string' },
+            verdict: { type: 'string', enum: ['confirmed', 'clear', 'unconfirmed', 'unknown'] },
+            confidence: { type: 'number' },
+            minConfidence: { type: 'number' },
+            costUsd: { type: 'number' },
+            runId: { type: 'string' },
+            evidenceHash: { type: 'string' },
+          },
+        },
+        matchedPolicies: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['policyId', 'policyName'],
+            properties: {
+              policyId: { type: 'string' },
+              policyName: { type: 'string' },
+            },
+          },
+        },
+      },
+    },
+  },
 } as const;
 
 type ToolName = keyof typeof TOOL_MANIFESTS;
@@ -432,6 +486,37 @@ export class McpTelegraphVerificationController {
           },
         });
         result = { ...verification, attestation };
+      } else if (tool === 'evaluate_risk_circuit_breaker') {
+        const event = req.body?.event;
+        if (
+          typeof event?.type !== 'string' ||
+          typeof event?.title !== 'string' ||
+          event.title.trim().length === 0 ||
+          typeof event?.severity !== 'string'
+        ) {
+          res.status(400).json({
+            success: false,
+            error: {
+              code: 'BAD_REQUEST',
+              message: 'event.type, event.title (non-empty), and event.severity are required',
+            },
+            timestamp,
+          });
+          return;
+        }
+        const decision = evaluateRiskCircuitBreaker(req.body);
+        const attestation = await signCreAttestationArtifact({
+          type: 'telegraph.risk_circuit_breaker',
+          data: {
+            eventId: decision.event.id ?? null,
+            eventType: decision.event.type,
+            severity: decision.event.severity,
+            action: decision.action,
+            shouldHoldPolicies: decision.shouldHoldPolicies,
+            evidenceHash: decision.evidenceHash,
+          },
+        });
+        result = { ...decision, attestation };
       } else {
         result = paymentScreeningPlan(req.body ?? {});
       }
