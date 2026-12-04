@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion-tokens';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageState } from '@/components/ui/error-state';
@@ -10,6 +12,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { trackUxEvent } from '@/lib/ux-events';
 import {
   CheckCircle2,
+  Check,
   XCircle,
   Download,
   Loader2,
@@ -143,6 +146,7 @@ export function AuditPage() {
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [reviewBriefCopied, setReviewBriefCopied] = useState(false);
+  const reduceMotion = useReducedMotion();
   // Batch operator action: approve or reject all selected *held* decisions
   // through the canonical CRE run approval endpoint (releases real funds on
   // approve, so we gate it behind an explicit confirmation dialog).
@@ -345,8 +349,8 @@ export function AuditPage() {
           title={heldCount + deniedCount > 0 ? 'Decisions need attention' : 'Audit trail is clear'}
           description={
             heldCount + deniedCount > 0
-              ? 'Start with held decisions that need action, then investigate stopped outcomes; approved history remains available below.'
-              : 'No held decisions are waiting for action, and there are no stopped outcomes to investigate.'
+              ? 'Review held items first, then inspect stopped outcomes.'
+              : 'No held or stopped decisions require attention.'
           }
           items={
             heldCount + deniedCount > 0
@@ -408,7 +412,7 @@ export function AuditPage() {
         <EmptyAuditState onRunCheck={() => router.push('/governance/check')} />
       ) : (
         <section className="space-y-4">
-          <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Input
               ref={searchInputRef}
               value={searchQuery}
@@ -447,7 +451,7 @@ export function AuditPage() {
               <AnimatedValue value={filteredLogs.length} minChars={2} /> of{' '}
               <AnimatedValue value={total} minChars={2} /> decisions
             </span>
-            <div className="flex items-center gap-1.5 border-l pl-3">
+            <div className="flex flex-wrap items-center gap-1.5 sm:border-l sm:pl-3">
               <Button
                 type="button"
                 size="sm"
@@ -478,7 +482,19 @@ export function AuditPage() {
                   className="h-8 text-xs"
                   onClick={() => void copyReviewBrief()}
                 >
-                  {reviewBriefCopied ? 'Brief copied' : 'Copy review brief'}
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={reviewBriefCopied ? 'copied' : 'copy'}
+                      className="inline-flex items-center gap-1.5"
+                      initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+                      transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+                    >
+                      {reviewBriefCopied && <Check className="h-3.5 w-3.5" aria-hidden />}
+                      {reviewBriefCopied ? 'Brief copied' : 'Copy review brief'}
+                    </motion.span>
+                  </AnimatePresence>
                 </Button>
               )}
             </div>
@@ -487,8 +503,16 @@ export function AuditPage() {
           {/* Batch operator action bar — appears once held decisions are
               selected. Approving releases real funds via the CRE run approval
               endpoint, so both actions are gated behind a confirmation. */}
+          <AnimatePresence initial={false}>
           {selectedHeldLogs.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5">
+            <motion.div
+              key="batch-bar"
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5"
+              initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+            >
               <span className="inline-flex items-center gap-1.5 text-sm font-medium">
                 <SquareCheckBig className="h-4 w-4 text-primary" />
                 {selectedHeldLogs.length} held decision{selectedHeldLogs.length === 1 ? '' : 's'}{' '}
@@ -528,8 +552,9 @@ export function AuditPage() {
                   <XCircle className="h-3.5 w-3.5" /> Reject
                 </Button>
               </div>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
 
           {filteredLogs.length === 0 ? (
             <PageState

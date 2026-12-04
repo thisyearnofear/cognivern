@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion-tokens';
 import {
   ArrowRight,
   BarChart3,
@@ -83,6 +85,7 @@ export function OperatingInsights({
 }: OperatingInsightsProps) {
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   return (
     <section className="border-t pt-5">
@@ -107,8 +110,17 @@ export function OperatingInsights({
         />
       </button>
 
+      <AnimatePresence initial={false}>
       {expanded && (
-        <div id="dashboard-insights" className="mt-5 space-y-6">
+        <motion.div
+          key="dashboard-insights"
+          id="dashboard-insights"
+          className="mt-5 space-y-6"
+          initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+          transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+        >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <DecisionChart
               logs={logs}
@@ -256,8 +268,9 @@ export function OperatingInsights({
               </div>
             )}
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </section>
   );
 }

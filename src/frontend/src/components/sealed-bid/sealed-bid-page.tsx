@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { MOTION_SPRING, MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
 import {
   Gavel,
   PlusCircle,
@@ -49,7 +50,7 @@ function WorkspaceStatusChips() {
   const { data: caps, isLoading } = useSealedBidCapabilities();
   if (!isConnected) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/5 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/5 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:text-amber-300">
         <Shield className="h-3 w-3" aria-hidden />
         Sample data. Sign in for real rounds
       </span>
@@ -67,7 +68,7 @@ function WorkspaceStatusChips() {
     }
     return (
       <span
-        className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/5 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400"
+        className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/5 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:text-amber-300"
         title={caps?.settlementReason ?? "Rounds run without fund movement until settlement is configured."}
       >
         <Shield className="h-3 w-3" aria-hidden />
@@ -95,6 +96,7 @@ export function SealedBidPage() {
   // stream which already invalidates the list key.
   useSealedBidLiveUpdates(null, undefined, !selectedRoundId);
   const [showCantonSignIn, setShowCantonSignIn] = useState(false);
+  const reduceMotion = useReducedMotion();
   const isAppAuthenticated = useAuthStore((s) => s.isConnected);
   const previousRounds = useRef<Map<string, { status: string; bidCount: number }> | null>(null);
 
@@ -203,7 +205,15 @@ export function SealedBidPage() {
         </div>
       </div>
 
+      <AnimatePresence initial={false}>
       {showAgentCreate && (
+        <motion.div
+          key="agent-create"
+          initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+          transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+        >
         <AgentCreateRound
           onCreated={(id) => {
             setShowAgentCreate(false);
@@ -211,7 +221,9 @@ export function SealedBidPage() {
           }}
           onCancel={() => setShowAgentCreate(false)}
         />
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {isAppAuthenticated && <CantonIdentityCard compact />}
       <AuthModal
@@ -220,7 +232,15 @@ export function SealedBidPage() {
         onClose={() => setShowCantonSignIn(false)}
       />
 
+      <AnimatePresence initial={false}>
       {showCreate && (
+        <motion.div
+          key="manual-create"
+          initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+          transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+        >
         <GuidedRoundCreate
           onCreated={(id) => {
             setShowCreate(false);
@@ -228,7 +248,9 @@ export function SealedBidPage() {
           }}
           onCancel={() => setShowCreate(false)}
         />
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {isLoading && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -267,6 +289,7 @@ export function SealedBidPage() {
               />
               <SegmentedControl
                 id="sealed-bid-status-filter"
+                ariaLabel="Filter rounds by status"
                 options={[
                   { value: "all", label: "All" },
                   { value: "open", label: "Open" },
@@ -321,7 +344,8 @@ export function SealedBidPage() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                  whileHover={reduceMotion ? undefined : { y: -2 }}
+                  transition={MOTION_SPRING.snappy}
                   onClick={() => setSelectedRoundId(r.roundId)}
                   aria-label={`Open round ${r.description}, ${r.status}, ${r.bidCount} of ${r.maxBids} bids`}
                   className="text-left rounded-xl border bg-card p-4 hover:border-primary transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -339,8 +363,17 @@ export function SealedBidPage() {
                       <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary" />
                     </div>
                   </div>
-                  <div className="h-1 rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuenow={r.bidCount} aria-valuemax={r.maxBids}>
-                    <div className="h-full bg-primary/70 transition-all" style={{ width: `${pct}%` }} />
+                  <div
+                    className="h-1 rounded-full bg-muted overflow-hidden"
+                    role="progressbar"
+                    aria-label={`Sealed bids: ${r.bidCount} of ${r.maxBids}`}
+                    aria-valuenow={r.bidCount}
+                    aria-valuemax={r.maxBids}
+                  >
+                    <div
+                      className="h-full w-full origin-left bg-primary/70 transition-transform"
+                      style={{ transform: `scaleX(${pct / 100})` }}
+                    />
                   </div>
                   <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                     <span>
@@ -354,7 +387,7 @@ export function SealedBidPage() {
                       {r.createdByAgent && " · agent-checked"}
                     </span>
                     {r.winner && (
-                      <span className="text-emerald-600 font-medium">
+                      <span className="text-emerald-700 dark:text-emerald-400 font-medium">
                         Winner: {displayPartyName(r.winner)}
                       </span>
                     )}

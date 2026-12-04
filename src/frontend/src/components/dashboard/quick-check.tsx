@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,9 +14,13 @@ import { useRouter } from "next/navigation";
 import { apiClient, type GovernanceEvaluation } from "@/lib/api-client";
 import { useAgents } from "@/hooks/use-api";
 import { useDemoStore } from "@/stores/demo-store";
+import { useAuthStore } from "@/stores/auth-store";
 import { HelpIcon } from "@/components/ui/help-icon";
 import { DecisionPreview, type DecisionOutcome } from "@/components/governance/decision-preview";
 import { BoundaryBar } from "@/components/primitives/boundary-bar";
+import { DecisionStamp } from "@/components/primitives/decision-stamp";
+import { playStamp, primeTactileSound } from "@/lib/tactile-sound";
+import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING } from "@/lib/motion-tokens";
 import { trackUxEvent } from "@/lib/ux-events";
 import {
   DEMO_APPROVE_THRESHOLD,
@@ -32,12 +37,14 @@ const QUICK_ACTIONS = [
 export function QuickCheck() {
   const router = useRouter();
   const demoMode = useDemoStore((s) => s.demoMode);
+  const isAuthenticated = useAuthStore((s) => s.isConnected);
   const { data: agents } = useAgents();
   const [actionType, setActionType] = useState("swap");
   const [amount, setAmount] = useState("500");
   const [evaluating, setEvaluating] = useState(false);
   const [result, setResult] = useState<GovernanceEvaluation | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const agentList = useMemo(() => agents || [], [agents]);
 
@@ -53,7 +60,7 @@ export function QuickCheck() {
 
       try {
         const numericAmount = parseFloat(checkAmount) || 500;
-        if (demoMode) {
+        if (demoMode || !isAuthenticated) {
           // Keep the demo deterministic and aligned with the landing page:
           // under the approval threshold is approved, the middle band is held,
           // and the hard limit is denied.
@@ -83,6 +90,13 @@ export function QuickCheck() {
             ],
             timestamp: new Date().toISOString(),
           });
+          playStamp(
+            decision === "approved"
+              ? "approved"
+              : decision === "held"
+                ? "held"
+                : "stopped",
+          );
           trackUxEvent("primary_action_completed", "quick_check", decision);
         } else {
           const res = await apiClient.evaluateGovernance({
@@ -96,11 +110,21 @@ export function QuickCheck() {
           });
           setResult(res.data || null);
           if (!res.data) setError("No result returned");
-          else trackUxEvent(
-            "primary_action_completed",
-            "quick_check",
-            res.data.decision || (res.data.allowed ? "approved" : "denied"),
-          );
+          else {
+            const outcome = res.data.decision || (res.data.allowed ? "approved" : "denied");
+            playStamp(
+              outcome === "approved"
+                ? "approved"
+                : outcome === "held"
+                  ? "held"
+                  : "stopped",
+            );
+            trackUxEvent(
+              "primary_action_completed",
+              "quick_check",
+              res.data.decision || (res.data.allowed ? "approved" : "denied"),
+            );
+          }
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : "Check failed");
@@ -108,8 +132,12 @@ export function QuickCheck() {
         setEvaluating(false);
       }
     },
-    [agentList, actionType, amount, demoMode],
+    [agentList, actionType, amount, demoMode, isAuthenticated],
   );
+
+  const resolvedOutcome = result
+    ? ((result.decision || (result.allowed ? "approved" : "denied")) as DecisionOutcome)
+    : null;
 
   return (
     <div className="rounded-xl border bg-card p-5 space-y-4">
@@ -132,29 +160,28 @@ export function QuickCheck() {
           </Button>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          Test a spend action against your policies
-        </p>
-
         {/* Quick action chips */}
         <div className="flex gap-2">
           {QUICK_ACTIONS.map((action) => (
-            <button
+            <motion.button
               key={action.type}
+              whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+              transition={MOTION_SPRING.snappy}
               onClick={() => {
+                primeTactileSound();
                 setActionType(action.type);
                 setAmount(action.amount);
                 handleQuickCheck(action.type, action.amount);
               }}
               disabled={evaluating}
-              className={`flex-1 px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${
+              className={`flex-1 px-3 py-2 rounded-lg border text-xs font-medium tabular-nums transition-colors ${
                 actionType === action.type && result
                   ? "border-primary bg-primary/5 text-primary"
                   : "border-border hover:border-primary/50 text-muted-foreground hover:text-foreground"
               }`}
             >
               {action.label}
-            </button>
+            </motion.button>
           ))}
         </div>
 
@@ -174,7 +201,10 @@ export function QuickCheck() {
           </div>
           <Button
             size="sm"
-            onClick={() => handleQuickCheck()}
+            onClick={() => {
+              primeTactileSound();
+              handleQuickCheck();
+            }}
             disabled={evaluating}
             className="h-8 gap-1"
           >
@@ -189,10 +219,15 @@ export function QuickCheck() {
 
         <BoundaryBar
           compact
+          interactive
           approveLimit={DEMO_APPROVE_THRESHOLD}
           hardLimit={DEMO_HARD_LIMIT}
           maxDisplay={5000}
           value={parseFloat(amount) || 0}
+          onChange={(next) => {
+            primeTactileSound();
+            setAmount(String(next));
+          }}
         />
 
         {/* Result */}
@@ -202,19 +237,39 @@ export function QuickCheck() {
           </div>
         )}
 
-        {result && !evaluating && (
-          <DecisionPreview
-            compact
-            decision={(result.decision || (result.allowed ? "approved" : "denied")) as DecisionOutcome}
-            reasoning={result.reasoning}
-          />
-        )}
-
-        {!result && !evaluating && !error && (
-          <div className="p-3 text-center text-xs text-muted-foreground border border-dashed rounded-lg">
-            Select an outcome or enter an amount to see the boundary
-          </div>
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          {result && resolvedOutcome && !evaluating ? (
+            <motion.div
+              key="result"
+              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+              className="relative"
+            >
+              <DecisionStamp
+                decision={resolvedOutcome}
+                className="pointer-events-none absolute right-3 top-3 z-10"
+              />
+              <DecisionPreview
+                compact
+                decision={resolvedOutcome}
+                reasoning={result.reasoning}
+              />
+            </motion.div>
+          ) : !evaluating && !error ? (
+            <motion.div
+              key="empty"
+              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+              className="p-3 text-center text-xs text-muted-foreground border border-dashed rounded-lg"
+            >
+              Select an outcome or enter an amount to see the boundary
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
   );
 }

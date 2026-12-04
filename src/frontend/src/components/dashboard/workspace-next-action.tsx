@@ -57,7 +57,7 @@ function chooseNextAction({ state, demoMode, mandateCount }: WorkspaceNextAction
     return {
       eyebrow: 'Fund the work',
       title: 'Fund your first action',
-      description: 'Pick what money should do — pay a wallet, run a private selection, buy a verified signal, or fund inference — then track spend and receipt under a mandate.',
+      description: 'Choose an action, set a budget, and track every receipt.',
       button: 'Open Spend & Outcomes',
       href: '/spend',
       icon: Landmark,
@@ -66,7 +66,7 @@ function chooseNextAction({ state, demoMode, mandateCount }: WorkspaceNextAction
   return {
     eyebrow: 'Spend review',
     title: 'Review what your mandate produced',
-    description: 'Connect governed spend, receipts, measured results, and cited evidence before the next allocation.',
+    description: 'Compare governed spend, receipts, and outcomes before the next tranche.',
     button: 'Open Spend & Outcomes',
     href: '/spend',
     icon: FileCheck2,

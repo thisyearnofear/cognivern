@@ -174,7 +174,7 @@ export function Dashboard() {
           {!demoMode && !showSetup && (
             <p className="text-sm text-muted-foreground">
               {heldCount + blockedCount > 0
-                ? `${heldCount + blockedCount} decision${heldCount + blockedCount === 1 ? '' : 's'} needs your attention.`
+                ? `${heldCount + blockedCount} ${heldCount + blockedCount === 1 ? 'decision needs' : 'decisions need'} your attention.`
                 : 'Review governed activity and keep agent actions inside policy.'}
             </p>
           )}
@@ -216,8 +216,8 @@ export function Dashboard() {
           title={workspaceState === 'attention' ? 'Needs your attention' : 'Governance is steady'}
           description={
             workspaceState === 'attention'
-              ? 'Review held decisions and stopped outcomes before they become operational surprises.'
-              : 'No decisions are waiting for operator action. Run a governed request or review recent activity below.'
+              ? 'Resolve held decisions and inspect stopped outcomes.'
+              : 'All checks clear — run a governed request or inspect activity below.'
           }
           items={
             workspaceState === 'attention'

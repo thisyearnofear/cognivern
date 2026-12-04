@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { MOTION_DURATION, MOTION_EASE } from '@/lib/motion-tokens';
 import { ChevronDown, Fingerprint, Lock, Shield } from 'lucide-react';
 import { defaultExecutionRail, formatEvidenceAnchorLine } from '@cognivern/shared';
 import { useConfidentialRail } from '@/hooks/use-confidential-rail';
@@ -20,6 +22,7 @@ interface ProofDetailsProps {
  */
 export function ProofDetails({ onChainCount, total }: ProofDetailsProps) {
   const [expanded, setExpanded] = useState(false);
+  const reduceMotion = useReducedMotion();
   const { view: rail } = useConfidentialRail();
 
   return (
@@ -47,8 +50,17 @@ export function ProofDetails({ onChainCount, total }: ProofDetailsProps) {
         />
       </button>
 
+      <AnimatePresence initial={false}>
       {expanded && (
-        <div id="audit-proof-details" className="mt-5 space-y-5">
+        <motion.div
+          key="proof-details"
+          id="audit-proof-details"
+          className="mt-5 space-y-5"
+          initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+          transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+        >
           <LedgerIntegrityCard />
           <div className="rounded-xl border border-border bg-muted/20 p-5">
             <div className="flex items-center gap-2 mb-4">
@@ -94,8 +106,9 @@ export function ProofDetails({ onChainCount, total }: ProofDetailsProps) {
             )}
           </div>
           <SuspicionOverview />
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </section>
   );
 }

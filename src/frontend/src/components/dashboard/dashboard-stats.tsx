@@ -9,6 +9,7 @@ import {
   TrendingDown,
 } from 'lucide-react';
 import { ApprovalSparkline } from './approval-sparkline';
+import { AnimatedValue } from '@/components/primitives/animated-value';
 import type { AuditLog } from '@cognivern/shared';
 
 interface DashboardStatsProps {
@@ -82,16 +83,19 @@ export function DashboardStats({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span
-                  className="text-2xl font-bold tabular-nums"
+                <AnimatedValue
+                  value={approvalRate}
+                  suffix="%"
+                  minChars={4}
+                  className="text-2xl font-bold"
                   style={{ fontFamily: 'var(--font-space-grotesk)' }}
-                >
-                  {approvalRate}%
-                </span>
+                />
                 {approvalDelta !== 0 && (
                   <span
                     className={`flex items-center text-[11px] font-medium tabular-nums ${
-                      approvalDelta > 0 ? 'text-emerald-600' : 'text-red-500'
+                      approvalDelta > 0
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-red-700 dark:text-red-400'
                     }`}
                   >
                     {approvalDelta > 0 ? (
@@ -122,14 +126,14 @@ export function DashboardStats({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span
-                className="text-2xl font-bold tabular-nums"
+              <AnimatedValue
+                value={blockedCount}
+                minChars={2}
+                className="text-2xl font-bold"
                 style={{ fontFamily: 'var(--font-space-grotesk)' }}
-              >
-                {blockedCount}
-              </span>
+              />
               <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
-                {decisions} total
+                <AnimatedValue value={decisions} minChars={2} /> total
               </span>
             </div>
             <div className="text-xs text-muted-foreground">Stopped decisions</div>

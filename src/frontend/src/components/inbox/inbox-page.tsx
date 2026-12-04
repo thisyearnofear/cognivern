@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   CheckCircle2,
   ExternalLink,
@@ -20,13 +20,28 @@ import { Textarea } from "@/components/ui/textarea";
 import { MandateReservoir } from "@/components/primitives/mandate-reservoir";
 import { DecisionStamp } from "@/components/primitives/decision-stamp";
 import { EmptyInboxPlate } from "@/components/illustrations/empty-inbox-plate";
-import { playStamp } from "@/lib/tactile-sound";
+import { AuthModal } from "@/components/auth/auth-modal";
+import { playStamp, primeTactileSound } from "@/lib/tactile-sound";
+import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
 import { apiClient, type FundedMandate, type SpendAttributionReport } from "@/lib/api-client";
 import type { Run as SharedRun } from "@cognivern/shared";
-import { useAuthStore } from "@/stores/auth-store";
+import { useAuthStore, useAuthHydrated } from "@/stores/auth-store";
 
 type ApprovalResponse = Awaited<ReturnType<typeof apiClient.submitRunApproval>>;
 type AttributionRecord = SpendAttributionReport["records"][number];
+
+const UTC_MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+function formatUtcDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${UTC_MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()} ${hh}:${mm} UTC`;
+}
 
 interface PendingItem {
   run: SharedRun;
@@ -207,6 +222,10 @@ const STAMP_LINGER_MS = 1500;
 export function InboxPage() {
   const router = useRouter();
   const workspaceId = useAuthStore((state) => state.workspace?.id);
+  const isConnected = useAuthStore((state) => state.isConnected);
+  const hasHydrated = useAuthHydrated();
+  const reduceMotion = useReducedMotion();
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [pending, setPending] = useState<PendingItem[] | null>(null);
   const [attribution, setAttribution] = useState<SpendAttributionReport | null>(null);
   const [mandates, setMandates] = useState<Map<string, FundedMandate>>(new Map());
@@ -244,6 +263,8 @@ export function InboxPage() {
       .map((run) => ({ run, reason: run.approvalReason }));
   }, []);
 
+  const canQuery = hasHydrated && isConnected;
+
   useEffect(() => {
     let cancelled = false;
     async function fetchPending() {
@@ -260,11 +281,13 @@ export function InboxPage() {
         if (!cancelled) setLoading(false);
       }
     }
-    fetchPending();
+    if (canQuery) {
+      fetchPending();
+    }
     return () => {
       cancelled = true;
     };
-  }, [load, workspaceId]);
+  }, [load, workspaceId, canQuery]);
 
   const resolve = useCallback(
     async (runId: string, approve: boolean) => {
@@ -278,6 +301,7 @@ export function InboxPage() {
         if (result.success) {
           // Stamp first, then let the row collapse out of the queue.
           setStamped((prev) => ({ ...prev, [runId]: approve ? "approved" : "denied" }));
+          primeTactileSound();
           playStamp(approve ? "approved" : "stopped");
           const timer = setTimeout(() => {
             setPending((prev) => prev?.filter((item) => item.run.id !== runId) ?? null);
@@ -294,6 +318,26 @@ export function InboxPage() {
 
   const sorted = useMemo(() => pending ?? [], [pending]);
 
+  if (hasHydrated && !isConnected) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Human-in-the-loop"
+          title="Escalation inbox"
+          description="Approve or reject held agent spends with context."
+        />
+        <PageState
+          variant="empty"
+          title="Sign in to review escalations"
+          message="Held agent spends appear here for operator approval once you connect a workspace."
+          illustration={<EmptyInboxPlate />}
+          action={{ label: "Sign in", onClick: () => setShowAuthModal(true) }}
+        />
+        <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <PageState variant="empty" title="Loading escalations" message="Checking runs awaiting operator approval." />
@@ -308,7 +352,7 @@ export function InboxPage() {
       <PageHeader
         eyebrow="Human-in-the-loop"
         title="Escalation inbox"
-        description="Spends held by policy or suspicion scoring wait here for an operator decision. Approving broadcasts the held transfer; rejecting records the decision in the audit ledger."
+        description="Approve or reject held agent spends with context."
       />
 
       {sorted.length === 0 ? (
@@ -353,7 +397,11 @@ export function InboxPage() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, height: 0, marginBottom: 0, overflow: "hidden" }}
-                  transition={{ duration: 0.25 }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { duration: MOTION_DURATION.medium, ease: MOTION_EASE.out }
+                  }
                   className="rounded-xl border bg-card p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -381,13 +429,13 @@ export function InboxPage() {
                         </Badge>
                       </div>
                       {trigger && (
-                        <p className="mt-1.5 flex items-center gap-1 truncate text-xs text-amber-600">
+                        <p className="mt-1.5 flex items-center gap-1 truncate text-xs text-amber-800 dark:text-amber-300">
                           <Zap className="h-3 w-3 shrink-0" />
                           <span className="truncate">{trigger}</span>
                         </p>
                       )}
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {new Date(run.timestamp).toLocaleString()} · {run.steps} steps ·{" "}
+                      <p className="mt-1 text-xs tabular-nums text-muted-foreground">
+                        {formatUtcDateTime(run.timestamp)} · {run.steps} steps ·{" "}
                         {run.artifacts} artifacts
                         {run.estimatedCostUsd != null &&
                           ` · est. $${run.estimatedCostUsd.toFixed(2)}`}
@@ -416,7 +464,7 @@ export function InboxPage() {
                               Program <span className="font-medium text-foreground">{p.name}</span> —{" "}
                               {Math.round(p.utilization * 100)}% treasury committed
                               {p.heldSiblings > 0 &&
-                                ` · ${p.heldSiblings} other held record(s) in this program`}
+                                ` · ${p.heldSiblings} other held ${p.heldSiblings === 1 ? "record" : "records"} in this program`}
                             </p>
                           ))}
                         </div>
@@ -486,7 +534,7 @@ export function InboxPage() {
                           </span>
                         )}
                         {result?.success && (
-                          <span className="flex items-center gap-1 text-xs text-emerald-600">
+                          <span className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
                             <ShieldAlert className="h-3 w-3" />
                             {result.transfer?.transferTxHash
                               ? `Transfer sent (${result.transfer.transferTxHash.slice(0, 10)}…)`
@@ -505,8 +553,7 @@ export function InboxPage() {
 
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Inbox className="h-3 w-3" />
-        Approvals execute through the CRE run approval endpoint — held transfers
-        are broadcast and the operator identity is recorded in the evidence ledger.
+        Approvals broadcast held transfers and record operator identity.
       </p>
     </div>
   );
