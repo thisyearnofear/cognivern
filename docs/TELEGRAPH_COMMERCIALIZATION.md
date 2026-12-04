@@ -176,7 +176,7 @@ entity, and an individual name-match — not only the convenient clear case.
 | Product | Buyer | Proof required | Status |
 | --- | --- | --- | --- |
 | Supplier Payment Assurance report | Procurement / finance ops | Four-case evidence report, real model costs, decision-quality metrics, signed evidence links | In progress |
-| Enterprise decision verification API | Agent builders / enterprise AI teams | Reusable API or MCP tool that verifies a task result and returns evidence-backed correct / incorrect / incomplete status | Deterministic MCP-style skeleton exists; paid evaluator execution not packaged |
+| Enterprise decision verification API | Agent builders / enterprise AI teams | `verify_task_result` MCP tool verifies a task result against required checks, cost caps, ground truth, and human approval, returning fail-closed correct / incorrect / incomplete / unverifiable verdicts with an EIP-191 signed CRE attestation | Implemented: free public MCP tool plus Monad x402 `task_verification` mode ($0.001) with signed evidence |
 | Continuous enterprise intelligence | Operations / strategy teams | Scheduled monitoring loop that detects a material event, investigates it through Telegraph, and delivers an evidence-backed recommendation | Not built |
 | Agent commerce evaluation | ACP / agent-marketplace operators | Correct, incorrect, and incomplete purchased-job examples distinguished before acceptance | Conceptually adjacent; no ACP integration |
 | Model-economy benchmark | AI platform/procurement teams | Fixed disclosed evaluation across several models/providers with cost per verified correct answer, first-pass success, unknown rate, and p95 latency | Five-case harness inputs exist; live multi-provider results not yet run |

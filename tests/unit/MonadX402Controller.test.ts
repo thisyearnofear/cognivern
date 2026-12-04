@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ethers } from 'ethers';
 import {
   MONAD_X402_DEFAULTS,
   MonadX402Controller,
@@ -41,9 +42,9 @@ describe('MonadX402Controller', () => {
     expect((res.body as { error?: string }).error).toContain('MONAD_X402_PAY_TO');
   });
 
-  it('returns hashed deterministic evidence after the payment middleware passes', () => {
+  it('returns hashed deterministic evidence after the payment middleware passes', async () => {
     const res = mockResponse();
-    new MonadX402Controller().paidEvidence(
+    await new MonadX402Controller().paidEvidence(
       {
         body: {
           supplier: { name: 'Example Supplier' },
@@ -65,3 +66,91 @@ describe('MonadX402Controller', () => {
   });
 });
 
+
+describe('MonadX402Controller evidence signing and task_verification mode', () => {
+  it('exposes supportedModes and evidenceSigner in getConfig', () => {
+    const res = mockResponse();
+    new MonadX402Controller().getConfig({} as never, res as never);
+    const body = res.body as {
+      data: { supportedModes: string[]; evidenceSigner: { configured: boolean } };
+    };
+    expect(body.data.supportedModes).toEqual([
+      'supplier_payment_assurance',
+      'task_verification',
+    ]);
+    expect(body.data.evidenceSigner).toMatchObject({ configured: expect.any(Boolean) });
+  });
+
+  it('attaches an EIP-191 signed attestation to supplier-payment evidence', async () => {
+    const wallet = ethers.Wallet.createRandom();
+    vi.stubEnv('EVIDENCE_SIGNING_KEY', wallet.privateKey);
+    const res = mockResponse();
+    await new MonadX402Controller().paidEvidence(
+      {
+        body: {
+          supplier: { name: 'Example Supplier' },
+          payment: { amountUsd: 6000 },
+          humanApproval: { approved: true },
+        },
+      } as never,
+      res as never,
+    );
+    const body = res.body as {
+      success: boolean;
+      data: { attestation: { signed: boolean; signer: string; trustLevel: string; creArtifact: unknown } };
+    };
+    expect(body.success).toBe(true);
+    expect(body.data.attestation).toMatchObject({
+      signed: true,
+      signer: wallet.address,
+      trustLevel: 'signed_cre_artifact_untrusted_signer',
+    });
+    vi.unstubAllEnvs();
+  });
+
+  it('evaluates a task result in task_verification mode', async () => {
+    const res = mockResponse();
+    await new MonadX402Controller().paidEvidence(
+      {
+        body: {
+          mode: 'task_verification',
+          task: { id: 't1', objective: 'Screen a payout' },
+          candidate: { decision: 'approve' },
+          evidence: { checks: [{ name: 'sanctions', status: 'pass', required: true }] },
+        },
+      } as never,
+      res as never,
+    );
+    const body = res.body as {
+      success: boolean;
+      data: {
+        artifactType: string;
+        executionMode: string;
+        evidenceHash: string;
+        attestation: { trustLevel: string };
+        verification: { verdict: string; releaseAction: string };
+      };
+    };
+    expect(body.success).toBe(true);
+    expect(body.data.artifactType).toBe('monad_x402_task_verification');
+    expect(body.data.executionMode).toBe('deterministic_verification_after_x402_verification');
+    expect(body.data.verification).toMatchObject({ verdict: 'correct', releaseAction: 'accept' });
+    expect(body.data.evidenceHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(['signed_cre_artifact_untrusted_signer', 'unsigned_hash_linked_evidence']).toContain(
+      body.data.attestation.trustLevel,
+    );
+  });
+
+  it('rejects task_verification mode without task.objective or candidate', async () => {
+    for (const payload of [
+      { mode: 'task_verification', candidate: {} },
+      { mode: 'task_verification', task: { objective: '  ' }, candidate: {} },
+      { mode: 'task_verification', task: { objective: 'ok' } },
+    ]) {
+      const res = mockResponse();
+      await new MonadX402Controller().paidEvidence({ body: payload } as never, res as never);
+      expect(res.statusCode).toBe(400);
+      expect((res.body as { success: boolean }).success).toBe(false);
+    }
+  });
+});

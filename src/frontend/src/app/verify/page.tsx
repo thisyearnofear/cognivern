@@ -78,16 +78,24 @@ export async function generateMetadata({
 export default async function VerifyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; round?: string; report?: string }>;
+  searchParams: Promise<{ id?: string; round?: string; report?: string; mode?: string }>;
 }) {
-  const { id, round, report } = await searchParams;
+  const { id, round, report, mode } = await searchParams;
   return (
     <Suspense>
       <VerifyClient
         initialId={id ?? ""}
         initialRoundId={round ?? ""}
         initialReportId={report ?? ""}
-        initialMode={report ? "diligence" : round ? "auction" : "credit"}
+        initialMode={
+          mode === "evaluator"
+            ? "evaluator"
+            : report
+              ? "diligence"
+              : round
+                ? "auction"
+                : "credit"
+        }
       />
     </Suspense>
   );

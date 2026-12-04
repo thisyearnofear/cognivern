@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { ethers } from 'ethers';
 import type { Request, Response } from 'express';
 import {
   McpTelegraphVerificationController,
@@ -175,5 +176,89 @@ describe('McpTelegraphVerificationController evidence authenticity tool', () => 
       executionRes.res,
     );
     expect(executionRes.state.statusCode).toBe(400);
+  });
+});
+
+describe('McpTelegraphVerificationController verify_task_result tool', () => {
+  it('lists verify_task_result and reports evidenceSigner metadata', async () => {
+    const controller = new McpTelegraphVerificationController();
+    const manifestRes = mockResponse();
+    await controller.getManifest({} as Request, manifestRes.res);
+    const manifest = manifestRes.state.body as {
+      data: { tools: Array<{ name: string }>; evidenceSigner: { configured: boolean } };
+    };
+    expect(manifest.data.tools.map((tool) => tool.name)).toContain('verify_task_result');
+    expect(manifest.data.evidenceSigner).toMatchObject({ configured: expect.any(Boolean) });
+  });
+
+  it('verifies a task result and attaches a CRE attestation', async () => {
+    const controller = new McpTelegraphVerificationController();
+    const res = mockResponse();
+    await controller.execute(
+      {
+        params: { tool: 'verify_task_result' },
+        body: {
+          task: { id: 't1', objective: 'Screen a payout' },
+          candidate: { decision: 'approve' },
+          evidence: { checks: [{ name: 'sanctions', status: 'pass', required: true }] },
+        },
+      } as unknown as Request,
+      res.res,
+    );
+    const body = res.state.body as {
+      success: boolean;
+      data: { result: { verdict: string; releaseAction: string; evidenceHash: string; attestation: { trustLevel: string } } };
+    };
+    expect(body.success).toBe(true);
+    expect(body.data.result).toMatchObject({ verdict: 'correct', releaseAction: 'accept' });
+    expect(body.data.result.evidenceHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(['signed_cre_artifact_untrusted_signer', 'unsigned_hash_linked_evidence']).toContain(
+      body.data.result.attestation.trustLevel,
+    );
+  });
+
+  it('signed attestation round-trips through verify_evidence_authenticity', async () => {
+    const wallet = ethers.Wallet.createRandom();
+    vi.stubEnv('EVIDENCE_SIGNING_KEY', wallet.privateKey);
+    const controller = new McpTelegraphVerificationController();
+    const res = mockResponse();
+    await controller.execute(
+      {
+        params: { tool: 'verify_task_result' },
+        body: { task: { objective: 'Screen a payout' }, candidate: {} },
+      } as unknown as Request,
+      res.res,
+    );
+    const result = (res.state.body as { data: { result: { attestation: { creArtifact: unknown; signer: string } } } })
+      .data.result;
+    expect(result.attestation.signer).toBe(wallet.address);
+
+    const verifyRes = mockResponse();
+    await controller.execute(
+      {
+        params: { tool: 'verify_evidence_authenticity' },
+        body: { creArtifact: result.attestation.creArtifact, trustedSigners: [wallet.address] },
+      } as unknown as Request,
+      verifyRes.res,
+    );
+    const verified = (verifyRes.state.body as { data: { result: { trustLevel: string } } }).data.result;
+    expect(verified.trustLevel).toBe('trusted_signed_cre_artifact');
+    vi.unstubAllEnvs();
+  });
+
+  it('rejects missing task or candidate with 400', async () => {
+    const controller = new McpTelegraphVerificationController();
+    for (const body of [
+      { candidate: {} },
+      { task: { objective: '   ' }, candidate: {} },
+      { task: { objective: 'ok' } },
+    ]) {
+      const res = mockResponse();
+      await controller.execute(
+        { params: { tool: 'verify_task_result' }, body } as unknown as Request,
+        res.res,
+      );
+      expect(res.state.statusCode).toBe(400);
+    }
   });
 });

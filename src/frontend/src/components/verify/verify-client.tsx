@@ -23,6 +23,7 @@ import { formatUsd } from "@/lib/budget-format";
 import { RoundVerify } from "./round-verify";
 import { Copyable } from "./proof-replay";
 import { DiligenceVerify } from "./diligence-verify";
+import { EvaluatorVerify } from "./evaluator-verify";
 import { SegmentedControl } from "@/components/primitives/segmented-control";
 
 /**
@@ -51,10 +52,10 @@ export function VerifyClient({
   initialId: string;
   initialRoundId: string;
   initialReportId: string;
-  initialMode: "credit" | "auction" | "diligence";
+  initialMode: "credit" | "auction" | "diligence" | "evaluator";
 }) {
   const router = useRouter();
-  const [mode, setMode] = useState<"credit" | "auction" | "diligence">(initialMode);
+  const [mode, setMode] = useState<"credit" | "auction" | "diligence" | "evaluator">(initialMode);
   const [idInput, setIdInput] = useState(initialId);
   const [commitment, setCommitment] = useState<PublicCommitment | null>(null);
   const [loading, setLoading] = useState(false);
@@ -188,6 +189,7 @@ export function VerifyClient({
               { value: "credit", label: "Credit commitment" },
               { value: "auction", label: "Auction round" },
               { value: "diligence", label: "Diligence report" },
+              { value: "evaluator", label: "Evaluator API" },
             ]}
             value={mode}
             onChange={setMode}
@@ -204,6 +206,17 @@ export function VerifyClient({
               with purchased evidence.
             </p>
             <DiligenceVerify initialReportId={initialReportId || "supplier-diligence"} />
+          </>
+        ) : mode === "evaluator" ? (
+          <>
+            <h1 className="mt-3 text-2xl font-bold text-foreground">
+              Task result evaluator
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+              Verify an agent task outcome against required checks, cost caps,
+              and EIP-191 signed attestations.
+            </p>
+            <EvaluatorVerify />
           </>
         ) : mode === "auction" ? (
           <>

@@ -12,6 +12,8 @@ import { randomUUID } from 'node:crypto';
 import { Logger } from '@backend/shared/logging/Logger.js';
 import { sha256CanonicalJson } from '@backend/services/telegraph/stableJson.js';
 import { verifyTelegraphEvidenceAuthenticity } from '@backend/services/telegraph/evidenceAuthenticity.js';
+import { evaluateTaskResult } from '@backend/services/telegraph/taskResultEvaluator.js';
+import { getEvidenceSignerInfo, signCreAttestationArtifact } from '@backend/services/telegraph/evidenceSigner.js';
 
 const logger = new Logger('McpTelegraphVerificationController');
 
@@ -257,6 +259,72 @@ const TOOL_MANIFESTS = {
       },
     },
   },
+  verify_task_result: {
+    name: 'verify_task_result',
+    description:
+      'Verify a claimed agent task outcome against required checks, cost caps, ground truth, confidence, and evidence authenticity. Returns a fail-closed verdict (correct/incorrect/incomplete/unverifiable), a release action (accept/hold/reject), and an EIP-191 signed CRE attestation when a signer is configured.',
+    input_schema: {
+      type: 'object',
+      required: ['task', 'candidate'],
+      properties: {
+        task: {
+          type: 'object',
+          required: ['objective'],
+          properties: {
+            id: { type: 'string' },
+            objective: { type: 'string' },
+            domain: { type: 'string' },
+            maxCostUsd: { type: 'number' },
+          },
+        },
+        candidate: {
+          type: 'object',
+          properties: {
+            decision: { type: 'string' },
+            outcome: { type: 'string' },
+            confidence: { type: 'number' },
+            minConfidence: { type: 'number' },
+            claimedCostUsd: { type: 'number' },
+          },
+        },
+        evidence: {
+          type: 'object',
+          properties: {
+            checks: {
+              type: 'array',
+              items: {
+                type: 'object',
+                required: ['name'],
+                properties: {
+                  name: { type: 'string' },
+                  status: { type: 'string', enum: ['pass', 'fail', 'missing', 'unknown'] },
+                  required: { type: 'boolean' },
+                  detail: { type: 'string' },
+                },
+              },
+            },
+            evidenceBundle: { type: 'object' },
+            creArtifact: { type: 'object' },
+            trustedSigners: { type: 'array', items: { type: 'string' } },
+          },
+        },
+        groundTruth: {
+          type: 'object',
+          properties: {
+            expectedDecision: { type: 'string' },
+            expectedOutcome: { type: 'string' },
+          },
+        },
+        humanApproval: {
+          type: 'object',
+          properties: {
+            required: { type: 'boolean' },
+            approved: { type: 'boolean' },
+          },
+        },
+      },
+    },
+  },
 } as const;
 
 type ToolName = keyof typeof TOOL_MANIFESTS;
@@ -273,6 +341,7 @@ export class McpTelegraphVerificationController {
         execution_mode:
           'deterministic local tools only; no paid Telegraph calls, x402 purchases, or settlement',
         tools: Object.values(TOOL_MANIFESTS),
+        evidenceSigner: getEvidenceSignerInfo(),
       },
       timestamp: new Date().toISOString(),
     });
@@ -333,6 +402,36 @@ export class McpTelegraphVerificationController {
           return;
         }
         result = verifyTelegraphEvidenceAuthenticity(req.body ?? {});
+      } else if (tool === 'verify_task_result') {
+        if (
+          typeof req.body?.task?.objective !== 'string' ||
+          req.body.task.objective.trim().length === 0 ||
+          typeof req.body?.candidate !== 'object' ||
+          req.body.candidate === null
+        ) {
+          res.status(400).json({
+            success: false,
+            error: {
+              code: 'BAD_REQUEST',
+              message: 'task.objective (non-empty string) and candidate (object) are required',
+            },
+            timestamp,
+          });
+          return;
+        }
+        const verification = evaluateTaskResult(req.body);
+        const attestation = await signCreAttestationArtifact({
+          type: 'telegraph.task_verification',
+          data: {
+            taskId: req.body.task.id ?? null,
+            domain: req.body.task.domain ?? null,
+            verdict: verification.verdict,
+            releaseAction: verification.releaseAction,
+            evidenceHash: verification.evidenceHash,
+            reasons: verification.reasons,
+          },
+        });
+        result = { ...verification, attestation };
       } else {
         result = paymentScreeningPlan(req.body ?? {});
       }

@@ -13,6 +13,8 @@ import { HTTPFacilitatorClient } from '@x402/core/server';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { sha256CanonicalJson } from '@backend/services/telegraph/stableJson.js';
 import { evaluateSupplierPaymentAssurance } from '@backend/services/telegraph/supplierPaymentAssurance.js';
+import { evaluateTaskResult } from '@backend/services/telegraph/taskResultEvaluator.js';
+import { getEvidenceSignerInfo, signCreAttestationArtifact } from '@backend/services/telegraph/evidenceSigner.js';
 
 export const MONAD_X402_DEFAULTS = {
   network: 'eip155:10143',
@@ -50,6 +52,8 @@ export class MonadX402Controller {
         route: MONAD_X402_DEFAULTS.route,
         accessPaymentSettlement: 'x402_exact_evm_required_before_response',
         supplierPaymentExecuted: false,
+        supportedModes: ['supplier_payment_assurance', 'task_verification'],
+        evidenceSigner: getEvidenceSignerInfo(),
       },
       ...(config.enabled ? {} : { error: 'MONAD_X402_PAY_TO is not configured' }),
     });
@@ -94,9 +98,67 @@ export class MonadX402Controller {
     );
   }
 
-  paidEvidence(req: Request, res: Response): void {
+  async paidEvidence(req: Request, res: Response): Promise<void> {
+    try {
+      await this.buildPaidEvidence(req, res);
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
+    }
+  }
+
+  private async buildPaidEvidence(req: Request, res: Response): Promise<void> {
     const startedAt = new Date().toISOString();
     const config = monadX402Config();
+
+    if (req.body?.mode === 'task_verification') {
+      if (
+        typeof req.body?.task?.objective !== 'string' ||
+        req.body.task.objective.trim().length === 0 ||
+        typeof req.body?.candidate !== 'object' ||
+        req.body.candidate === null
+      ) {
+        res.status(400).json({
+          success: false,
+          error: 'task.objective (non-empty string) and candidate (object) are required',
+        });
+        return;
+      }
+      const verification = evaluateTaskResult(req.body);
+      const evidence = {
+        artifactType: 'monad_x402_task_verification',
+        generatedAt: startedAt,
+        executionMode: 'deterministic_verification_after_x402_verification',
+        network: config.network,
+        environment: config.environment,
+        asset: config.asset,
+        facilitator: config.facilitator,
+        accessPayment: {
+          amountAtomic: config.amount,
+          estimatedUsd: Number(config.amount) / 1_000_000,
+          asset: config.asset,
+          network: config.network,
+          settledBeforeEvidenceRelease: true,
+        },
+        verification,
+      };
+      const evidenceHash = sha256CanonicalJson(evidence);
+      const attestation = await signCreAttestationArtifact({
+        type: 'telegraph.task_verification',
+        data: {
+          artifactType: evidence.artifactType,
+          evidenceHash,
+          verdict: verification.verdict,
+          releaseAction: verification.releaseAction,
+          network: config.network,
+        },
+      });
+      res.json({ success: true, data: { ...evidence, evidenceHash, attestation } });
+      return;
+    }
+
     const assessment = evaluateSupplierPaymentAssurance({
       supplier: typeof req.body?.supplier === 'object' ? req.body.supplier : {},
       payment: typeof req.body?.payment === 'object' ? req.body.payment : {},
@@ -120,11 +182,23 @@ export class MonadX402Controller {
       },
       assessment,
     };
+    const evidenceHash = sha256CanonicalJson(evidence);
+    const attestation = await signCreAttestationArtifact({
+      type: 'telegraph.supplier_payment_assurance',
+      data: {
+        artifactType: evidence.artifactType,
+        evidenceHash,
+        decision: assessment.decision.decision,
+        releaseEligibility: assessment.paymentExecution.releaseEligibility,
+        network: config.network,
+      },
+    });
     res.json({
       success: true,
       data: {
         ...evidence,
-        evidenceHash: sha256CanonicalJson(evidence),
+        evidenceHash,
+        attestation,
       },
     });
   }
