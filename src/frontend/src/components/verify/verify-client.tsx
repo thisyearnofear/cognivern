@@ -24,6 +24,7 @@ import { RoundVerify } from "./round-verify";
 import { Copyable } from "./proof-replay";
 import { DiligenceVerify } from "./diligence-verify";
 import { EvaluatorVerify } from "./evaluator-verify";
+import { ModelEconomyVerify } from "./model-economy-verify";
 import { SegmentedControl } from "@/components/primitives/segmented-control";
 
 /**
@@ -52,10 +53,10 @@ export function VerifyClient({
   initialId: string;
   initialRoundId: string;
   initialReportId: string;
-  initialMode: "credit" | "auction" | "diligence" | "evaluator";
+  initialMode: "credit" | "auction" | "diligence" | "evaluator" | "economy";
 }) {
   const router = useRouter();
-  const [mode, setMode] = useState<"credit" | "auction" | "diligence" | "evaluator">(initialMode);
+  const [mode, setMode] = useState<"credit" | "auction" | "diligence" | "evaluator" | "economy">(initialMode);
   const [idInput, setIdInput] = useState(initialId);
   const [commitment, setCommitment] = useState<PublicCommitment | null>(null);
   const [loading, setLoading] = useState(false);
@@ -190,6 +191,7 @@ export function VerifyClient({
               { value: "auction", label: "Auction round" },
               { value: "diligence", label: "Diligence report" },
               { value: "evaluator", label: "Evaluator API" },
+              { value: "economy", label: "Model economy" },
             ]}
             value={mode}
             onChange={setMode}
@@ -217,6 +219,17 @@ export function VerifyClient({
               and EIP-191 signed attestations.
             </p>
             <EvaluatorVerify />
+          </>
+        ) : mode === "economy" ? (
+          <>
+            <h1 className="mt-3 text-2xl font-bold text-foreground">
+              Model economy leaderboard
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+              Compare cost per verified decision, p95 latency, and reliability
+              across models on identical evidence.
+            </p>
+            <ModelEconomyVerify />
           </>
         ) : mode === "auction" ? (
           <>

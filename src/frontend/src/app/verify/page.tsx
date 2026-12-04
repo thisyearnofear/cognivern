@@ -90,6 +90,8 @@ export default async function VerifyPage({
         initialMode={
           mode === "evaluator"
             ? "evaluator"
+            : mode === "economy"
+              ? "economy"
             : report
               ? "diligence"
               : round

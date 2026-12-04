@@ -182,6 +182,8 @@ export interface PublicDiligenceReport {
       decisionsChanged: number;
       incorrectToCorrect?: number;
       correctToIncorrect?: number;
+      aloneErroredOrUnparseable?: number;
+      governedErroredOrUnparseable?: number;
       latencyMs?: { aloneP95: number | null; governedP95: number | null };
       modelCostUsd: { alone: number; governed: number };
       unitEconomics?: {
