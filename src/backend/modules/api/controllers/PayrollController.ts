@@ -11,6 +11,7 @@ import { z } from "zod";
 import {
   sharedPrivaraPayrollService,
   PrivaraPayrollService,
+  PrivaraRailUnavailableError,
 } from "@backend/services/blockchain/PrivaraPayrollService.js";
 import { Logger } from "@backend/shared/logging/Logger.js";
 
@@ -42,10 +43,16 @@ export class PayrollController {
   async initialize(): Promise<void> {
     try {
       await this.payrollService.initialize();
-      logger.info("PayrollController: Privara SDK initialized");
+      if (this.payrollService.isAvailable()) {
+        logger.info("PayrollController: Privara SDK initialized");
+      } else {
+        logger.warn(
+          "PayrollController: Privara SDK unavailable — confidential payroll rail disabled",
+        );
+      }
     } catch (error) {
       logger.warn(
-        "PayrollController: Privara SDK initialization failed — payroll will use simulated mode",
+        "PayrollController: Privara SDK initialization failed — confidential payroll rail unavailable",
         error instanceof Error ? error : undefined,
       );
     }
@@ -91,6 +98,16 @@ export class PayrollController {
         timestamp: new Date().toISOString(),
       });
     } catch (error: any) {
+      if (error instanceof PrivaraRailUnavailableError) {
+        res.status(503).json({
+          success: false,
+          error: error.message,
+          code: error.code,
+          timestamp: new Date().toISOString(),
+        });
+        return;
+      }
+
       logger.error(
         "PayrollController: confidential payroll failed",
         error instanceof Error ? error : undefined,
