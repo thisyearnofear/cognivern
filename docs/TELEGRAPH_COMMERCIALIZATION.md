@@ -118,7 +118,14 @@ pnpm exec tsx tooling/scripts/agents/telegraph-diligence.ts \
 
 ## Monad x402 integration evidence
 
-Implemented and smoke-tested: `GET /api/mcp/telegraph-verification/monad-x402` reports configuration, and `POST /api/mcp/telegraph-verification/monad-x402/evidence` is wired through `@x402/express` exact-EVM payment middleware using the public Monad testnet facilitator (`https://x402-facilitator.molandak.org`), network `eip155:10143`, and Monad testnet USDC `0x534b2f3A21130d7a60830c2Df862319e593943A3`. It fails closed until `MONAD_X402_PAY_TO` is configured.
+Implemented and live-smoke-tested: `GET /api/mcp/telegraph-verification/monad-x402` reports active configuration, and `POST /api/mcp/telegraph-verification/monad-x402/evidence` is wired through `@x402/express` exact-EVM payment middleware using the public Monad testnet facilitator (`https://x402-facilitator.molandak.org`), network `eip155:10143`, and Monad testnet USDC `0x534b2f3A21130d7a60830c2Df862319e593943A3`. An unpaid POST now returns x402 `402 Payment Required` with a `payment-required` header rather than evidence.
+
+Production trust anchors for callers to pin out-of-band:
+
+- EIP-191 evidence signer: `0x9af89f923eDA263de64f999031831f1Fb6d0372d`
+- Monad x402 payee: `0x688441bA6a6952c039E0836eDB5B46db090aBc3B`
+
+When a returned CRE attestation is verified through `verify_evidence_authenticity` with the signer above in `trustedSigners`, the trust level upgrades to `trusted_signed_cre_artifact`; without that caller pin it remains `signed_cre_artifact_untrusted_signer`.
 
 The paid handler now returns a deterministic supplier-payment assurance artifact after x402 verification/settlement middleware passes. The artifact evaluates caller-supplied evidence for completeness, run/hash lineage, structural risk signals, and declared-policy outcome. It can proceed only when both sanctions screens are clear, registry and vendor-verification payloads are present and structurally sufficient, evidence lineage is complete, and any required human approval is present. Otherwise it holds or rejects. It never executes the supplier payment and does not claim to authenticate CRE records or miner signatures.
 
