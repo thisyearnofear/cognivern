@@ -66,7 +66,7 @@ the governed decision.
   summary accounting was corrected so per-provider planned/executed counts do
   not blend Telegraph and baseline rows.
 - **Miner rotation compatibility implemented:** new supplier-payment evidence
-  collection uses the active miner lineage (`6161`, `4860`, `4471`), while the
+  collection uses the active miner lineage (`5298`, `4860`, `4471`, `4474`), while the
   Gate 2 executor accepts the immutable legacy lineage as a separate approved
   profile. Reports cannot mix profiles silently; both steps must validate as
   one coherent lineage.

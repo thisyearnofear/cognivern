@@ -74,7 +74,7 @@ routes and artifacts accessible through judging. The `/telegraph` page also rend
   path returned `proceed / eligible_not_executed`; the missing-approval control
   failed closed. Artifacts and transactions are indexed in the final manifest.
 - **Evidence diagnostics and miner rotation:** new evidence collection uses
-  active miner lineage (`6161`, `4860`, `4471`) while preserving the immutable
+  active miner lineage (`5298`, `4860`, `4471`, `4474`) while preserving the immutable
   legacy lineage as a separate approved historical profile. Optional registry
   cross-check capability boundaries are no longer confused with upstream source
   outages.
@@ -88,15 +88,11 @@ routes and artifacts accessible through judging. The `/telegraph` page also rend
   current Siemens CRE artifacts verify as `unsigned_hash_linked_evidence` —
   not trusted-signer evidence.
 - **Open-model commercial intelligence:** the four-case supplier-diligence
-  matrix now covers Qwen (`qwen4-max`), Gemini, and Groq with cost coverage
-  caveats explicit: the active Gemini comparison rows were provider-error
-  rows (503 high demand), not successful zero-cost comparisons, and the matrix's
-  governed outcomes were deterministic compliance/review gate outcomes rather
-  than governed model synthesis. A separately approved baseline-only Gemini
-  retry supplement exercised three bounded attempts per canonical case and still
-  recorded `provider_server_error`, so it proves transient-failure handling rather
-  than successful Gemini comparison. This is Alibaba/Qwen commercial-intelligence
-  evidence only in the sense that Qwen was exercised through the open
+  matrix now covers Qwen (`qwen4-max`) and Groq with 5/5 evidence hashes, two
+  completed parent purchases, and 10/10 observed model calls priced. Groq reached
+  all four expected governed decisions; Qwen reached three and failed closed on
+  the positive-control governed leg as unparseable. This is Alibaba/Qwen
+  commercial-intelligence evidence only in the sense that Qwen was exercised through the open
   OpenAI-compatible provider path; it is not an Alibaba adoption or partnership
   claim.
 
