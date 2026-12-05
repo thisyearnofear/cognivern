@@ -38,9 +38,16 @@ pnpm deploy:rollback
   anything; the server installs it directly.
 - `pnpm-lock.backend.yaml` is the committed lockfile for that manifest.
   Regenerate with `regen-backend-lockfile.sh` after manifest changes.
-- `pnpm audit --prod` against this manifest is the security bar: currently zero
-  advisories; the `pnpm.overrides` block documents the protected transitive
-  deps (axios via `open-jsonrpc-provider`, ws, uuid).
+- `pnpm audit --prod` against this manifest is the security review gate; the
+  `pnpm.overrides` block documents protected transitive deps (axios via
+  `open-jsonrpc-provider`, ws, uuid). Advisory output currently includes known
+  transitive dependency debt, so treat new or directly reachable advisories as
+  release blockers rather than assuming the baseline is clean.
+- The production artifact intentionally omits the delisted `@reineira-os/sdk`;
+  Privara payroll must fail closed as unavailable rather than simulate a
+  transfer. Optional Dynamic server-wallet packages are also omitted while
+  `DYNAMIC_ENABLED` is unset; adding them back requires a separate peer/version
+  compatibility review.
 - `rollback-hetzner.sh` — Health-gated application rollback
 - `list-releases-hetzner.sh` — Show the active and retained releases
 
