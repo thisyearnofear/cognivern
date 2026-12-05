@@ -86,7 +86,7 @@ const DEFAULT_SPEND_CAP_USD = 0.25;
 /** UTF-8 byte ceiling on one governed request's messages JSON — a size
  *  bound, not a token or USD cap. */
 const DEFAULT_MAX_GOVERNED_INPUT_BYTES = 16384;
-const SPEND_GUARD = { maxScreeningCostUsd: 0.02, maxTotalCostUsd: 0.03 };
+const SPEND_GUARD = { maxScreeningCostUsd: 0.01, maxTotalCostUsd: 0.02 };
 
 type JsonObject = Record<string, unknown>;
 type Decision = 'proceed' | 'hold' | 'reject';
@@ -421,6 +421,18 @@ export class SpendTracker {
     this.spent = next;
     return true;
   }
+
+  /**
+   * Reconcile one reservation after a response reports its actual cost. A
+   * missing cost is deliberately not released: the payment outcome is then
+   * uncertain and must remain fully reserved. Costs above the guard ceiling
+   * increase the reservation so the cap accounting stays conservative.
+   */
+  reconcileCost(actualCostUsd: number | null | undefined): void {
+    if (typeof actualCostUsd !== 'number' || !Number.isFinite(actualCostUsd) || actualCostUsd < 0) return;
+    const delta = actualCostUsd - SPEND_GUARD.maxTotalCostUsd;
+    this.spent = Math.max(0, Math.round((this.spent + delta) * 10000) / 10000);
+  }
 }
 
 function envPrefix(label: string): string {
@@ -676,6 +688,7 @@ async function runEvidencePhase(params: {
       error: error instanceof Error ? error.message : String(error),
     };
   }
+  spend.reconcileCost(step1.costUsd);
   evidence.steps.push(step1);
   evidence.specialistSpendUsd += step1.costUsd ?? 0;
   if (step1.reviewRequired || step1.status === 'held') {
@@ -715,6 +728,7 @@ async function runEvidencePhase(params: {
         error: error instanceof Error ? error.message : String(error),
       };
     }
+    spend.reconcileCost(step2.costUsd);
     evidence.steps.push(step2);
     evidence.specialistSpendUsd += step2.costUsd ?? 0;
     if (step2.reviewRequired || step2.status === 'held') {

@@ -675,16 +675,16 @@ describe('modelConfigsFromEnv', () => {
 });
 
 describe('SpendTracker', () => {
-  it('0.04 permits exactly one reservation', () => {
-    const spend = new SpendTracker(0.04);
+  it('0.03 permits exactly one reservation', () => {
+    const spend = new SpendTracker(0.03);
     expect([spend.tryReserve(), spend.tryReserve()]).toEqual([true, false]);
-    expect(spend.spent).toBe(0.03);
+    expect(spend.spent).toBe(0.02);
   });
 
-  it('0.06 permits precisely two reservations', () => {
-    const spend = new SpendTracker(0.06);
+  it('0.04 permits precisely two reservations', () => {
+    const spend = new SpendTracker(0.04);
     expect([spend.tryReserve(), spend.tryReserve(), spend.tryReserve()]).toEqual([true, true, false]);
-    expect(spend.spent).toBe(0.06);
+    expect(spend.spent).toBe(0.04);
   });
 
   it.each([NaN, Infinity, -Infinity, -1])('constructor rejects %s', (cap) => {
@@ -695,6 +695,28 @@ describe('SpendTracker', () => {
     const spend = new SpendTracker(0);
     expect(spend.tryReserve()).toBe(false);
     expect(spend.spent).toBe(0);
+  });
+
+  it('releases only the unused portion of a reported reservation cost', () => {
+    const spend = new SpendTracker(0.03);
+    expect(spend.tryReserve()).toBe(true);
+    spend.reconcileCost(0.01);
+    expect(spend.spent).toBe(0.01);
+    expect(spend.tryReserve()).toBe(true);
+    expect(spend.spent).toBe(0.03);
+    expect(spend.tryReserve()).toBe(false);
+  });
+
+  it('keeps uncertain costs fully reserved and accounts for over-guard costs', () => {
+    const uncertain = new SpendTracker(0.04);
+    uncertain.tryReserve();
+    uncertain.reconcileCost(null);
+    expect(uncertain.spent).toBe(0.02);
+
+    const overGuard = new SpendTracker(0.04);
+    overGuard.tryReserve();
+    overGuard.reconcileCost(0.04);
+    expect(overGuard.spent).toBe(0.04);
   });
 });
 
@@ -917,6 +939,23 @@ describe('stepEvidenceFrom → gateOutcome parent evidence', () => {
     expect(gateOutcome(evidence([cleanStep1(), s2], true))).toBeNull();
   });
 
+  it('accepts the current DataWire vendor-verify miner schema', () => {
+    const source = { available: true, match: false, age_seconds: 10, max_age_seconds: 86400 };
+    const dataWireVendor = {
+      legal_name: supplier.name,
+      entity_status: 'ACTIVE',
+      verified: true,
+      verdict: 'Verified',
+      review_required: false,
+      sanctions: { ...source, non_sdn: source },
+      confidence: 0.92,
+    };
+    const s2 = stepEvidenceFrom(compliantResponse(dataWireVendor), 2, 10, '4474', supplier.name);
+    expect(s2.parentPurchased).toBe(true);
+    expect(s2.parentRiskSignals).toEqual([]);
+    expect(gateOutcome(evidence([cleanStep1(), s2], true))).toBeNull();
+  });
+
 
   it('adds schema paths for unavailable or stale sources without payload values', () => {
     const locations = payloadRiskLocations({
@@ -1103,33 +1142,22 @@ describe('collector main boundaries', () => {
     entity_status: 'ACTIVE',
     found,
   });
-  const vendorPayload = () => ({
-    verdict: 'verified',
-    vendor: SUPPLIER_NAME,
-    vat_number: null,
-    valid: null,
-    registered_name: SUPPLIER_NAME,
-    registered_address: 'Werner-von-Siemens-Str. 1, München, DE-BY, 80333, DE',
-    checks: [
-      {
-        check: 'Legal-entity register (GLEIF)',
-        status: 'found',
-        detail: `${SUPPLIER_NAME}, status ACTIVE, LEI W38RGI023J3WT1HWRP32`,
-      },
-      {
-        check: 'Sanctions (OFAC SDN, UN)',
-        status: 'no_match',
-        detail: 'No match in the OFAC SDN or UN consolidated lists.',
-      },
-    ],
-    flags: [],
-    not_checked: [],
-    outcome: 'ok',
-    confidence: 0.8,
-    as_of: '2026-11-28T00:00:00Z',
-    // Multibyte content makes the UTF-8 byte boundary a real measurement.
-    note: 'Zürich € München',
-  });
+  const vendorPayload = () => {
+    const clearSource = { available: true, match: false, age_seconds: 10, max_age_seconds: 86400 };
+    return {
+      verdict: 'Verified',
+      verified: true,
+      review_required: false,
+      legal_name: SUPPLIER_NAME,
+      entity_status: 'ACTIVE',
+      registration_status: 'ISSUED',
+      sanctions: { ...clearSource, non_sdn: clearSource },
+      confidence: 0.92,
+      as_of: '2026-11-28T00:00:00Z',
+      // Multibyte content makes the UTF-8 byte boundary a real measurement.
+      note: 'Zürich € München',
+    };
+  };
   const compliantJson = (payload: unknown, screeningMinerId: string) => ({
     data: {
       status: 'approved',

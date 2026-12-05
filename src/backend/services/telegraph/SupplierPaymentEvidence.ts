@@ -208,7 +208,7 @@ function vulnRankVendorEvidenceSufficient(payload: unknown, subjectName: unknown
  * Parent-step evidence sufficiency for the pinned supplier-diligence miners,
  * on top of the generic scanner. Conservative: a parent payload only
  * supports clearance when it positively identifies the subject AND reports
- * the expected verified outcome. For legacy miner `7396` that includes BOTH
+ * the expected verified outcome. For legacy miner `7396` / current DataWire miner `4474` that includes BOTH
  * SDN and non-SDN sources being available, non-matching, and within their
  * own maximum ages; for VulnRank miners `7310099`/`6161` it requires the stricter
  * check-row shape above. An absent or `null` source/check field is never
@@ -252,7 +252,7 @@ function addSufficiencyDiagnostics(
     return;
   }
 
-  if (minerId === '7396') {
+  if (['7396', '4474'].includes(minerId)) {
     if (normal(payload.legal_name) === '') reasons.add('incomplete_evidence_field:legal_name');
     else if (normal(subjectName) !== '' && normal(payload.legal_name) !== normal(subjectName)) {
       reasons.add('incomplete_evidence_check:legal_name_mismatch');
@@ -334,7 +334,7 @@ export function supplierParentRiskSignals(
   const sufficient =
     ['7393', '4471'].includes(minerId)
       ? identity && payload.found === true
-      : minerId === '7396'
+      : ['7396', '4474'].includes(minerId)
         ? identity &&
           payload.verified === true &&
           normal(payload.verdict) === 'verified' &&
