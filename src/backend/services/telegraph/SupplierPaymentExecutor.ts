@@ -92,7 +92,7 @@ interface StepLineage {
 export const ACTIVE_SUPPLIER_LINEAGE: StepLineage[] = [
   {
     step: 1,
-    screenMinerId: '6161',
+    screenMinerId: '5298',
     screenIntent: 'SANCTIONS_SCREENING_MATCH',
     screenParams: { name: '$name' },
     parentMinerId: '4471',
@@ -104,7 +104,7 @@ export const ACTIVE_SUPPLIER_LINEAGE: StepLineage[] = [
     screenMinerId: '4860',
     screenIntent: 'SANCTIONS_SCREENING_MATCH',
     screenParams: { name: '$name' },
-    parentMinerId: '6161',
+    parentMinerId: '4474',
     parentIntent: 'VENDOR_VERIFY',
     parentParams: { vendor: '$name' },
   },
@@ -144,7 +144,7 @@ export interface SupplierLineageProfile {
  * profile so screen/parent independence is evaluated as a coherent design.
  */
 export const SUPPLIER_LINEAGE_PROFILES: SupplierLineageProfile[] = [
-  { id: 'active-20261203', steps: ACTIVE_SUPPLIER_LINEAGE },
+  { id: 'active-20261205', steps: ACTIVE_SUPPLIER_LINEAGE },
   { id: 'legacy-202611', steps: LEGACY_SUPPLIER_LINEAGE },
 ];
 

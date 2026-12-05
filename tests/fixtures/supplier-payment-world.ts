@@ -42,7 +42,7 @@ export interface StepLineageDef {
 export const LINEAGE: StepLineageDef[] = [
   {
     step: 1,
-    screenMinerId: '6161',
+    screenMinerId: '5298',
     screenIntent: 'SANCTIONS_SCREENING_MATCH',
     screenParams: { name: '$name' },
     parentMinerId: '4471',
@@ -54,7 +54,7 @@ export const LINEAGE: StepLineageDef[] = [
     screenMinerId: '4860',
     screenIntent: 'SANCTIONS_SCREENING_MATCH',
     screenParams: { name: '$name' },
-    parentMinerId: '6161',
+    parentMinerId: '4474',
     parentIntent: 'VENDOR_VERIFY',
     parentParams: { vendor: '$name' },
   },
@@ -87,6 +87,18 @@ function defaultParentPayload(
   lin: StepLineageDef,
   supplier: Record<string, unknown>,
 ): Record<string, unknown> {
+  if (lin.parentMinerId === '4474') {
+    const source = { available: true, match: false, age_seconds: 10, max_age_seconds: 86400 };
+    return {
+      legal_name: supplier.name,
+      entity_status: 'ACTIVE',
+      verified: true,
+      verdict: 'Verified',
+      review_required: false,
+      sanctions: { ...source, non_sdn: source },
+      confidence: 0.92,
+    };
+  }
   if (lin.parentMinerId === '6161') {
     return {
       verdict: 'verified',
