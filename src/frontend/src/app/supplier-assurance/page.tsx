@@ -153,7 +153,7 @@ export default function SupplierAssurancePage() {
             </span>
           </Link>
           <nav className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" aria-label="Evidence navigation">
-            <Link href="/verify?report=supplier-diligence" className="px-2 py-1.5 transition-colors hover:text-foreground">
+            <Link href="/verify?report=supplier-diligence-open-models" className="px-2 py-1.5 transition-colors hover:text-foreground">
               Verify
             </Link>
             <Link href="/telegraph" className="px-2 py-1.5 transition-colors hover:text-foreground">
@@ -176,7 +176,7 @@ export default function SupplierAssurancePage() {
           <div>
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/[0.06] px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
               <Stamp className="h-3.5 w-3.5" aria-hidden />
-              Testnet evidence dossier · December 3, 2026
+              Testnet evidence dossier · December 5, 2026
             </div>
             <h1 className="max-w-3xl text-4xl font-bold leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl" style={heading}>
               Before an agent pays a supplier, prove the decision.
@@ -193,7 +193,7 @@ export default function SupplierAssurancePage() {
                 <ArrowUpRight className="h-4 w-4" aria-hidden />
               </a>
               <Link
-                href="/verify?report=supplier-diligence"
+                href="/verify?report=supplier-diligence-open-models"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted/60"
               >
                 Inspect verification replay
@@ -206,9 +206,9 @@ export default function SupplierAssurancePage() {
             <p className="text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground">Current proof state</p>
             <div className="mt-5 grid grid-cols-2 gap-3">
               {[
-                ["2", "fresh specialist purchases"],
-                ["$0.04", "testnet evidence cost"],
-                ["100%", "Siemens chain structural completeness"],
+                ["4", "fixed supplier cases"],
+                ["$0.08", "testnet specialist evidence"],
+                ["100%", "evidence-hash coverage"],
                 ["$0", "supplier payment executed"],
               ].map(([value, label]) => (
                 <div key={label} className="rounded-2xl border border-border bg-background/70 p-4">
@@ -230,10 +230,10 @@ export default function SupplierAssurancePage() {
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.24em] text-primary">Evidence exhibits</p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight" style={heading}>
-                Five ways the assurance boundary holds — including failure evidence.
+                Four ways the assurance boundary holds — including failure evidence.
               </h2>
             </div>
-            <Link href="/verify?report=supplier-diligence" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            <Link href="/verify?report=supplier-diligence-open-models" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
               Open interactive verification
               <ArrowUpRight className="h-4 w-4" aria-hidden />
             </Link>
@@ -377,14 +377,14 @@ export default function SupplierAssurancePage() {
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
               <Link
-                href="/verify?report=supplier-diligence"
+                href="/verify?report=supplier-diligence-open-models"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-background px-5 py-2.5 text-sm font-medium text-foreground transition-transform hover:-translate-y-0.5"
               >
                 Inspect verification
                 <FileSearch className="h-4 w-4" aria-hidden />
               </Link>
               <a
-                href="/evidence/diligence/siemens-fresh-evidence-chain-20261203.json"
+                href="/evidence/diligence/supplier-diligence-open-models.json"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-background/30 px-5 py-2.5 text-sm font-medium transition-colors hover:bg-background/10"
