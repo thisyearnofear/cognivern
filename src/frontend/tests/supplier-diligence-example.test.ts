@@ -68,20 +68,21 @@ const openModelsReport = parsePublicDiligenceReport(
 if (!openModelsReport) throw new Error("public supplier-diligence-open-models report must parse");
 
 describe("supplier-diligence open-models evidence", () => {
-  it("covers four canonical cases across qwen, gemini, and groq", () => {
+  it("covers four canonical cases across qwen and groq", () => {
     expect(openModelsReport.id).toBe("supplier-diligence-open-models");
     expect(openModelsReport.cases).toHaveLength(4);
-    expect(openModelsReport.models.map((m) => m.label)).toEqual(["qwen", "gemini", "groq"]);
+    expect(openModelsReport.models.map((m) => m.label)).toEqual(["qwen", "groq"]);
     expect(openModelsReport.models.every((m) => m.pricingConfigured)).toBe(true);
-    expect(openModelsReport.cases.every((c) => c.perModel.length === 3)).toBe(true);
+    expect(openModelsReport.cases.every((c) => c.perModel.length === 2)).toBe(true);
   });
 
   it("keeps cost, evidence, and fail-closed outcome accounting explicit", () => {
-    expect(openModelsReport.summary.run.specialistSpendUsd).toBeCloseTo(0.06);
-    expect(openModelsReport.summary.run.modelCostUsd).toBeCloseTo(0.00473625);
+    expect(openModelsReport.summary.run.specialistSpendUsd).toBeCloseTo(0.08);
+    expect(openModelsReport.summary.run.modelCostUsd).toBeCloseTo(0.013089675);
     expect(openModelsReport.summary.run.evidence?.evidenceHashCoverageRatio).toBe(1);
     expect(openModelsReport.summary.run.casesRejected).toBe(1);
-    expect(openModelsReport.summary.run.casesHeld).toBe(3);
+    expect(openModelsReport.summary.run.casesHeld).toBe(2);
+    expect(openModelsReport.summary.run.casesMixed).toBe(1);
     expect(openModelsReport.summary.run.casesProceeded).toBe(0);
   });
 });
