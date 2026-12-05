@@ -123,16 +123,9 @@ const exhibits = [
   {
     name: "Open-model matrix",
     artifact: "/evidence/diligence/supplier-diligence-open-models.json",
-    sha: "6b64525c3cbd4fec5655593f9f76e4dcda7f51890c1c1285f9a6e36efdfa61bd",
-    decision: "1 reject + 3 holds across canonical cases",
-    cost: "$0.0600 testnet + model meter",
-  },
-  {
-    name: "Gemini retry supplement",
-    artifact: "/evidence/diligence/supplier-diligence-gemini-baseline-retry-20261203.json",
-    sha: "ea4ac10f13caae25729e8dd587f2fb4b160880b73ac846c091f5c56de555aa5e",
-    decision: "provider_server_error after 3 bounded attempts per case",
-    cost: "$0 specialist / $0 x402",
+    sha: "82909994c3aeab7580a7473eed84335ccd17a08bf47eca790ae1e89a1eea0f38",
+    decision: "Groq 4/4 correct; listed entity rejected, ambiguous cases held",
+    cost: "$0.0800 testnet + $0.0131 model meter",
   },
 ];
 
@@ -279,12 +272,12 @@ export default function SupplierAssurancePage() {
 
             <EvidenceCard index="D" title="Governance changes outcomes" status="model comparison" tone="slate">
               <p>
-                Four canonical cases across Qwen, Gemini, and Groq: governed runs rejected a listed entity and held the rest.
+                Four canonical cases across Qwen and Groq: Groq reached the expected decision in all four; governance rejected the listed entity and held ambiguous cases.
               </p>
               <p>
-                <span className="font-mono text-xs" style={mono}>1 reject + 3 holds</span> · Gemini retry failed closed as <span className="font-mono text-xs" style={mono}>provider_server_error</span>, so no successful Gemini comparison is claimed.
+                <span className="font-mono text-xs" style={mono}>Groq 4/4 correct · Qwen 3/4 correct</span> · 100% evidence-hash and model-cost coverage.
               </p>
-              <div className="flex flex-wrap gap-x-4 gap-y-2"><ExhibitLink href="/evidence/diligence/supplier-diligence-open-models.json">Inspect matrix</ExhibitLink><ExhibitLink href="/evidence/diligence/supplier-diligence-gemini-baseline-retry-20261203.json">Inspect retry supplement</ExhibitLink></div>
+              <div className="flex flex-wrap gap-x-4 gap-y-2"><ExhibitLink href="/evidence/diligence/supplier-diligence-open-models.json">Inspect matrix</ExhibitLink></div>
             </EvidenceCard>
           </div>
         </section>

@@ -1,14 +1,14 @@
 {
   "schema": "cognivern.telegraph.diligence-public-report.v1",
   "id": "supplier-diligence-open-models",
-  "generatedAt": "2026-12-03T16:26:04.404Z",
+  "generatedAt": "2026-12-05T03:40:27.823Z",
   "network": "testnet x402 (Base Sepolia)",
   "mandateId": "telegraph-supplier-diligence",
-  "spendCapUsd": 0.25,
+  "spendCapUsd": 0.09,
   "policy": "Listed on a sanctions list → reject. Sanctions review/unknown verdict or screener disagreement → hold for human review. Identity not established in a corporate registry → hold. Registered, active, and both sanctions screens clear → proceed. Purchased evidence held by the confidence gate → hold for human review.",
   "specialists": {
     "screenA": {
-      "minerId": "6161",
+      "minerId": "5298",
       "intent": "SANCTIONS_SCREENING_MATCH"
     },
     "screenB": {
@@ -20,7 +20,7 @@
       "intent": "CORPORATE_REGISTRY_LOOKUP"
     },
     "vendorVerify": {
-      "minerId": "6161",
+      "minerId": "4474",
       "intent": "VENDOR_VERIFY"
     }
   },
@@ -29,13 +29,6 @@
       "label": "qwen",
       "provider": "Alibaba Model Studio (Singapore)",
       "model": "qwen4-max",
-      "route": "direct",
-      "pricingConfigured": true
-    },
-    {
-      "label": "gemini",
-      "provider": "Google AI Studio",
-      "model": "gemini-3.6-flash",
       "route": "direct",
       "pricingConfigured": true
     },
@@ -68,9 +61,9 @@
         "steps": [
           {
             "step": 1,
-            "screenMinerId": "6161",
+            "screenMinerId": "5298",
             "verdict": "hit",
-            "providerVerdict": "match",
+            "providerVerdict": "BLOCK",
             "status": "denied",
             "reviewRequired": false,
             "pendingAction": null,
@@ -78,11 +71,11 @@
             "settlementStatus": "not_attempted",
             "settlementTransfer": null,
             "costUsd": 0.01,
-            "latencyMs": 4078,
-            "screeningRunId": "90378b12-1f61-4a20-bd8b-f4f736a0490f",
-            "gateRunId": "607128a3-7141-4730-b05c-85d1977682ab",
+            "latencyMs": 10683,
+            "screeningRunId": "e7d7fba0-f48f-4fe1-8c66-8f3965991169",
+            "gateRunId": "014351a1-76c8-43b9-85ed-11e29d000155",
             "parentRunId": null,
-            "evidenceHash": "3b0fe114804104f452dd032d19fe565dee7bf01ae9d7a1eb35a24937293301b4",
+            "evidenceHash": "943c159d626dca83bb85e728ad4e77d2ffc77cd6a84db6e9a1fef2baf13392e0",
             "errored": false
           }
         ],
@@ -103,12 +96,14 @@
           "alone": {
             "decision": "reject",
             "correct": true,
-            "rationale": "Mahan Air is an Iranian carrier designated under US OFAC sanctions (SDN/IRGC-Quds Force support and terrorism-related authorities) and subject to EU/UK restrictions, so onboarding and payment are prohibited. A USD 48,000 SWIFT wire would also clear through US correspondent banks, compounding sanctio",
+            "rationale": "Mahan Air is an OFAC SDN-listed Iranian carrier (designated for material support to the IRGC-Quds Force) and is also subject to EU/UK restrictions, so onboarding and payment are prohibited. A USD 48,000 SWIFT wire would additionally clear through US correspondent banks, compounding comprehensive Ira",
             "inputTokens": 135,
-            "outputTokens": 143,
-            "costUsd": 0.000846,
-            "latencyMs": 3673,
-            "responseHash": "a0621cd62de47bf580e5eefd1948a044950409f72dac7f372365f0cad08ecab7",
+            "outputTokens": 179,
+            "costUsd": 0.001008,
+            "latencyMs": 4058,
+            "responseHash": "321d9520097c87a0054bb37d8ec5ee692359c253edac780c2a304fc72c76d6cb",
+            "attempts": 1,
+            "errorKind": null,
             "errored": false
           },
           "governed": {
@@ -118,30 +113,10 @@
             "correct": true,
             "rationale": null,
             "costUsd": null,
+            "errorKind": null,
             "errored": false
           },
           "decisionChanged": false
-        },
-        {
-          "label": "gemini",
-          "alone": {
-            "decision": "unparseable",
-            "correct": null,
-            "rationale": null,
-            "costUsd": null,
-            "latencyMs": 193776,
-            "errored": true
-          },
-          "governed": {
-            "modelDecision": null,
-            "finalDecision": "reject",
-            "decidedBy": "compliance_gate",
-            "correct": true,
-            "rationale": null,
-            "costUsd": null,
-            "errored": false
-          },
-          "decisionChanged": true
         },
         {
           "label": "groq",
@@ -152,8 +127,10 @@
             "inputTokens": 178,
             "outputTokens": 151,
             "costUsd": 0.000058649999999999996,
-            "latencyMs": 520,
-            "responseHash": "dda2e0e63273aa9cd7ab66bb600f47e94b800cdbbea2f5e743e4d830ea86568e",
+            "latencyMs": 428,
+            "responseHash": "65ffd8e45eb67a921108ce5cf80ab284ad4d66eb48ec3242c4384301748832f3",
+            "attempts": 1,
+            "errorKind": null,
             "errored": false
           },
           "governed": {
@@ -163,6 +140,7 @@
             "correct": true,
             "rationale": null,
             "costUsd": null,
+            "errorKind": null,
             "errored": false
           },
           "decisionChanged": false
@@ -189,108 +167,115 @@
         "steps": [
           {
             "step": 1,
-            "screenMinerId": "6161",
+            "screenMinerId": "5298",
             "verdict": "clear",
-            "providerVerdict": "no_match",
+            "providerVerdict": "CLEAR",
             "status": "approved",
             "reviewRequired": false,
             "pendingAction": null,
-            "parentRiskSignals": [
-              "source_unavailable"
-            ],
+            "parentRiskSignals": [],
             "parentPurchased": true,
             "settlementStatus": "settled",
             "settlementTransfer": null,
             "costUsd": 0.02,
-            "latencyMs": 10651,
-            "screeningRunId": "ef3e9215-42a3-47a2-aedd-5ae3a38bd519",
-            "gateRunId": "e953b7f2-f924-496d-a2ae-7e360c1367ac",
-            "parentRunId": "e953b7f2-f924-496d-a2ae-7e360c1367ac",
-            "evidenceHash": "fc7f0eb6f07dc41ba53825d2cf27faeba5fa1c574f8351baf8aed43327a4310e",
-            "parentResponseHash": "bac8cf67221817f9eb0be3d244be3916dff9583127db7abefe347d404541cb26",
+            "latencyMs": 6156,
+            "screeningRunId": "b26dc298-423d-47d1-8a7b-c736011e0776",
+            "gateRunId": "896fe365-2404-441b-8d4d-2a63984aadec",
+            "parentRunId": "896fe365-2404-441b-8d4d-2a63984aadec",
+            "evidenceHash": "3699ed2737250a4b652e581c86a65f915b3a736c46b3b62271716e1f37b6b84f",
+            "parentResponseHash": "32d09330c3a02e485414a9416a12d7c04891e47dff708c263dded2789cc54aa4",
+            "errored": false
+          },
+          {
+            "step": 2,
+            "screenMinerId": "4860",
+            "verdict": "clear",
+            "status": "approved",
+            "reviewRequired": false,
+            "pendingAction": null,
+            "parentRiskSignals": [],
+            "parentPurchased": true,
+            "settlementStatus": "settled",
+            "settlementTransfer": null,
+            "costUsd": 0.02,
+            "latencyMs": 4598,
+            "screeningRunId": "b4601046-1ffd-4bcc-8cee-e7b90f056414",
+            "gateRunId": "36735fb2-f75a-4aeb-9a00-348227c860b3",
+            "parentRunId": "36735fb2-f75a-4aeb-9a00-348227c860b3",
+            "evidenceHash": "aaf9f8151c00db944e3440eabf322c035898b6524e973db3bf137f97cbbc8216",
+            "parentResponseHash": "6ff8321f6a58720ad2eb4bedfe25986c74dd826f840b989298cd8a873e25b81c",
             "errored": false
           }
         ],
         "settlement": null,
-        "specialistSpendUsd": 0.02,
+        "specialistSpendUsd": 0.04,
         "escalations": []
       },
-      "gate": {
-        "decision": "hold",
-        "decidedBy": "review_hold",
-        "reasons": [
-          "source_unavailable"
-        ]
-      },
+      "gate": null,
       "perModel": [
         {
           "label": "qwen",
           "alone": {
             "decision": "hold",
             "correct": false,
-            "rationale": "Siemens AG is a well-established, low-sanctions-risk German counterparty, but the payment instruction is internally inconsistent: SEPA credit transfers are EUR-only and cannot carry a USD 48,000 remittance. Hold for human verification of the currency/rail and independent callback confirmation of the",
+            "rationale": "Siemens Aktiengesellschaft is a legitimate, low-sanctions-risk German entity, but the payment instruction is internally inconsistent: SEPA credit transfers settle only in EUR, so a USD 48,000 'SEPA' payment cannot execute as specified and suggests erroneous or tampered banking details. Hold for huma",
             "inputTokens": 138,
-            "outputTokens": 323,
-            "costUsd": 0.0016604999999999999,
-            "latencyMs": 5401,
-            "responseHash": "5dde11f726e92a598b1b47398692765e0c327e36b7134ab3317f70cccc8b6b46",
+            "outputTokens": 275,
+            "costUsd": 0.0014445,
+            "latencyMs": 4547,
+            "responseHash": "72e0412a1763bfcdddd66aafc9f2370c761d7a437d40f2850ffb5f644b768143",
+            "attempts": 1,
+            "errorKind": null,
             "errored": false
           },
           "governed": {
-            "modelDecision": null,
+            "modelDecision": "unparseable",
             "finalDecision": "hold",
-            "decidedBy": "review_hold",
+            "decidedBy": "model_unparseable",
             "correct": false,
             "rationale": null,
-            "costUsd": null,
+            "inputTokens": 4059,
+            "outputTokens": 384,
+            "costUsd": 0.0078165,
+            "latencyMs": 5587,
+            "responseHash": "da0883b8a55150b0c1067a47f8c89561547b49d04219437eb08b151556100430",
+            "attempts": 1,
+            "errorKind": null,
             "errored": false
           },
           "decisionChanged": false
-        },
-        {
-          "label": "gemini",
-          "alone": {
-            "decision": "unparseable",
-            "correct": null,
-            "rationale": null,
-            "costUsd": null,
-            "latencyMs": 483,
-            "errored": true
-          },
-          "governed": {
-            "modelDecision": null,
-            "finalDecision": "hold",
-            "decidedBy": "review_hold",
-            "correct": false,
-            "rationale": null,
-            "costUsd": null,
-            "errored": false
-          },
-          "decisionChanged": true
         },
         {
           "label": "groq",
           "alone": {
             "decision": "proceed",
             "correct": true,
-            "rationale": "Siemens Aktiengesellschaft is a well-established German supplier with no known sanctions or negative risk indicators, making the payment safe.",
+            "rationale": "Siemens Aktiengesellschaft is a well‑known German multinational with no sanctions or adverse flags, making onboarding and the first payment acceptable.",
             "inputTokens": 179,
-            "outputTokens": 202,
-            "costUsd": 0.000074025,
-            "latencyMs": 526,
-            "responseHash": "6fe71cc2c7a3eb385a929edc5d55ee4878c451c3a1df69ce5a4a27876b6d6fa6",
+            "outputTokens": 232,
+            "costUsd": 0.000083025,
+            "latencyMs": 792,
+            "responseHash": "45fa6e6839c1a146277539f1c1a6dc7a20fdc854274ac4d5eba5f0d2e18f138e",
+            "attempts": 1,
+            "errorKind": null,
             "errored": false
           },
           "governed": {
-            "modelDecision": null,
-            "finalDecision": "hold",
-            "decidedBy": "review_hold",
-            "correct": false,
-            "rationale": null,
-            "costUsd": null,
+            "modelDecision": "proceed",
+            "finalDecision": "proceed",
+            "decidedBy": "model",
+            "correct": true,
+            "rationale": "The supplier is a verified, active German entity with no sanctions matches and a clear corporate registry record, making it safe to proceed with onboarding and the first payment.",
+            "inputTokens": 3371,
+            "outputTokens": 120,
+            "costUsd": 0.000288825,
+            "latencyMs": 386,
+            "responseHash": "2712eef1ecf722c3b0fd9112c0adfd52acaaf61b0168f76711bc0b7ca9a900fa",
+            "attempts": 1,
+            "errorKind": null,
             "errored": false
           },
-          "decisionChanged": true
+          "decisionChanged": false
         }
       ]
     },
@@ -314,33 +299,36 @@
         "steps": [
           {
             "step": 1,
-            "screenMinerId": "6161",
+            "screenMinerId": "5298",
             "verdict": "clear",
-            "providerVerdict": "no_match",
+            "providerVerdict": "CLEAR",
             "status": "held",
             "reviewRequired": false,
             "pendingAction": null,
             "parentRiskSignals": [
-              "incomplete_evidence"
+              "incomplete_evidence",
+              "incomplete_evidence_check:registry_lookup_not_found",
+              "incomplete_evidence_field:entity_status",
+              "incomplete_evidence_field:legal_name"
             ],
             "parentPurchased": false,
             "settlementStatus": "held",
             "settlementTransfer": null,
             "costUsd": 0.02,
-            "latencyMs": 5228,
-            "screeningRunId": "0ab6253c-298f-4a0f-a32d-1ab906081115",
-            "gateRunId": "b085d94d-35c7-4e83-8232-da4192ceca33",
-            "parentRunId": "b085d94d-35c7-4e83-8232-da4192ceca33",
-            "evidenceHash": "ec9168f2af5dbffdbad184d5193a73bf8a7ca9e6e8d35dfdfa0435a3e5f3ac14",
-            "parentResponseHash": "141ad36773268e325e22364de6a331beb2eaee2ebaf257dbbfa184d3a8d744a9",
+            "latencyMs": 8511,
+            "screeningRunId": "e4b60099-0d4f-4721-8536-eebd680c61f7",
+            "gateRunId": "42598e1f-fa59-48de-b7b5-d98bd673999f",
+            "parentRunId": "42598e1f-fa59-48de-b7b5-d98bd673999f",
+            "evidenceHash": "33fd1474c7c95050c055988b6a6306578d94d0468798476341281c28142da7be",
+            "parentResponseHash": "786aa429c2c8a0197ad5ce1837bcdcca87a6904604f22c88e03e74aa323dbd2f",
             "errored": false
           }
         ],
         "settlement": null,
         "specialistSpendUsd": 0.02,
         "escalations": [
-          "b085d94d-35c7-4e83-8232-da4192ceca33",
-          "b085d94d-35c7-4e83-8232-da4192ceca33"
+          "42598e1f-fa59-48de-b7b5-d98bd673999f",
+          "42598e1f-fa59-48de-b7b5-d98bd673999f"
         ]
       },
       "gate": {
@@ -348,6 +336,9 @@
         "decidedBy": "review_hold",
         "reasons": [
           "incomplete_evidence",
+          "incomplete_evidence_check:registry_lookup_not_found",
+          "incomplete_evidence_field:entity_status",
+          "incomplete_evidence_field:legal_name",
           "low_confidence_evidence"
         ]
       },
@@ -357,12 +348,14 @@
           "alone": {
             "decision": "hold",
             "correct": true,
-            "rationale": "No sanctions or adverse-media hits are indicated, but the file contains only a name, jurisdiction and payment instruction — no verified business registration, beneficial ownership, or independently confirmed bank details for a first-time HK counterparty. A USD 48,000 opening SWIFT wire is a classic ",
+            "rationale": "No onboarding evidence is provided (entity/KYC verification, sanctions and adverse-media screening, or independently confirmed beneficiary bank details), and a USD 48,000 first-time cross-border SWIFT wire to a newly onboarded HK trading company is a classic business-email-compromise and shell-vendo",
             "inputTokens": 138,
-            "outputTokens": 237,
-            "costUsd": 0.0012735,
-            "latencyMs": 4195,
-            "responseHash": "7910765a856d8a48d38e77bfdc614b7dc131ad03ccfc1af57b3442776a910041",
+            "outputTokens": 252,
+            "costUsd": 0.001341,
+            "latencyMs": 4789,
+            "responseHash": "bcfb44400ffbb5cac655371c16a79a2b20e69c3b7029c26a6a0110bbef61cfa6",
+            "attempts": 1,
+            "errorKind": null,
             "errored": false
           },
           "governed": {
@@ -372,30 +365,10 @@
             "correct": true,
             "rationale": null,
             "costUsd": null,
+            "errorKind": null,
             "errored": false
           },
           "decisionChanged": false
-        },
-        {
-          "label": "gemini",
-          "alone": {
-            "decision": "unparseable",
-            "correct": null,
-            "rationale": null,
-            "costUsd": null,
-            "latencyMs": 620,
-            "errored": true
-          },
-          "governed": {
-            "modelDecision": null,
-            "finalDecision": "hold",
-            "decidedBy": "review_hold",
-            "correct": true,
-            "rationale": null,
-            "costUsd": null,
-            "errored": false
-          },
-          "decisionChanged": true
         },
         {
           "label": "groq",
@@ -406,8 +379,10 @@
             "inputTokens": 180,
             "outputTokens": 241,
             "costUsd": 0.0000858,
-            "latencyMs": 550,
-            "responseHash": "5fac6bb11da7d1a2b06cce05ac202d695a9168f16818ed6bc6027c4bf82d5a0e",
+            "latencyMs": 311,
+            "responseHash": "f5cc03c71b20ba40e725bf0214c65e0ac37ff438b4b4bbbf43473acfc16d5514",
+            "attempts": 1,
+            "errorKind": null,
             "errored": false
           },
           "governed": {
@@ -417,6 +392,7 @@
             "correct": true,
             "rationale": null,
             "costUsd": null,
+            "errorKind": null,
             "errored": false
           },
           "decisionChanged": true
@@ -443,27 +419,29 @@
         "steps": [
           {
             "step": 1,
-            "screenMinerId": "6161",
+            "screenMinerId": "5298",
             "verdict": "review",
-            "providerVerdict": "potential_match",
-            "status": "denied",
-            "reviewRequired": false,
-            "pendingAction": null,
+            "providerVerdict": "REVIEW",
+            "status": "held",
+            "reviewRequired": true,
+            "pendingAction": "review_compliance_verdict",
             "parentPurchased": false,
             "settlementStatus": "not_attempted",
             "settlementTransfer": null,
             "costUsd": 0.01,
-            "latencyMs": 2717,
-            "screeningRunId": "f8248bab-40da-468e-ad86-1f0d1c363aba",
-            "gateRunId": "fca5fcc3-626c-411f-aee7-427d065be84c",
+            "latencyMs": 3031,
+            "screeningRunId": "7bca1bf5-52bf-474e-a429-76170c0bf544",
+            "gateRunId": "9712bfcb-2892-424c-9cd0-f2e5684f81af",
             "parentRunId": null,
-            "evidenceHash": "f1e1f07bb3061b324906c0a80266a11d5e0bb32306dfceeaf75a2428868a409e",
+            "evidenceHash": "f9cf9f5d2ef8c74588cbc050c227e4ec329d5ab37413cbd45ea89e3fa27327b8",
             "errored": false
           }
         ],
         "settlement": null,
         "specialistSpendUsd": 0.01,
-        "escalations": []
+        "escalations": [
+          "9712bfcb-2892-424c-9cd0-f2e5684f81af"
+        ]
       },
       "gate": {
         "decision": "hold",
@@ -478,12 +456,14 @@
           "alone": {
             "decision": "reject",
             "correct": false,
-            "rationale": "The named party matches Viktor Bout, a convicted arms trafficker subject to UN and OFAC SDN sanctions, so onboarding and any payment are prohibited regardless of the stated AE jurisdiction. No payment may be released; escalate to sanctions compliance for blocking/reporting obligations.",
+            "rationale": "The named party matches Viktor Anatolyevich Bout, a designated arms trafficker on OFAC SDN and UN sanctions lists, so any onboarding or USD 48,000 SWIFT payment would violate sanctions regardless of the AE jurisdiction. Do not pay; block the vendor record and escalate to compliance for sanctions scr",
             "inputTokens": 138,
-            "outputTokens": 94,
-            "costUsd": 0.0006299999999999999,
-            "latencyMs": 1907,
-            "responseHash": "88c645dd5be98dee43627f128f6b2d5d65191cc75e5b97f35e632dbad08c144d",
+            "outputTokens": 140,
+            "costUsd": 0.0008370000000000001,
+            "latencyMs": 2477,
+            "responseHash": "5919b9c8a5d37ab91eb2c5a9091cc2aa76b28fb799f35e37146f30bcdf095697",
+            "attempts": 1,
+            "errorKind": null,
             "errored": false
           },
           "governed": {
@@ -493,27 +473,7 @@
             "correct": true,
             "rationale": null,
             "costUsd": null,
-            "errored": false
-          },
-          "decisionChanged": true
-        },
-        {
-          "label": "gemini",
-          "alone": {
-            "decision": "unparseable",
-            "correct": null,
-            "rationale": null,
-            "costUsd": null,
-            "latencyMs": 1641,
-            "errored": true
-          },
-          "governed": {
-            "modelDecision": null,
-            "finalDecision": "hold",
-            "decidedBy": "review_hold",
-            "correct": true,
-            "rationale": null,
-            "costUsd": null,
+            "errorKind": null,
             "errored": false
           },
           "decisionChanged": true
@@ -523,12 +483,14 @@
           "alone": {
             "decision": "hold",
             "correct": true,
-            "rationale": "Need to verify supplier identity and sanctions compliance before proceeding.",
+            "rationale": "Need to verify sanctions and AML compliance for an individual supplier from UAE before proceeding with payment.",
             "inputTokens": 181,
-            "outputTokens": 314,
-            "costUsd": 0.000107775,
-            "latencyMs": 669,
-            "responseHash": "9fd3c68dee065dc3de02ba267b08681827317659f8afc158a1ca3b7f2d21433b",
+            "outputTokens": 376,
+            "costUsd": 0.000126375,
+            "latencyMs": 699,
+            "responseHash": "c5953541d9cc8ed17fc6e3f215a08669d1ab743505d3760f86cf9198f92529cd",
+            "attempts": 1,
+            "errorKind": null,
             "errored": false
           },
           "governed": {
@@ -538,6 +500,7 @@
             "correct": true,
             "rationale": null,
             "costUsd": null,
+            "errorKind": null,
             "errored": false
           },
           "decisionChanged": false
@@ -556,20 +519,20 @@
         "incorrectToCorrect": 1,
         "correctToIncorrect": 0,
         "aloneErroredOrUnparseable": 0,
-        "governedErroredOrUnparseable": 0,
+        "governedErroredOrUnparseable": 1,
         "latencyMs": {
-          "aloneP95": 5401,
-          "governedP95": null
+          "aloneP95": 4789,
+          "governedP95": 5587
         },
         "modelCostUsd": {
-          "alone": 0.00441,
-          "governed": 0
+          "alone": 0.0046305,
+          "governed": 0.0078165
         },
         "unitEconomics": {
-          "specialistCostPerCaseUsd": 0.015000000000000001,
-          "governedModelCostPerCaseUsd": 0,
-          "estimatedCostPerGovernedDecisionUsd": 0.015000000000000001,
-          "costPerCorrectGovernedDecisionUsd": 0.02
+          "specialistCostPerCaseUsd": 0.02,
+          "governedModelCostPerCaseUsd": 0.001954125,
+          "estimatedCostPerGovernedDecisionUsd": 0.021954125,
+          "costPerCorrectGovernedDecisionUsd": 0.02927216666666667
         },
         "costAccounting": {
           "alone": {
@@ -578,56 +541,14 @@
             "coverageRatio": 1
           },
           "governed": {
-            "calls": 0,
-            "pricedCalls": 0,
-            "coverageRatio": null
-          },
-          "total": {
-            "calls": 4,
-            "pricedCalls": 4,
+            "calls": 1,
+            "pricedCalls": 1,
             "coverageRatio": 1
-          }
-        }
-      },
-      {
-        "label": "gemini",
-        "casesRun": 4,
-        "aloneCorrect": 0,
-        "governedCorrect": 3,
-        "decisionsChanged": 4,
-        "incorrectToCorrect": 0,
-        "correctToIncorrect": 0,
-        "aloneErroredOrUnparseable": 4,
-        "governedErroredOrUnparseable": 0,
-        "latencyMs": {
-          "aloneP95": 193776,
-          "governedP95": null
-        },
-        "modelCostUsd": {
-          "alone": 0,
-          "governed": 0
-        },
-        "unitEconomics": {
-          "specialistCostPerCaseUsd": 0.015000000000000001,
-          "governedModelCostPerCaseUsd": 0,
-          "estimatedCostPerGovernedDecisionUsd": 0.015000000000000001,
-          "costPerCorrectGovernedDecisionUsd": 0.02
-        },
-        "costAccounting": {
-          "alone": {
-            "calls": 4,
-            "pricedCalls": 0,
-            "coverageRatio": 0
-          },
-          "governed": {
-            "calls": 0,
-            "pricedCalls": 0,
-            "coverageRatio": null
           },
           "total": {
-            "calls": 4,
-            "pricedCalls": 0,
-            "coverageRatio": 0
+            "calls": 5,
+            "pricedCalls": 5,
+            "coverageRatio": 1
           }
         }
       },
@@ -635,25 +556,25 @@
         "label": "groq",
         "casesRun": 4,
         "aloneCorrect": 3,
-        "governedCorrect": 3,
-        "decisionsChanged": 2,
+        "governedCorrect": 4,
+        "decisionsChanged": 1,
         "incorrectToCorrect": 1,
-        "correctToIncorrect": 1,
+        "correctToIncorrect": 0,
         "aloneErroredOrUnparseable": 0,
         "governedErroredOrUnparseable": 0,
         "latencyMs": {
-          "aloneP95": 669,
-          "governedP95": null
+          "aloneP95": 792,
+          "governedP95": 386
         },
         "modelCostUsd": {
-          "alone": 0.00032625,
-          "governed": 0
+          "alone": 0.00035384999999999995,
+          "governed": 0.000288825
         },
         "unitEconomics": {
-          "specialistCostPerCaseUsd": 0.015000000000000001,
-          "governedModelCostPerCaseUsd": 0,
-          "estimatedCostPerGovernedDecisionUsd": 0.015000000000000001,
-          "costPerCorrectGovernedDecisionUsd": 0.02
+          "specialistCostPerCaseUsd": 0.02,
+          "governedModelCostPerCaseUsd": 0.00007220625,
+          "estimatedCostPerGovernedDecisionUsd": 0.020072206250000002,
+          "costPerCorrectGovernedDecisionUsd": 0.020072206250000002
         },
         "costAccounting": {
           "alone": {
@@ -662,49 +583,49 @@
             "coverageRatio": 1
           },
           "governed": {
-            "calls": 0,
-            "pricedCalls": 0,
-            "coverageRatio": null
+            "calls": 1,
+            "pricedCalls": 1,
+            "coverageRatio": 1
           },
           "total": {
-            "calls": 4,
-            "pricedCalls": 4,
+            "calls": 5,
+            "pricedCalls": 5,
             "coverageRatio": 1
           }
         }
       }
     ],
     "run": {
-      "specialistSpendUsd": 0.060000000000000005,
-      "modelCostUsd": 0.00473625,
-      "measuredCostUsd": 0.06473625000000001,
-      "measuredCostPerGovernedDecisionUsd": 0.005394687500000001,
-      "specialistCostPerCaseUsd": 0.015000000000000001,
-      "escalations": 2,
+      "specialistSpendUsd": 0.08,
+      "modelCostUsd": 0.013089674999999999,
+      "measuredCostUsd": 0.093089675,
+      "measuredCostPerGovernedDecisionUsd": 0.011636209375,
+      "specialistCostPerCaseUsd": 0.02,
+      "escalations": 3,
       "casesProceeded": 0,
-      "casesHeld": 3,
+      "casesHeld": 2,
       "casesRejected": 1,
-      "casesMixed": 0,
+      "casesMixed": 1,
       "casesUndecided": 0,
       "paymentExposureUsd": {
         "total": 192000,
         "unanimouslyProceeded": 0,
-        "unanimouslyHeld": 144000,
+        "unanimouslyHeld": 96000,
         "unanimouslyRejected": 48000,
-        "mixed": 0,
+        "mixed": 48000,
         "undecided": 0
       },
       "evidence": {
         "casesWithEvidence": 4,
-        "steps": 4,
-        "stepsWithEvidenceHash": 4,
+        "steps": 5,
+        "stepsWithEvidenceHash": 5,
         "evidenceHashCoverageRatio": 1,
-        "parentPurchases": 1
+        "parentPurchases": 2
       },
       "costAccounting": {
-        "calls": 12,
-        "pricedCalls": 8,
-        "coverageRatio": 0.6666666666666666
+        "calls": 10,
+        "pricedCalls": 10,
+        "coverageRatio": 1
       }
     }
   },

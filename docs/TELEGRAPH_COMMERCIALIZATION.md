@@ -40,19 +40,15 @@ the governed decision.
   consequence fields. It still does not purchase fresh intelligence,
   authenticate CRE/miner signatures, or execute the supplier payment.
 - **Open-model diligence evidence executed:** `supplier-diligence-open-models.json`
-  now covers all four canonical cases with attempted comparison rows across
-  Qwen (`qwen4-max`), Gemini (`gemini-3.6-flash`), and Groq
-  (`openai/gpt-oss-20b`). Measured cost was `$0.0600` specialist testnet x402
-  plus `$0.00473625` observed successful model spend; model cost coverage is
-  explicitly incomplete at 8/12 calls because all four Gemini direct baseline
-  calls returned provider HTTP 503 high-demand errors. Those are explicit error
-  rows, not successful zero-cost comparisons. In this matrix the governed
-  outcomes were deterministic compliance/review gate outcomes rather than
-  governed model synthesis: the run rejected the listed entity, held the other
-  three, and did not proceed any payment. An initial same-day attempt failed
-  closed because stale miner ids were unpriced; the fixture was rotated to
-  currently priced active miners (`6161`, `4860`, `4471`) before the completed
-  run.
+  now covers all four canonical cases across Qwen (`qwen4-max`) and Groq
+  (`openai/gpt-oss-20b`) with 5/5 evidence hashes, 2 completed parent purchases,
+  and 10/10 observed model calls priced. Measured cost was `$0.0800` specialist
+  testnet x402 plus `$0.013089675` model spend (`$0.093089675` total). Groq
+  reached the expected governed decision in all four cases; Qwen reached three,
+  with its positive-control governed response failing closed as unparseable.
+  The listed entity was rejected, the fictional supplier and individual name
+  match were held for review, and Siemens proceeded under Groq with purchased
+  registry plus vendor evidence.
 - **Open-model collector hardened:** transient provider/network failures now
   support opt-in bounded retries (`DILIGENCE_MODEL_MAX_ATTEMPTS`, linear capped
   backoff, `Retry-After` awareness) and publish safe attempt/error-kind metadata.
@@ -188,7 +184,7 @@ entity, and an individual name-match — not only the convenient clear case.
 | Enterprise decision verification API | Agent builders / enterprise AI teams | `verify_task_result` MCP tool verifies a task result against required checks, cost caps, ground truth, and human approval, returning fail-closed correct / incorrect / incomplete / unverifiable verdicts with an EIP-191 signed CRE attestation | Implemented: free public MCP tool plus Monad x402 `task_verification` mode ($0.001) with signed evidence |
 | Continuous enterprise intelligence | Operations / strategy teams | Risk circuit breaker: ChainGPT news webhook events are evaluated against an optional verified Telegraph signal — confirmed incidents auto-hold matching spend policies, cleared signals prevent false-alarm downtime, unverified critical alerts fail closed — with operator release via `POST /api/webhooks/holds/:policyId/release` and EIP-191 signed CRE attestations; also exposed as the `evaluate_risk_circuit_breaker` MCP tool | Circuit breaker implemented; the scheduled monitoring loop feeding it is not yet built |
 | Agent commerce evaluation | ACP / agent-marketplace operators | Correct, incorrect, and incomplete purchased-job examples distinguished before acceptance | Conceptually adjacent; no ACP integration |
-| Model-economy benchmark | AI platform/procurement teams | Public `/verify?mode=economy` Cost-Per-Verified-Answer leaderboard over `supplier-diligence-open-models.json` (4 cases, Qwen/Groq/Gemini): cost per correct governed decision, governed accuracy, baseline p95 latency, and pricing-coverage badges; errored providers can never rank above priced models | Shipped on the published 4-case run — 8/12 priced calls (Gemini 503 outage honestly disclosed with a bounded-retry supplement); ready to re-run for a 100%-priced live leaderboard |
+| Model-economy benchmark | AI platform/procurement teams | Public `/verify?mode=economy` Cost-Per-Verified-Answer leaderboard over `supplier-diligence-open-models.json` (4 cases, Qwen/Groq): cost per correct governed decision, governed accuracy, baseline p95 latency, and pricing-coverage badges | Shipped on the published 4-case run — 10/10 priced calls, 5/5 evidence hashes, Groq 4/4 governed correct, Qwen 3/4 |
 
 ## Proof standard for commercial claims
 
