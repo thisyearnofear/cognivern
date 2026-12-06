@@ -33,7 +33,7 @@ not replace completing the official submission form before the deadline.
 A machine-readable final evidence index is now published at
 [`../src/frontend/public/evidence/telegraph-s2-final-manifest.json`](../src/frontend/public/evidence/telegraph-s2-final-manifest.json)
 (served as `/evidence/telegraph-s2-final-manifest.json`), SHA-256
-`ac20ebaf6a50517d7f1ddbdbe5b836ddf7baae9416b9f426dd6346ab4caaf5f4`. It maps the
+`568cd6ea6acd5974a07f79ac540effe01bef25a1d431eadb786662824137a752`. It maps the
 commercial use-case coverage, public evidence artifacts, trust boundaries, and
 explicit non-claims for judges.
 
@@ -772,4 +772,4 @@ Showcase gates are now satisfied for the hackathon evidence chain: a cluster-lab
 - [x] Early Anjoman submission confirmed — `57548219-d7dd-4e58-a2f4-48dc89013485` at `2026-11-29T12:23:49.295Z`
 - [x] Public Apps listing updated — saved and currently `In review`
 - [x] Official final Season II submission checked/completed — sent as `Cognivern` / Track 3 Apps on 2026-12-06 before the December 8 08:00 UTC deadline
-- [x] Final evidence manifest published — `/evidence/telegraph-s2-final-manifest.json`, SHA-256 `ac20ebaf6a50517d7f1ddbdbe5b836ddf7baae9416b9f426dd6346ab4caaf5f4`
+- [x] Final evidence manifest published — `/evidence/telegraph-s2-final-manifest.json`, SHA-256 `568cd6ea6acd5974a07f79ac540effe01bef25a1d431eadb786662824137a752`

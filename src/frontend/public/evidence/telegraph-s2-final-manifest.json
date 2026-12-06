@@ -1,6 +1,6 @@
 {
   "schema": "cognivern.telegraph-s2-final-evidence-manifest.v1",
-  "generatedAt": "2026-12-03T23:49:30Z",
+  "generatedAt": "2026-12-06T14:15:00Z",
   "program": {
     "name": "Telegraph Protocol Season II",
     "track": "Apps & Agents",
@@ -13,7 +13,7 @@
       "opens": "2026-12-04T08:00:00Z",
       "closes": "2026-12-08T08:00:00Z"
     },
-    "submissionStatus": "early Anjoman submission/listing exists as 57548219-d7dd-4e58-a2f4-48dc89013485, but the final official submission must be checked and completed in the announced window"
+    "submissionStatus": "official final Season II submission sent as Cognivern / Track 3 Apps on 2026-12-06; early listing id 57548219-d7dd-4e58-a2f4-48dc89013485 remains historical"
   },
   "commercialUseCaseCoverage": [
     {
@@ -48,8 +48,8 @@
         {
           "kind": "open_model_supplier_diligence_report",
           "path": "/evidence/diligence/supplier-diligence-open-models.json",
-          "sha256": "6b64525c3cbd4fec5655593f9f76e4dcda7f51890c1c1285f9a6e36efdfa61bd",
-          "notes": "qwen4-max plus Gemini and Groq comparison rows; 4 canonical cases; cost and evidence coverage disclosed"
+          "sha256": "82909994c3aeab7580a7473eed84335ccd17a08bf47eca790ae1e89a1eea0f38",
+          "notes": "qwen4-max plus Groq openai/gpt-oss-20b comparison rows; 4 canonical cases; cost and evidence coverage disclosed; Gemini remains only a bounded provider-error supplement"
         },
         {
           "kind": "gemini_baseline_retry_supplement",
@@ -60,8 +60,8 @@
       ],
       "limitations": [
         "not a claim of Alibaba adoption or partnership",
-        "Gemini comparison rows remained provider-error rows in both the original matrix and the bounded baseline-only retry supplement; no successful Gemini comparison is claimed",
-        "the open-model matrix governed outcomes were deterministic compliance/review gate outcomes, not governed model synthesis",
+        "Gemini baseline retry rows remained provider-error rows; no successful Gemini comparison is claimed",
+        "the final open-model matrix uses Qwen and Groq; governed outcomes combine model decisions with deterministic compliance/review gates, so gate-decided rows are not claimed as pure model synthesis",
         "testnet specialist evidence"
       ]
     },
