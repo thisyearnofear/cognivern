@@ -122,8 +122,8 @@ routes and artifacts accessible through judging. The `/telegraph` page also rend
 | Independent benchmark                    | `tooling/scripts/agents/telegraph-benchmark.ts` — paid production fixture run: 3/3 pass, `$0.03` measured spend, two paid calls, 5,083ms average latency, 100% hit precision/recall, no review/unknown responses; all three gate runs expose authenticated evidence bundles |
 | Anjoman delegated screening → award gate | `POST /api/vendor/sealed-bid/rounds/:id/screen-bidders` — one governed Anjoman task per bidder → `sealed_bid.vendor_screened` events on the round's hash-signed timeline → `/reveal` with `requireScreened` refuses to award an unscreened or hit vendor (403 + verdict map). Code + 27 tests landed; production API key configured/reachable; governed smoke tasks reached Anjoman and held fail-safe, while two $0.50-capped paid tasks hit provider 504s ($0.03 provider-reported unbilled) — paid specialist delegation still unproven |
 | Judge re-runnability                     | `tooling/scripts/agents/telegraph-demo.ts` — dependency-free CLI over the live API (`ledger`, `evidence`, `compliant-call`, `anjoman-task`, `verify-sample`, `report`, `screen-round`, `reveal`)                                                                                                                                                                             |
-| Demo video | Rebuilt unlisted YouTube demo: <https://youtu.be/rGnSpgInzsw> (1:23, 1080p). It presents the corrected supplier-diligence/payment-control narrative with live verification-report footage and payment rehearsal proof; final artifact SHA-256 `e3e9e12dc9f93cde3b740a58b3be4c34ed558579d1646f9a8ee4f56750652ace` |
-| Anjoman submission | Confirmed server-side as `Cognivern` / Track 3 Apps, submission id `57548219-d7dd-4e58-a2f4-48dc89013485`, created `2026-11-29T12:23:49.295Z`; repository, reviewer, demo, live links, missions, and long-form fields were read back exactly |
+| Demo video | Final public cinematic master: <https://www.youtube.com/watch?v=uYV_2tRs4Z8> (1:49, 1080p). It presents the Season II “moment before money moves” narrative with cinematic industry plates, disclosed synthetic narration/presenter material, and real supplier-diligence, model-economy, and evaluator footage. |
+| Anjoman submission | Official final Season II submission sent as `Cognivern` / Track 3 Apps on 2026-12-06; repository, reviewer, demo, live links, missions, and long-form fields were read back in the edit view. Early listing id `57548219-d7dd-4e58-a2f4-48dc89013485` remains historical and does not replace the final submission |
 | Public Apps listing | Updated after submission with the final evidence narrative; saved successfully and currently `In review`, so it is temporarily off the public Apps page pending re-review |
 
 Workspace auth: a workspace JWT (`Authorization: Bearer`) or workspace API key
@@ -257,17 +257,27 @@ commercial payment.
 `supplier-diligence` report was corrected to the final policy-complete artifact
 (SHA-256 `8075fba1531433dfa00acbe562b39862b65427ca7692ee3930d50072f9c0d5fa`).
 The earlier multi-case iteration is preserved separately as
-`supplier-diligence-20261124`; the primary reviewer link now reflects the final
-one-case report in which qwen, gemini, and groq all proceed on exactly
-`$0.0400` of specialist evidence inside the `$0.06` cap.
+`supplier-diligence-20261124`; at that point the primary reviewer link reflected
+the final one-case report in which qwen, gemini, and groq all proceeded on
+exactly `$0.0400` of specialist evidence inside the `$0.06` cap.
 
-**Submission state.** The rebuilt final demo is unlisted at
-<https://youtu.be/rGnSpgInzsw>. The Anjoman submission was updated with the rebuilt demo and
-confirmed server-side as submission id `57548219-d7dd-4e58-a2f4-48dc89013485` with the
-repository, reviewer link, demo link, live link, missions, entry metadata, and
-long-form answers read back exactly. The required GitHub star check now
-passes. The separate public Apps listing has also been updated with the same
-final evidence narrative and saved; it is currently `In review`, so it is
+**Final open-model supplier matrix, December 5.** The primary reviewer link now
+serves the clean four-case Qwen/Groq matrix at
+`/evidence/diligence/supplier-diligence-open-models.json` (SHA-256
+`82909994c3aeab7580a7473eed84335ccd17a08bf47eca790ae1e89a1eea0f38`). That run
+used active miner lineage `5298`, `4860`, `4471`, and `4474`; recorded 5/5
+evidence steps with hashes and 10/10 model calls priced; spent `$0.0800` on
+specialist testnet evidence; and reached 4/4 expected governed outcomes for
+Groq and 3/4 for Qwen, with Qwen's Siemens positive-control failure disclosed
+as a fail-closed unparseable response rather than hidden.
+
+**Submission state.** The final cinematic demo is public at
+<https://www.youtube.com/watch?v=uYV_2tRs4Z8>. The official Anjoman final
+Season II submission was sent as `Cognivern` / Track 3 Apps on 2026-12-06 with
+the repository, reviewer link, demo link, live link, missions, entry metadata,
+and long-form answers read back in the edit view. The required GitHub star
+check passes. The separate public Apps listing has also been updated with the
+same final evidence narrative and saved; it is currently `In review`, so it is
 temporarily off the public Apps page pending re-review.
 
 **How to read the incident history below.** The failed interpreter,
@@ -745,7 +755,7 @@ Closed `QUINCY_PROMPT_LAB` follow-up (Nov 28): Praman Desk's audit-only endpoint
 
 Gate 1 is executable offline: `tooling/scripts/agents/supplier-payment-rehearsal.ts` verifies an Ed25519-signed `cognivern.supplier-payment-rehearsal.v1` envelope — the sole transaction request — against an operator-pinned public key and the internal report's canonical-JSON digest (fixed at 0.01 USDC on devnet). The diligence collector no longer constructs supplier settlements; the legacy `--settlement-payee` / `--settlement-amount-usd` flags are rejected before any network call, and historical reports remain readable — the Nov 24 report itself has no transfer signature. A Gate 2 executor (`src/backend/services/telegraph/SupplierPaymentExecutor.ts`) now satisfies authenticated server-side evidence and mandate-policy lineage, an independently pinned issuer plus envelope freshness, and atomic consume/replay with a single debit — verified against synthetic fixtures and a fake rail only, disabled by default with no HTTP endpoint. Its real rail adapter has now completed one isolated devnet rehearsal with reconcile/replay evidence; that single-use authorization is consumed, and any future activation must pass the gates in [`internals/supplier-payment-executor.md`](./internals/supplier-payment-executor.md) again. The verifier is not a payment authorization API and no legacy flag or route may be used as a fallback. A synthetic held-decision reproduction of the proposed Praman digest-binding experiment lives in [`../examples/praman-reproduction/`](../examples/praman-reproduction/) with a pinned digest and standalone verifier.
 
-Showcase gates are now satisfied for the hackathon evidence chain: a cluster-labelled confirmed devnet signature with matching amount/mint/payee, same-envelope reconcile, replay without a second debit, a held case with no transfer, a shareable unlisted video URL, and a confirmed Anjoman submission. A public X post/thread remains optional growth evidence rather than a correctness gate. Praman is closed as outside the critical path; no Praman result, partnership, or future commercial-thread claim is asserted here.
+Showcase gates are now satisfied for the hackathon evidence chain: a cluster-labelled confirmed devnet signature with matching amount/mint/payee, same-envelope reconcile, replay without a second debit, a held case with no transfer, a public cinematic video URL, a public X post, and an official final Anjoman submission. Praman is closed as outside the critical path; no Praman result, partnership, or future commercial-thread claim is asserted here.
 
 ## Submission checklist status
 
@@ -757,5 +767,5 @@ Showcase gates are now satisfied for the hackathon evidence chain: a cluster-lab
 - [x] Early form fields pasted and proofread — server readback matched the intended final fields exactly
 - [x] Early Anjoman submission confirmed — `57548219-d7dd-4e58-a2f4-48dc89013485` at `2026-11-29T12:23:49.295Z`
 - [x] Public Apps listing updated — saved and currently `In review`
-- [ ] Official final Season II submission checked/completed — form window opens December 4 08:00 UTC and closes December 8 08:00 UTC
+- [x] Official final Season II submission checked/completed — sent as `Cognivern` / Track 3 Apps on 2026-12-06 before the December 8 08:00 UTC deadline
 - [x] Final evidence manifest published — `/evidence/telegraph-s2-final-manifest.json`, SHA-256 `ac20ebaf6a50517d7f1ddbdbe5b836ddf7baae9416b9f426dd6346ab4caaf5f4`
