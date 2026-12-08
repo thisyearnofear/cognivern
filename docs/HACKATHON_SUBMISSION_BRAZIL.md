@@ -202,3 +202,23 @@ the tune taught the agent to refuse, which is not what we measured.
 - [ ] Path consolidation: logs live at `lexsi/results/contagion/`, pre-reg §11 says
       `results/contagion/`; pick one and fix both
 - [ ] Verify the public remote actually carries `lexsi/swarm` before saying "public"
+
+## 4. Delivery status (8 Dec)
+
+Verified today, against the live artefacts rather than the plan:
+
+- **Film** — `~/Downloads/brazil-film-final.mp4`, 2:50, 1920×1080, own voice, captions burned
+  in, rendered by the gate with 0 errors / 0 warnings across lint, runtime, layout, motion,
+  contrast, craft and audio. Published **unlisted** as
+  https://youtu.be/8flEg0dc2Yk (title, 1,339-character description, not-made-for-kids and
+  no-age-restriction all confirmed on the watch page).
+- **Write-up** — `docs/HACKATHON_WRITEUP_SUBMISSION.md` (1,098 words) is on the pushed branch
+  `brazil-2026/contagion-submission` at `2c4050b3`; `git diff 2c4050b3..HEAD -- docs
+  lexsi/swarm lexsi/results` is empty, so the five local film commits change nothing a judge
+  reads. The remote is public, and both the write-up and
+  `lexsi/results/contagion/artifact/index.html` resolve on that branch.
+- **Reproduction** — `python3 -m swarm.reproduce` re-derives the reported numbers and gates
+  16/16.
+- **Submission form** — blocked: the online-track page is invite-only and the signed-in
+  account (`ungethe@gmail.com`) has joined no hackathons. Paste-ready copy for every field
+  is staged at `~/Downloads/brazil-submission-text.md`.
