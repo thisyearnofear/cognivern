@@ -10,14 +10,14 @@ cd "$(dirname "$0")/.."
 
 VOICE="${VOICE:-Daniel}"
 RATE="${RATE:-159}"
-mkdir -p assets/voice /tmp/hf-scratch
+mkdir -p assets/voice-scratch /tmp/hf-scratch
 
 python3 - "$VOICE" "$RATE" <<'PY'
 import json, subprocess, sys, pathlib
 voice, rate = sys.argv[1], sys.argv[2]
 cfg = json.loads(pathlib.Path("beats.json").read_text())
 for i, beat in enumerate(cfg["beats"], start=1):
-    out = pathlib.Path(beat["voice"]).with_suffix(".wav")
+    out = pathlib.Path("assets/voice-scratch") / (pathlib.Path(beat["voice"]).stem + ".wav")
     aiff = pathlib.Path("/tmp/hf-scratch") / f"{out.stem}.aiff"
     subprocess.run(["say", "-v", voice, "-r", rate, "-o", str(aiff), beat["text"]], check=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(aiff),

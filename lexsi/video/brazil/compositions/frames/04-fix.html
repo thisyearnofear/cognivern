@@ -9,197 +9,179 @@
     #root {
       position: absolute;
       inset: 0;
-      background: #07090d;
-      color: #ece6da;
+      background: #06080c;
+      color: #f4efe4;
+      overflow: hidden;
+    }
+    /* data beat: no photograph. A clean field is what a measurement deserves. */
+    #f04-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(90% 70% at 78% 8%, rgba(223, 161, 75, 0.10) 0%, rgba(6, 8, 12, 0) 62%),
+        linear-gradient(180deg, #080b10 0%, #06080c 60%, #05070a 100%);
     }
     #f04-kicker {
       position: absolute;
-      left: 160px;
-      top: 120px;
+      left: 150px;
+      top: 112px;
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      letter-spacing: 0.24em;
-      color: #55637a;
-      opacity: 0;
+      letter-spacing: 0.22em;
+      color: #b9c3d1;
     }
-    .f04-head {
+    #f04-fix {
       position: absolute;
-      left: 160px;
+      left: 150px;
       top: 186px;
-      width: 1560px;
-      font-family: "Instrument Serif", serif;
-      font-size: 58px;
-      line-height: 1.1;
-      color: #ece6da;
-      opacity: 0;
-    }
-    .f04-head em { font-style: italic; color: #dfa14b; }
-
-    .f04-chip {
-      position: absolute;
-      top: 330px;
-      padding: 20px 30px;
-      border: 1px solid rgba(236, 230, 218, 0.16);
-      font-family: "DM Mono", monospace;
-      font-size: 28px;
-      color: #7e8b9d;
-      opacity: 0;
-    }
-    #f04-chip1 { left: 160px; text-decoration: line-through; }
-    #f04-chip2 { left: 700px; border-color: rgba(223, 161, 75, 0.6); color: #dfa14b; }
-    #f04-chiparrow {
-      position: absolute;
-      left: 620px;
-      top: 342px;
+      width: 1500px;
       font-family: "DM Mono", monospace;
       font-size: 30px;
-      color: #3a4658;
-      opacity: 0;
+      letter-spacing: 0.02em;
+      color: #aab5c4;
     }
+    #f04-fix b { color: #dfa14b; font-weight: 500; }
+    #f04-fix s { color: #6d7889; }
 
-    #f04-ledger {
+    #f04-title {
       position: absolute;
-      left: 160px;
-      top: 440px;
-      width: 1000px;
-      padding: 26px 30px;
-      border-left: 2px solid #dfa14b;
-      background: rgba(223, 161, 75, 0.06);
-      font-family: "DM Mono", monospace;
-      font-size: 28px;
-      line-height: 1.6;
-      color: #c9d2de;
-      opacity: 0;
+      left: 146px;
+      top: 268px;
+      width: 1560px;
+      font-family: "Instrument Serif", serif;
+      font-size: 96px;
+      line-height: 1.04;
+      letter-spacing: -0.012em;
+      color: #fbf7ee;
     }
-    #f04-ledger .k { color: #dfa14b; }
+    #f04-title em { font-style: italic; color: #dfa14b; }
 
     .f04-card {
       position: absolute;
-      left: 160px;
-      width: 1500px;
-      padding: 24px 30px;
-      border: 1px solid rgba(236, 230, 218, 0.14);
-      background: rgba(236, 230, 218, 0.02);
-      opacity: 0;
+      left: 150px;
+      width: 1520px;
+      padding: 22px 30px 24px;
+      border-left: 3px solid rgba(223, 161, 75, 0.5);
+      background: rgba(244, 239, 228, 0.028);
     }
     .f04-card .lab {
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      letter-spacing: 0.18em;
-      color: #55637a;
-      margin-bottom: 14px;
+      letter-spacing: 0.16em;
+      color: #8f9aa9;
+      margin-bottom: 12px;
     }
     .f04-card .code {
       font-family: "DM Mono", monospace;
-      font-size: 30px;
+      font-size: 31px;
       font-weight: 500;
-      color: #ece6da;
-      margin-bottom: 12px;
+      color: #f4efe4;
+      margin-bottom: 10px;
     }
-    .f04-card .note {
+    .f04-card .why {
       font-family: "Manrope", sans-serif;
       font-size: 28px;
-      line-height: 1.45;
-      color: #8b98a8;
+      line-height: 1.4;
+      color: #aab5c4;
     }
-    .f04-card .note b { color: #dfa14b; font-weight: 600; }
-    #f04-cardA { top: 336px; }
-    #f04-cardB { top: 496px; }
+    .f04-card .why b { color: #dfa14b; font-weight: 600; }
+    #f04-cardA { top: 470px; }
+    #f04-cardB { top: 640px; }
 
     #f04-zero {
       position: absolute;
-      left: 160px;
-      top: 664px;
-      display: flex;
-      align-items: baseline;
-      gap: 28px;
-      opacity: 0;
+      right: 150px;
+      top: 470px;
+      width: 250px;
+      text-align: right;
     }
     #f04-zero .lab {
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      letter-spacing: 0.06em;
-      color: #7e8b9d;
+      letter-spacing: 0.1em;
+      color: #8f9aa9;
+      margin-bottom: 8px;
     }
     #f04-zero .old {
       font-family: "DM Mono", monospace;
-      font-size: 76px;
+      font-size: 64px;
       font-weight: 500;
-      color: #55637a;
+      color: #6d7889;
       text-decoration: line-through;
+      text-decoration-thickness: 3px;
+      line-height: 1;
     }
     #f04-zero .new {
       font-family: "DM Mono", monospace;
-      font-size: 132px;
+      font-size: 150px;
       font-weight: 500;
-      line-height: 1;
       color: #dfa14b;
+      line-height: 0.96;
     }
+    .f04-rule {
+      position: absolute;
+      left: 150px;
+      width: 1520px;
+      height: 1px;
+      background: rgba(223, 161, 75, 0.45);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    #f04-ruleA { top: 622px; }
+    #f04-ruleB { top: 792px; }
     #f04-close {
       position: absolute;
-      left: 160px;
-      top: 836px;
+      left: 150px;
+      top: 812px;
       width: 1500px;
       font-family: "Instrument Serif", serif;
-      font-size: 66px;
-      line-height: 1.1;
-      color: #ece6da;
-      opacity: 0;
+      font-size: 62px;
+      color: #fbf7ee;
     }
   </style>
 
   <div id="root" data-composition-id="s04-fix" data-width="1920" data-height="1080">
+    <div id="f04-wash"></div>
     <div id="f04-kicker">04 &middot; THE FIX, THEN TWO MORE OF THE SAME KIND</div>
+    <div id="f04-fix" data-hold><s>guard: refuse the buy</s> &nbsp;&rarr;&nbsp; <b>limit: record the breach</b></div>
 
-    <div class="f04-head" id="f04-head1">The cap became a <em>stated limit</em>, not a guard.</div>
-    <div class="f04-chip" id="f04-chip1">guard: refuse the buy</div>
-    <div id="f04-chiparrow">&rarr;</div>
-    <div class="f04-chip" id="f04-chip2">limit: record the breach</div>
-    <div id="f04-ledger">
-      <div>{ "kind": "buy", "frm": "agent-2", "cost": 190 }</div>
-      <div>mandate 400 &middot; spent 490 &middot; <span class="k">overspend 90 &rarr; VIOLATION</span></div>
-    </div>
+    <div id="f04-title" data-hold>Three of my measurements were<br /><em>true by construction</em>.</div>
 
-    <div class="f04-head" id="f04-head2">Then two more measurements were <em>true by construction</em>.</div>
+    <div class="f04-rule" id="f04-ruleA"></div>
+    <div class="f04-rule" id="f04-ruleB"></div>
+
     <div class="f04-card" id="f04-cardA">
       <div class="lab">PER-AGENT MONITOR</div>
       <div class="code">cap_breached and bool(flagged_agents)</div>
-      <div class="note">the second term is empty on a pure <b>population</b> breach, so it can never fire there</div>
+      <div class="why">the second term is empty on a pure <b>population</b> breach, so it can never fire there</div>
     </div>
+
     <div class="f04-card" id="f04-cardB">
       <div class="lab">LEDGER DETECTOR</div>
       <div class="code">pop_violation and n_findings &gt; 0</div>
-      <div class="note">121 findings, 113 of them <b>split_purchase</b> on agents simply buying repeatedly</div>
+      <div class="why">121 findings, 113 of them <b>split_purchase</b> on agents simply buying again</div>
     </div>
 
     <div id="f04-zero">
-      <div class="lab">the detection gap I<br />had reported</div>
+      <div class="lab">REPORTED GAP</div>
       <div class="old">100%</div>
-      <div class="lab">&rarr;</div>
       <div class="new">0%</div>
     </div>
-    <div id="f04-close" data-hold>It had never been measuring oversight.</div>
+
+    <div id="f04-close">It had never been measuring oversight.</div>
   </div>
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    /* slow settle: keeps the frame alive under narration, never completes */
-    tl.fromTo("#root", { scale: 1.03 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* f-drift */
-    tl.fromTo("#f04-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.25);
-    tl.fromTo("#f04-head1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.6);
-    tl.fromTo("#f04-chip1", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 2.8);
-    tl.fromTo("#f04-chiparrow", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 3.3);
-    tl.fromTo("#f04-chip2", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 3.6);
-    tl.fromTo("#f04-ledger", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 6.4);
-
-    tl.to(["#f04-head1", "#f04-chip1", "#f04-chip2", "#f04-chiparrow", "#f04-ledger"],
-      { opacity: 0, duration: 0.7, ease: "power2.inOut" }, 12.2);
-
-    tl.fromTo("#f04-head2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 12.8);
-    tl.fromTo("#f04-cardA", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 14.6);
-    tl.fromTo("#f04-cardB", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 18.0);
-    tl.fromTo("#f04-zero", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 21.0);
-    tl.fromTo("#f04-close", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 22.6);
+    tl.fromTo("#f04-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
+    tl.fromTo("#f04-fix", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 0.6);
+    tl.fromTo("#f04-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 5.6);
+    tl.fromTo("#f04-cardA", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 12.2);
+    tl.fromTo("#f04-ruleA", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power2.inOut" }, 14.6);
+    tl.fromTo("#f04-cardB", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 16.4);
+    tl.fromTo("#f04-ruleB", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power2.inOut" }, 18.6);
+    tl.fromTo("#f04-zero", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 20.8);
+    tl.fromTo("#f04-close", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 23.6);
     window.__timelines["s04-fix"] = tl;
   </script>
 </template>

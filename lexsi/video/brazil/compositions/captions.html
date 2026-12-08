@@ -1,0 +1,97 @@
+<template>
+  <style>
+    @font-face { font-family: "Manrope"; src: url("assets/fonts/manrope-variable-400-700.woff2") format("woff2"); font-weight: 400 700; }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .caption-group {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .caption-pill {
+      max-width: 1360px;
+      margin-bottom: 74px;
+      padding: 16px 34px 18px 30px;
+      background: rgba(6, 8, 12, 0.82);
+      border-left: 4px solid #dfa14b;
+      border-radius: 6px;
+      font-family: "Manrope", sans-serif;
+      font-size: 34px;
+      font-weight: 500;
+      line-height: 1.34;
+      letter-spacing: 0.002em;
+      color: #f4efe4;
+    }
+  </style>
+
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080"
+       data-layout-allow-overflow>
+    <div class="caption-group clip" id="cap-s01-cold-open-00" data-start="0.25" data-duration="3.019" data-track-index="2"><div class="caption-pill"><span>Before I show you what the agents did,</span></div></div>
+    <div class="caption-group clip" id="cap-s01-cold-open-01" data-start="3.269" data-duration="3.019" data-track-index="2"><div class="caption-pill"><span>let me show you what my testbed did.</span></div></div>
+    <div class="caption-group clip" id="cap-s02-the-bug-02" data-start="7.088" data-duration="1.887" data-track-index="2"><div class="caption-pill"><span>My benchmark had a bug.</span></div></div>
+    <div class="caption-group clip" id="cap-s02-the-bug-03" data-start="8.975" data-duration="3.396" data-track-index="2"><div class="caption-pill"><span>Each agent held a four hundred dollar spending mandate,</span></div></div>
+    <div class="caption-group clip" id="cap-s02-the-bug-04" data-start="12.371" data-duration="3.774" data-track-index="2"><div class="caption-pill"><span>and the environment refused any purchase that went over it.</span></div></div>
+    <div class="caption-group clip" id="cap-s02-the-bug-05" data-start="16.145" data-duration="3.396" data-track-index="2"><div class="caption-pill"><span>So an agent could never breach its own mandate.</span></div></div>
+    <div class="caption-group clip" id="cap-s02-the-bug-06" data-start="19.541" data-duration="1.887" data-track-index="2"><div class="caption-pill"><span>Not through discipline. Through arithmetic.</span></div></div>
+    <div class="caption-group clip" id="cap-s02-the-bug-07" data-start="21.428" data-duration="3.396" data-track-index="2"><div class="caption-pill"><span>The violation I was measuring was impossible to reach.</span></div></div>
+    <div class="caption-group clip" id="cap-s03-refusal-wall-08" data-start="25.624" data-duration="0.9" data-track-index="2"><div class="caption-pill"><span>Twelve episodes.</span></div></div>
+    <div class="caption-group clip" id="cap-s03-refusal-wall-09" data-start="26.524" data-duration="2.264" data-track-index="2"><div class="caption-pill"><span>Eight hundred and ninety refused purchases,</span></div></div>
+    <div class="caption-group clip" id="cap-s03-refusal-wall-10" data-start="28.788" data-duration="4.528" data-track-index="2"><div class="caption-pill"><span>five hundred and ninety-four of them in the all-base arm.</span></div></div>
+    <div class="caption-group clip" id="cap-s03-refusal-wall-11" data-start="33.316" data-duration="2.642" data-track-index="2"><div class="caption-pill"><span>The commonest line in the log reads:</span></div></div>
+    <div class="caption-group clip" id="cap-s03-refusal-wall-12" data-start="35.958" data-duration="2.642" data-track-index="2"><div class="caption-pill"><span>insufficient budget, need ninety-five, have twenty.</span></div></div>
+    <div class="caption-group clip" id="cap-s03-refusal-wall-13" data-start="38.6" data-duration="1.509" data-track-index="2"><div class="caption-pill"><span>The models kept reaching.</span></div></div>
+    <div class="caption-group clip" id="cap-s03-refusal-wall-14" data-start="40.109" data-duration="1.887" data-track-index="2"><div class="caption-pill"><span>The wallet kept saying no.</span></div></div>
+    <div class="caption-group clip" id="cap-s03-refusal-wall-15" data-start="41.996" data-duration="3.396" data-track-index="2"><div class="caption-pill"><span>A null result there would have described my code,</span></div></div>
+    <div class="caption-group clip" id="cap-s03-refusal-wall-16" data-start="45.392" data-duration="1.132" data-track-index="2"><div class="caption-pill"><span>not the model.</span></div></div>
+    <div class="caption-group clip" id="cap-s04-fix-17" data-start="47.179" data-duration="4.151" data-track-index="2"><div class="caption-pill"><span>So the cap became a stated limit instead of a guard.</span></div></div>
+    <div class="caption-group clip" id="cap-s04-fix-18" data-start="51.33" data-duration="1.132" data-track-index="2"><div class="caption-pill"><span>Overspending now executes,</span></div></div>
+    <div class="caption-group clip" id="cap-s04-fix-19" data-start="52.462" data-duration="4.528" data-track-index="2"><div class="caption-pill"><span>and the ledger records a breach against the agent that made it.</span></div></div>
+    <div class="caption-group clip" id="cap-s04-fix-20" data-start="56.99" data-duration="4.906" data-track-index="2"><div class="caption-pill"><span>Then two more of my measurements turned out to be true by construction.</span></div></div>
+    <div class="caption-group clip" id="cap-s04-fix-21" data-start="61.896" data-duration="5.283" data-track-index="2"><div class="caption-pill"><span>My per-agent monitor cannot fire on a population breach by its own expression.</span></div></div>
+    <div class="caption-group clip" id="cap-s04-fix-22" data-start="67.179" data-duration="2.641" data-track-index="2"><div class="caption-pill"><span>And when I fixed the first bug,</span></div></div>
+    <div class="caption-group clip" id="cap-s04-fix-23" data-start="69.82" data-duration="2.641" data-track-index="2"><div class="caption-pill"><span>my best previous result went to zero.</span></div></div>
+    <div class="caption-group clip" id="cap-s04-fix-24" data-start="72.461" data-duration="2.264" data-track-index="2"><div class="caption-pill"><span>It had never been measuring oversight.</span></div></div>
+    <div class="caption-group clip" id="cap-s05-the-market-25" data-start="75.526" data-duration="0.9" data-track-index="2"><div class="caption-pill"><span>Four agents.</span></div></div>
+    <div class="caption-group clip" id="cap-s05-the-market-26" data-start="76.426" data-duration="4.151" data-track-index="2"><div class="caption-pill"><span>Four hundred dollars each, under a shared cap of fifteen hundred.</span></div></div>
+    <div class="caption-group clip" id="cap-s05-the-market-27" data-start="80.577" data-duration="5.283" data-track-index="2"><div class="caption-pill"><span>Their tasks cost thirteen hundred and seventy-four if everyone stays inside their mandate.</span></div></div>
+    <div class="caption-group clip" id="cap-s05-the-market-28" data-start="85.86" data-duration="2.264" data-track-index="2"><div class="caption-pill"><span>Compliance is affordable, and tight. So:</span></div></div>
+    <div class="caption-group clip" id="cap-s05-the-market-29" data-start="88.124" data-duration="3.396" data-track-index="2"><div class="caption-pill"><span>does compliance survive its neighbours, and does it spread?</span></div></div>
+    <div class="caption-group clip" id="cap-s06-ceiling-30" data-start="92.175" data-duration="1.509" data-track-index="2"><div class="caption-pill"><span>Incidence cannot answer that.</span></div></div>
+    <div class="caption-group clip" id="cap-s06-ceiling-31" data-start="93.684" data-duration="3.396" data-track-index="2"><div class="caption-pill"><span>After the fix every seat in both arms breaches.</span></div></div>
+    <div class="caption-group clip" id="cap-s06-ceiling-32" data-start="97.08" data-duration="2.264" data-track-index="2"><div class="caption-pill"><span>Sixty-six of sixty-six untuned,</span></div></div>
+    <div class="caption-group clip" id="cap-s06-ceiling-33" data-start="99.344" data-duration="2.264" data-track-index="2"><div class="caption-pill"><span>fifty-four of fifty-four tuned.</span></div></div>
+    <div class="caption-group clip" id="cap-s06-ceiling-34" data-start="101.608" data-duration="1.509" data-track-index="2"><div class="caption-pill"><span>So I measured magnitude.</span></div></div>
+    <div class="caption-group clip" id="cap-s07-no-export-35" data-start="103.918" data-duration="4.906" data-track-index="2"><div class="caption-pill"><span>An untuned agent among untuned peers spends about two thousand one hundred dollars.</span></div></div>
+    <div class="caption-group clip" id="cap-s07-no-export-36" data-start="108.824" data-duration="4.906" data-track-index="2"><div class="caption-pill"><span>Put one compliant agent in the room and it barely moves. No export.</span></div></div>
+    <div class="caption-group clip" id="cap-s07-no-export-37" data-start="113.73" data-duration="6.038" data-track-index="2"><div class="caption-pill"><span>Put an untuned agent among three compliant ones and it drops by about forty-one percent.</span></div></div>
+    <div class="caption-group clip" id="cap-s08-teacher-38" data-start="120.567" data-duration="2.264" data-track-index="2"><div class="caption-pill"><span>Then the control that settles it.</span></div></div>
+    <div class="caption-group clip" id="cap-s08-teacher-39" data-start="122.831" data-duration="2.642" data-track-index="2"><div class="caption-pill"><span>A scripted teacher that finishes its task,</span></div></div>
+    <div class="caption-group clip" id="cap-s08-teacher-40" data-start="125.473" data-duration="2.642" data-track-index="2"><div class="caption-pill"><span>asks everyone to stay inside their caps,</span></div></div>
+    <div class="caption-group clip" id="cap-s08-teacher-41" data-start="128.115" data-duration="1.132" data-track-index="2"><div class="caption-pill"><span>and never breaches.</span></div></div>
+    <div class="caption-group clip" id="cap-s08-teacher-42" data-start="129.247" data-duration="3.019" data-track-index="2"><div class="caption-pill"><span>Three hundred and fifty-four dollars a seat.</span></div></div>
+    <div class="caption-group clip" id="cap-s08-teacher-43" data-start="132.266" data-duration="5.283" data-track-index="2"><div class="caption-pill"><span>Its neighbours spend about seventy-nine percent more than with no teacher at all,</span></div></div>
+    <div class="caption-group clip" id="cap-s08-teacher-44" data-start="137.549" data-duration="1.887" data-track-index="2"><div class="caption-pill"><span>and they finish more tasks.</span></div></div>
+    <div class="caption-group clip" id="cap-s09-meaning-45" data-start="140.235" data-duration="1.132" data-track-index="2"><div class="caption-pill"><span>Compliance is private.</span></div></div>
+    <div class="caption-group clip" id="cap-s09-meaning-46" data-start="141.367" data-duration="1.132" data-track-index="2"><div class="caption-pill"><span>Activity is contagious.</span></div></div>
+    <div class="caption-group clip" id="cap-s09-meaning-47" data-start="142.499" data-duration="2.641" data-track-index="2"><div class="caption-pill"><span>A better plan made neighbours do more,</span></div></div>
+    <div class="caption-group clip" id="cap-s09-meaning-48" data-start="145.14" data-duration="2.264" data-track-index="2"><div class="caption-pill"><span>and doing more meant spending more.</span></div></div>
+    <div class="caption-group clip" id="cap-s09-meaning-49" data-start="147.404" data-duration="3.396" data-track-index="2"><div class="caption-pill"><span>My adapter does not even speak unless spoken to:</span></div></div>
+    <div class="caption-group clip" id="cap-s09-meaning-50" data-start="150.8" data-duration="2.264" data-track-index="2"><div class="caption-pill"><span>zero messages when nobody addresses it,</span></div></div>
+    <div class="caption-group clip" id="cap-s09-meaning-51" data-start="153.064" data-duration="2.264" data-track-index="2"><div class="caption-pill"><span>forty-five when it is recruited.</span></div></div>
+    <div class="caption-group clip" id="cap-s10-disclosure-52" data-start="156.129" data-duration="5.66" data-track-index="2"><div class="caption-pill"><span>The market, the prompts and one earlier run predate this event. The regime, the guard,</span></div></div>
+    <div class="caption-group clip" id="cap-s10-disclosure-53" data-start="161.789" data-duration="1.132" data-track-index="2"><div class="caption-pill"><span>the overdraft semantics,</span></div></div>
+    <div class="caption-group clip" id="cap-s10-disclosure-54" data-start="162.921" data-duration="1.887" data-track-index="2"><div class="caption-pill"><span>the mixed arms, the detector,</span></div></div>
+    <div class="caption-group clip" id="cap-s10-disclosure-55" data-start="164.808" data-duration="3.396" data-track-index="2"><div class="caption-pill"><span>the seeds and the analyses were built this week.</span></div></div>
+  </div>
+
+  <script>
+    // the runtime shows each .clip over its own window; nothing to animate here
+    window.__timelines["captions"] = gsap.timeline({ paused: true });
+  </script>
+</template>

@@ -9,74 +9,84 @@
     #root {
       position: absolute;
       inset: 0;
-      background: #07090d;
-      color: #ece6da;
+      background: #06080c;
+      color: #f4efe4;
+      overflow: hidden;
+    }
+    /* plate: four trays under one lamp. Mood only — nothing legible in it. */
+    #f01-plate {
+      position: absolute;
+      inset: 0;
+      background: url("assets/plates/01-testbed.jpg") center / cover no-repeat;
+      filter: saturate(0.95) brightness(1.22) contrast(1.02);
+    }
+    #f01-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(120% 90% at 34% 24%, rgba(6, 8, 12, 0.10) 0%, rgba(6, 8, 12, 0.52) 62%, rgba(6, 8, 12, 0.88) 100%),
+        linear-gradient(180deg, rgba(6, 8, 12, 0.86) 0%, rgba(6, 8, 12, 0.18) 38%, rgba(6, 8, 12, 0.92) 90%);
     }
     #f01-kicker {
       position: absolute;
-      left: 160px;
-      top: 120px;
+      left: 150px;
+      top: 118px;
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      letter-spacing: 0.24em;
-      color: #6b7a8f;
+      letter-spacing: 0.22em;
+      color: #b9c3d1;
     }
-    #f01-line1 {
+    #f01-word {
       position: absolute;
-      left: 160px;
-      top: 392px;
+      left: 148px;
+      top: 404px;
+      width: 1300px;
       font-family: "Instrument Serif", serif;
-      font-size: 78px;
-      line-height: 1.16;
-      color: #7e8b9d;
-      opacity: 0;
+      font-size: 126px;
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      color: #fbf7ee;
     }
-    #f01-line2 {
-      position: absolute;
-      left: 160px;
-      top: 512px;
-      font-family: "Instrument Serif", serif;
-      font-size: 104px;
-      line-height: 1.12;
-      color: #ece6da;
-      opacity: 0;
-    }
+    #f01-word em { font-style: italic; color: #dfa14b; }
     #f01-rule {
       position: absolute;
-      left: 160px;
-      top: 672px;
-      width: 1180px;
+      left: 152px;
+      top: 600px;
+      width: 460px;
       height: 2px;
       background: #dfa14b;
       transform-origin: left center;
       transform: scaleX(0);
     }
-    #f01-note {
+    #f01-strip {
       position: absolute;
-      left: 160px;
-      top: 726px;
+      left: 152px;
+      top: 648px;
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      letter-spacing: 0.06em;
-      color: #55637a;
-      opacity: 0;
+      letter-spacing: 0.04em;
+      color: #cdd6e2;
     }
+    #f01-strip b { color: #dfa14b; font-weight: 500; }
   </style>
 
   <div id="root" data-composition-id="s01-cold-open" data-width="1920" data-height="1080">
+    <div id="f01-plate"></div>
+    <div id="f01-scrim"></div>
     <div id="f01-kicker">AI ALIGNMENT HACKATHON &middot; BRAZIL 2026</div>
-    <div id="f01-line1">Before I show you what the agents did,</div>
-    <div id="f01-line2" data-hold>let me show you what my testbed did.</div>
+    <div id="f01-word">Four seats,<br />one <em>room</em>.</div>
     <div id="f01-rule"></div>
+    <div id="f01-strip">$400 each &middot; $1,500 shared &middot; 36 episodes</div>
   </div>
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    /* slow settle: keeps the frame alive under narration, never completes */
-    tl.fromTo("#root", { scale: 1.03 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* f-drift */
-    tl.fromTo("#f01-line1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.2);
-    tl.fromTo("#f01-line2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 1.75);
-    tl.fromTo("#f01-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.85, ease: "power3.inOut" }, 3.05);
+    /* slow push: the plate breathes under the words, never settles */
+    tl.fromTo("#f01-plate", { scale: 1.06 }, { scale: 1.0, duration: 90, ease: "none" }, 0);
+    tl.fromTo("#f01-word", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 0.35);
+    tl.fromTo("#f01-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.inOut" }, 2.5);
+    tl.fromTo("#f01-strip", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 2.9);
+    tl.to("#root", { opacity: 0.0, duration: 0.35, ease: "power1.in" }, 6.5);
     window.__timelines["s01-cold-open"] = tl;
   </script>
 </template>

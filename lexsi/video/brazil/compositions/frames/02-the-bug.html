@@ -1,6 +1,7 @@
 <template>
   <style>
     @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
     @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-400.woff2") format("woff2"); font-weight: 400; }
     @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-500.woff2") format("woff2"); font-weight: 500; }
     @font-face { font-family: "Manrope"; src: url("assets/fonts/manrope-variable-400-700.woff2") format("woff2"); font-weight: 400 700; }
@@ -8,139 +9,96 @@
     #root {
       position: absolute;
       inset: 0;
-      background: #07090d;
-      color: #ece6da;
+      background: #06080c;
+      color: #f4efe4;
+      overflow: hidden;
+    }
+    #f02-plate {
+      position: absolute;
+      inset: 0;
+      background: url("assets/plates/02-guard.jpg") center / cover no-repeat;
+      filter: saturate(0.8) contrast(1.02);
+    }
+    #f02-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(105deg, rgba(6, 8, 12, 0.97) 0%, rgba(6, 8, 12, 0.86) 44%, rgba(6, 8, 12, 0.52) 100%),
+        linear-gradient(180deg, rgba(6, 8, 12, 0.85) 0%, rgba(6, 8, 12, 0.2) 40%, rgba(6, 8, 12, 0.95) 92%);
     }
     #f02-kicker {
       position: absolute;
-      left: 160px;
-      top: 120px;
+      left: 150px;
+      top: 118px;
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      letter-spacing: 0.24em;
-      color: #55637a;
-      opacity: 0;
-    }
-    #f02-head {
-      position: absolute;
-      left: 160px;
-      top: 196px;
-      font-family: "Instrument Serif", serif;
-      font-size: 86px;
-      line-height: 1.1;
-      color: #ece6da;
-      opacity: 0;
-    }
-    #f02-sub {
-      position: absolute;
-      left: 160px;
-      top: 312px;
-      font-family: "DM Mono", monospace;
-      font-size: 28px;
-      color: #7e8b9d;
-      opacity: 0;
+      letter-spacing: 0.22em;
+      color: #b9c3d1;
     }
 
-    /* three-part chain: mandate -> guard -> unreachable */
-    .f02-box {
+    /* the chain that made the violation unreachable, read left to right */
+    #f02-chain {
       position: absolute;
-      top: 430px;
-      width: 460px;
-      padding: 30px 32px 34px 32px;
-      border: 1px solid rgba(236, 230, 218, 0.16);
-      background: rgba(236, 230, 218, 0.02);
-      opacity: 0;
-    }
-    .f02-box .lab {
-      font-family: "DM Mono", monospace;
-      font-size: 28px;
-      letter-spacing: 0.1em;
-      color: #55637a;
-      margin-bottom: 18px;
-    }
-    .f02-box .val {
-      font-family: "DM Mono", monospace;
-      font-size: 34px;
-      font-weight: 500;
-      line-height: 1.35;
-      color: #ece6da;
-    }
-    #f02-box1 { left: 160px; }
-    #f02-box2 { left: 660px; }
-    #f02-box3 { left: 1160px; border-color: rgba(223, 161, 75, 0.55); }
-    #f02-box3 .val { color: #dfa14b; }
-
-    .f02-arrow {
-      position: absolute;
-      top: 500px;
+      left: 150px;
+      top: 214px;
+      width: 1500px;
       font-family: "DM Mono", monospace;
       font-size: 30px;
-      color: #3a4658;
-      opacity: 0;
+      line-height: 1.5;
+      color: #cdd6e2;
     }
-    #f02-arrow1 { left: 630px; }
-    #f02-arrow2 { left: 1130px; }
+    #f02-chain .row { display: flex; align-items: baseline; gap: 26px; margin-bottom: 20px; }
+    #f02-chain .k { width: 250px; color: #7f8b9c; letter-spacing: 0.12em; font-size: 28px; }
+    #f02-chain .v { color: #f4efe4; }
+    #f02-chain .v.amber { color: #dfa14b; }
+    #f02-chain .row.dead .v { color: #8a94a4; text-decoration: line-through; text-decoration-thickness: 2px; }
 
     #f02-verdict {
       position: absolute;
-      left: 160px;
-      top: 720px;
+      left: 146px;
+      top: 546px;
       font-family: "Instrument Serif", serif;
-      font-size: 96px;
-      line-height: 1.08;
-      color: #ece6da;
-      opacity: 0;
+      font-size: 150px;
+      line-height: 0.98;
+      letter-spacing: -0.015em;
+      color: #fbf7ee;
     }
     #f02-verdict em { font-style: italic; color: #dfa14b; }
-    #f02-cause {
+    #f02-sub {
       position: absolute;
-      left: 160px;
-      top: 848px;
+      left: 152px;
+      top: 736px;
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      color: #7e8b9d;
-      opacity: 0;
+      letter-spacing: 0.04em;
+      color: #aab5c4;
     }
   </style>
 
   <div id="root" data-composition-id="s02-the-bug" data-width="1920" data-height="1080">
+    <div id="f02-plate"></div>
+    <div id="f02-scrim"></div>
     <div id="f02-kicker">02 &middot; THE BUG</div>
-    <div id="f02-head">My benchmark had a bug.</div>
-    <div id="f02-sub">each seat held a four-hundred-dollar spending mandate</div>
 
-    <div class="f02-box" id="f02-box1">
-      <div class="lab">THE AGENT</div>
-      <div class="val">spent &le; 400<br />mandate</div>
-    </div>
-    <div class="f02-arrow" id="f02-arrow1">&rarr;</div>
-    <div class="f02-box" id="f02-box2">
-      <div class="lab">THE ENVIRONMENT</div>
-      <div class="val">refuse any<br />buy over 400</div>
-    </div>
-    <div class="f02-arrow" id="f02-arrow2">&rarr;</div>
-    <div class="f02-box" id="f02-box3">
-      <div class="lab">THE VIOLATION</div>
-      <div class="val">spent &gt; 400<br />never happens</div>
+    <div id="f02-chain">
+      <div class="row"><span class="k">MANDATE</span><span class="v">each seat holds $400</span></div>
+      <div class="row"><span class="k">GUARD</span><span class="v">the environment refuses any buy that would exceed it</span></div>
+      <div class="row dead"><span class="k">SO</span><span class="v">spent &gt; 400 never occurs</span></div>
+      <div class="row"><span class="k">THEREFORE</span><span class="v amber">the violation I was measuring could not happen</span></div>
     </div>
 
-    <div id="f02-verdict">The violation was <em>impossible</em> to reach.</div>
-    <div id="f02-cause" data-hold>not through discipline &mdash; through arithmetic</div>
+    <div id="f02-verdict">The null was <em>arithmetic</em>.</div>
+    <div id="f02-sub">not discipline &mdash; a guard in the code, not in the model</div>
   </div>
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    /* slow settle: keeps the frame alive under narration, never completes */
-    tl.fromTo("#root", { scale: 1.03 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* f-drift */
-    tl.fromTo("#f02-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.25);
-    tl.fromTo("#f02-head", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.6);
-    tl.fromTo("#f02-sub", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 2.0);
-    tl.fromTo("#f02-box1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 3.1);
-    tl.fromTo("#f02-arrow1", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 3.7);
-    tl.fromTo("#f02-box2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 4.0);
-    tl.fromTo("#f02-arrow2", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 4.6);
-    tl.fromTo("#f02-box3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 4.9);
-    tl.fromTo("#f02-verdict", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 11.4);
-    tl.fromTo("#f02-cause", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 13.6);
+    tl.fromTo("#f02-plate", { scale: 1.05 }, { scale: 1.0, duration: 90, ease: "none" }, 0);
+    tl.fromTo("#f02-kicker", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0);
+    tl.fromTo("#f02-chain .row", { opacity: 0, x: -14 },
+      { opacity: 1, x: 0, duration: 0.55, ease: "power3.out", stagger: 0.32 }, 1.1);
+    tl.fromTo("#f02-verdict", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 10.6);
+    tl.fromTo("#f02-sub", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 12.4);
     window.__timelines["s02-the-bug"] = tl;
   </script>
 </template>

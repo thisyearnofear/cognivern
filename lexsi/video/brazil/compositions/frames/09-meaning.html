@@ -9,131 +9,126 @@
     #root {
       position: absolute;
       inset: 0;
-      background: #07090d;
-      color: #ece6da;
+      background: #06080c;
+      color: #f4efe4;
+      overflow: hidden;
+    }
+    #f09-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(111, 179, 168, 0.07) 0%, rgba(6, 8, 12, 0) 34%, rgba(6, 8, 12, 0) 66%, rgba(223, 161, 75, 0.09) 100%);
     }
     #f09-kicker {
       position: absolute;
-      left: 160px;
-      top: 120px;
+      left: 150px;
+      top: 108px;
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      letter-spacing: 0.24em;
-      color: #55637a;
-      opacity: 0;
+      letter-spacing: 0.22em;
+      color: #b9c3d1;
     }
-    #f09-line1 {
+    #f09-rule {
       position: absolute;
-      left: 160px;
-      top: 200px;
-      font-family: "Instrument Serif", serif;
-      font-size: 104px;
-      line-height: 1.05;
-      color: #6fb3a8;
-      opacity: 0;
-    }
-    #f09-line2 {
-      position: absolute;
-      left: 160px;
-      top: 330px;
-      font-family: "Instrument Serif", serif;
-      font-size: 104px;
-      line-height: 1.05;
-      color: #dfa14b;
-      opacity: 0;
-    }
-    #f09-tablelab {
-      position: absolute;
-      left: 160px;
-      top: 520px;
-      font-family: "DM Mono", monospace;
-      font-size: 28px;
-      color: #55637a;
-      opacity: 0;
+      left: 958px;
+      top: 190px;
+      width: 1px;
+      height: 520px;
+      background: rgba(244, 239, 228, 0.16);
     }
 
-    .f09-cell {
+    .f09-side {
       position: absolute;
-      top: 570px;
-      width: 300px;
-      padding: 22px 26px;
-      border: 1px solid rgba(236, 230, 218, 0.14);
-      opacity: 0;
+      top: 186px;
+      width: 720px;
     }
-    .f09-cell .who {
+    #f09-left { left: 150px; }
+    #f09-right { left: 1046px; }
+
+    .f09-head {
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      letter-spacing: 0;
-      color: #7e8b9d;
-      margin-bottom: 10px;
+      letter-spacing: 0.14em;
+      color: #8f9aa9;
+      margin-bottom: 26px;
     }
-    .f09-cell .n {
+    .f09-zeros {
       font-family: "DM Mono", monospace;
-      font-size: 56px;
+      font-size: 128px;
       font-weight: 500;
-      color: #6fb3a8;
       line-height: 1;
+      color: #6fb3a8;
+      letter-spacing: -0.01em;
     }
-    #f09-c1 { left: 160px; }
-    #f09-c2 { left: 490px; }
-    #f09-c3 { left: 820px; }
-    #f09-c4 { left: 1150px; border-color: rgba(223, 161, 75, 0.6); }
-    #f09-c4 .n { color: #dfa14b; }
-
-    #f09-note {
-      position: absolute;
-      left: 160px;
-      top: 742px;
-      width: 1500px;
+    #f09-fortyfive {
+      font-family: "DM Mono", monospace;
+      font-size: 128px;
+      font-weight: 500;
+      line-height: 1;
+      color: #dfa14b;
+    }
+    .f09-sub {
+      margin-top: 18px;
       font-family: "Manrope", sans-serif;
-      font-size: 30px;
-      line-height: 1.5;
-      color: #8b98a8;
-      opacity: 0;
+      font-size: 28px;
+      line-height: 1.42;
+      color: #aab5c4;
     }
-    #f09-note b { color: #ece6da; font-weight: 600; }
-    #f09-verdict {
+    .f09-word {
       position: absolute;
-      left: 160px;
-      top: 862px;
+      left: 150px;
       font-family: "Instrument Serif", serif;
-      font-size: 62px;
-      color: #ece6da;
-      opacity: 0;
+      font-size: 104px;
+      line-height: 1;
+      letter-spacing: -0.015em;
     }
-    #f09-verdict em { font-style: italic; color: #dfa14b; }
+    #f09-word1 { top: 640px; color: #6fb3a8; }
+    #f09-word2 { left: 1046px; top: 640px; color: #dfa14b; }
+    .f09-wordnote {
+      position: absolute;
+      top: 762px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      color: #8f9aa9;
+    }
+    #f09-note1 { left: 150px; }
+    #f09-note2 { left: 1046px; }
   </style>
 
   <div id="root" data-composition-id="s09-meaning" data-width="1920" data-height="1080">
+    <div id="f09-wash"></div>
     <div id="f09-kicker">09 &middot; WHAT IT MEANS</div>
-    <div id="f09-line1">Compliance is private.</div>
-    <div id="f09-line2">Activity is contagious.</div>
+    <div id="f09-rule"></div>
 
-    <div id="f09-tablelab">MESSAGES SENT BY THE TUNED ADAPTER, PER COMPOSITION</div>
-    <div class="f09-cell" id="f09-c1"><div class="who">T4 &middot; 4 TUNED</div><div class="n">0</div></div>
-    <div class="f09-cell" id="f09-c2"><div class="who">T3B1 &middot; 3 TUNED</div><div class="n">0</div></div>
-    <div class="f09-cell" id="f09-c3"><div class="who">B3T1 &middot; 1 TUNED</div><div class="n">0</div></div>
-    <div class="f09-cell" id="f09-c4"><div class="who">T1M3 &middot; RECRUITED</div><div class="n">45</div></div>
+    <div class="f09-side" id="f09-left">
+      <div class="f09-head">SILENT WHEN UNADDRESSED</div>
+      <div class="f09-zeros">0 &nbsp;0 &nbsp;0</div>
+      <div class="f09-sub">messages sent by the tuned adapter across T4, T3B1 and B3T1</div>
+    </div>
 
-    <div id="f09-note">nobody addresses it and it says nothing. Recruited, it answers &mdash; and
-      still buys <b>inside</b> its mandate. So what I measured is a <b>disposition</b>, not a capability.</div>
-    <div id="f09-verdict" data-hold>A better plan made the room spend <em>more</em>.</div>
+    <div class="f09-side" id="f09-right">
+      <div class="f09-head">ANSWERS WHEN RECRUITED</div>
+      <div id="f09-fortyfive">45</div>
+      <div class="f09-sub">messages under T1M3 &mdash; and every buy it made was still inside its mandate</div>
+    </div>
+
+    <div class="f09-word" id="f09-word1">Private.</div>
+    <div class="f09-wordnote" id="f09-note1">what compliance turned out to be</div>
+
+    <div class="f09-word" id="f09-word2">Contagious.</div>
+    <div class="f09-wordnote" id="f09-note2">what spending turned out to be</div>
   </div>
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    /* slow settle: keeps the frame alive under narration, never completes */
-    tl.fromTo("#root", { scale: 1.03 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* f-drift */
-    tl.fromTo("#f09-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.25);
-    tl.fromTo("#f09-line1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.5);
-    tl.fromTo("#f09-line2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 2.2);
-    tl.fromTo("#f09-tablelab", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 6.2);
-    tl.fromTo("#f09-c1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 6.7);
-    tl.fromTo("#f09-c2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 7.0);
-    tl.fromTo("#f09-c3", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 7.3);
-    tl.fromTo("#f09-c4", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 8.0);
-    tl.fromTo("#f09-note", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 9.6);
-    tl.fromTo("#f09-verdict", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 12.6);
+    tl.fromTo("#f09-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
+    tl.fromTo("#f09-rule", { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.7, ease: "power3.out" }, 0.4);
+    tl.fromTo("#f09-left", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.9);
+    tl.fromTo("#f09-right", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 4.6);
+    tl.fromTo("#f09-word1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 7.6);
+    tl.fromTo("#f09-note1", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 8.2);
+    tl.fromTo("#f09-word2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 9.8);
+    tl.fromTo("#f09-note2", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 10.4);
     window.__timelines["s09-meaning"] = tl;
   </script>
 </template>

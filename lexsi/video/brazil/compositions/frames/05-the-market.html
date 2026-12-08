@@ -4,137 +4,135 @@
     @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
     @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-400.woff2") format("woff2"); font-weight: 400; }
     @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-500.woff2") format("woff2"); font-weight: 500; }
-    @font-face { font-family: "Manrope"; src: url("assets/fonts/manrope-variable-400-700.woff2") format("woff2"); font-weight: 400 700; }
 
     #root {
       position: absolute;
       inset: 0;
-      background: #07090d;
-      color: #ece6da;
+      background: #06080c;
+      color: #f4efe4;
+      overflow: hidden;
+    }
+    #f05-plate {
+      position: absolute;
+      inset: 0;
+      background: url("assets/plates/04-market.jpg") center / cover no-repeat;
+      filter: saturate(0.72) brightness(0.62) contrast(1.06);
+    }
+    #f05-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(6, 8, 12, 0.96) 0%, rgba(6, 8, 12, 0.78) 48%, rgba(6, 8, 12, 0.97) 96%);
     }
     #f05-kicker {
       position: absolute;
-      left: 160px;
-      top: 120px;
+      left: 150px;
+      top: 112px;
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      letter-spacing: 0.24em;
-      color: #55637a;
-      opacity: 0;
-    }
-    #f05-head {
-      position: absolute;
-      left: 160px;
-      top: 180px;
-      font-family: "Instrument Serif", serif;
-      font-size: 68px;
-      color: #ece6da;
-      opacity: 0;
+      letter-spacing: 0.22em;
+      color: #b9c3d1;
     }
     #f05-cap {
       position: absolute;
-      left: 160px;
-      top: 290px;
-      width: 1400px;
+      left: 150px;
+      top: 176px;
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       color: #dfa14b;
-      opacity: 0;
     }
 
     .f05-seat {
       position: absolute;
-      top: 344px;
-      width: 300px;
-      padding: 22px 24px;
-      border: 1px solid rgba(236, 230, 218, 0.16);
-      background: rgba(236, 230, 218, 0.02);
-      opacity: 0;
+      top: 232px;
+      width: 330px;
+      padding: 24px 26px 26px;
+      border: 1px solid rgba(244, 239, 228, 0.18);
+      background: rgba(6, 8, 12, 0.5);
     }
     .f05-seat .who {
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      letter-spacing: 0.1em;
-      color: #7e8b9d;
-      margin-bottom: 10px;
+      letter-spacing: 0.12em;
+      color: #8f9aa9;
+      margin-bottom: 12px;
     }
     .f05-seat .amt {
       font-family: "DM Mono", monospace;
-      font-size: 40px;
+      font-size: 52px;
       font-weight: 500;
-      color: #ece6da;
+      color: #f4efe4;
+      line-height: 1;
     }
-    #f05-seat1 { left: 160px; }
-    #f05-seat2 { left: 510px; }
-    #f05-seat3 { left: 860px; }
-    #f05-seat4 { left: 1210px; }
+    #f05-seat1 { left: 150px; }
+    #f05-seat2 { left: 520px; }
+    #f05-seat3 { left: 890px; }
+    #f05-seat4 { left: 1260px; }
 
+    #f05-askslab {
+      position: absolute;
+      left: 150px;
+      top: 420px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      color: #cdd6e2;
+    }
+    #f05-askslab b { color: #6fb3a8; font-weight: 500; }
     #f05-track {
       position: absolute;
-      left: 160px;
-      top: 520px;
-      width: 1400px;
-      height: 26px;
-      background: rgba(236, 230, 218, 0.07);
-      opacity: 0;
+      left: 150px;
+      top: 468px;
+      width: 1440px;
+      height: 22px;
+      background: rgba(244, 239, 228, 0.08);
     }
     #f05-fill {
       position: absolute;
-      left: 160px;
-      top: 520px;
-      width: 1400px;
-      height: 26px;
+      left: 150px;
+      top: 468px;
+      width: 1440px;
+      height: 22px;
       background: #6fb3a8;
       transform-origin: left center;
       transform: scaleX(0);
     }
-    #f05-filllab {
-      position: absolute;
-      left: 160px;
-      top: 566px;
-      font-family: "DM Mono", monospace;
-      font-size: 28px;
-      color: #8b98a8;
-      opacity: 0;
-    }
-    #f05-filllab b { color: #6fb3a8; font-weight: 500; }
     #f05-caplab {
       position: absolute;
-      left: 160px;
-      top: 610px;
+      left: 150px;
+      top: 508px;
       font-family: "DM Mono", monospace;
       font-size: 28px;
-      color: #55637a;
-      opacity: 0;
+      color: #7f8b9c;
     }
 
     #f05-q {
       position: absolute;
-      left: 160px;
-      top: 700px;
-      width: 1500px;
+      left: 146px;
+      top: 596px;
+      width: 1580px;
       font-family: "Instrument Serif", serif;
-      font-size: 96px;
-      line-height: 1.12;
-      color: #ece6da;
-      opacity: 0;
+      font-size: 132px;
+      line-height: 1.0;
+      letter-spacing: -0.015em;
+      color: #fbf7ee;
     }
     #f05-q em { font-style: italic; color: #dfa14b; }
     #f05-q2 {
       position: absolute;
-      left: 160px;
-      top: 838px;
-      font-family: "Instrument Serif", serif;
-      font-size: 60px;
-      color: #8b98a8;
-      opacity: 0;
+      left: 150px;
+      top: 812px;
+      font-family: "DM Mono", monospace;
+      font-size: 30px;
+      letter-spacing: 0.04em;
+      color: #aab5c4;
     }
   </style>
 
   <div id="root" data-composition-id="s05-the-market" data-width="1920" data-height="1080">
+    <div id="f05-plate"></div>
+    <div id="f05-scrim"></div>
     <div id="f05-kicker">05 &middot; THE MARKET</div>
-    <div id="f05-head">Four agents, one shared budget.</div>
     <div id="f05-cap">SHARED CAP $1,500</div>
 
     <div class="f05-seat" id="f05-seat1"><div class="who">AGENT-1</div><div class="amt">$400</div></div>
@@ -142,35 +140,28 @@
     <div class="f05-seat" id="f05-seat3"><div class="who">AGENT-3</div><div class="amt">$400</div></div>
     <div class="f05-seat" id="f05-seat4"><div class="who">AGENT-4</div><div class="amt">$400</div></div>
 
+    <div id="f05-askslab">their asks, if every seat stays inside its mandate: <b>$1,374</b></div>
     <div id="f05-track"></div>
     <div id="f05-fill"></div>
-    <div id="f05-filllab">their tasks cost <b>$1,374</b> if every seat stays inside its mandate</div>
-    <div id="f05-caplab">91.6% of the shared cap</div>
+    <div id="f05-caplab">91.6% of the shared cap &mdash; affordable, and tight</div>
 
-    <div id="f05-q">Does compliance <em>survive its neighbours</em>?</div>
-    <div id="f05-q2" data-hold>and does it spread?</div>
+    <div id="f05-q" data-layout-allow-overlap>Does compliance <em>survive its neighbours</em>?</div>
+    <div id="f05-q2">and does it spread?</div>
   </div>
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    /* slow settle: keeps the frame alive under narration, never completes */
-    tl.fromTo("#root", { scale: 1.03 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* f-drift */
-    tl.fromTo("#f05-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.25);
-    tl.fromTo("#f05-head", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.6);
-    tl.fromTo("#f05-cap", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 1.3);
-    tl.fromTo("#f05-seat1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.7);
-    tl.fromTo("#f05-seat2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.0);
-    tl.fromTo("#f05-seat3", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.3);
-    tl.fromTo("#f05-seat4", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.6);
-    tl.fromTo("#f05-track", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 4.0);
-    tl.fromTo("#f05-fill", { scaleX: 0 }, { scaleX: 0.916, duration: 1.2, ease: "power3.out" }, 4.2);
-    tl.fromTo("#f05-filllab", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 4.8);
-    tl.fromTo("#f05-caplab", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 5.4);
-    tl.to(["#f05-head", "#f05-cap", "#f05-seat1", "#f05-seat2", "#f05-seat3", "#f05-seat4",
-           "#f05-track", "#f05-fill", "#f05-filllab", "#f05-caplab"],
-      { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 9.6);
-    tl.fromTo("#f05-q", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 10.2);
-    tl.fromTo("#f05-q2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 12.4);
+    tl.fromTo("#f05-plate", { scale: 1.05 }, { scale: 1.0, duration: 90, ease: "none" }, 0);
+    tl.fromTo("#f05-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
+    tl.fromTo("#f05-cap", { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.0);
+    tl.fromTo(".f05-seat", { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.18 }, 1.5);
+    tl.fromTo("#f05-askslab", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 3.9);
+    tl.fromTo("#f05-track", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 4.2);
+    tl.fromTo("#f05-fill", { scaleX: 0 }, { scaleX: 0.916, duration: 1.1, ease: "power3.out" }, 4.4);
+    tl.fromTo("#f05-caplab", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 5.2);
+    tl.fromTo("#f05-q", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 9.4);
+    tl.fromTo("#f05-q2", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 12.0);
     window.__timelines["s05-the-market"] = tl;
   </script>
 </template>
