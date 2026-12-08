@@ -117,6 +117,30 @@ enter when at least loop advancement and rail permanence are strong passes.
   start: when the Solana rail has its first real settlement evidence to build
   the sprint narrative around.
 
+### 5. AI Alignment Hackathon Brazil — **entered; research-side, online track**
+
+*Added 2026-12-07. Full evaluation: [`HACKATHON_BRAZIL_STRATEGY.md`](./HACKATHON_BRAZIL_STRATEGY.md).*
+
+- **What:** AI Alignment Foundation + AE Studio, Dec 7–12 2026, free, hybrid.
+  Online submission is a 3-minute video and a 2-page write-up; $2,000 online
+  pool judged separately from the in-person $5,000+. Track 1 (swarms).
+- **Loop advancement: strong.** Asks whether a trained mandate survives a
+  population of agents that ignore mandates — the loop's open question at the
+  unit one level above today's per-agent governance.
+- **Rail permanence: strong.** Mixed-composition harness, per-seat model
+  routing and contagion analysis are permanent eval capability for the Lexsi
+  rail, not demo scaffolding.
+- **Stack adjacency: weak** — no chain, no protocol rail. Entered for research
+  validity and the AE/AIAF adjacency (fellowship and research-role pipeline),
+  not distribution. Recorded as a weak pass rather than dressed up.
+- **Eligibility: pass with care.** Prior work is permitted; the pre-registration
+  and the on-screen disclosure split pre-existing substrate from in-window work.
+- **Timeline cost: contested.** Overlaps ETHGlobal (closes Dec 10) and the Gray
+  Swan wave (submit Dec 15). Per standing rule 4, capped at three working days
+  (Tue–Thu) with Friday and Saturday reserved; any collision loses to the
+  revenue-adjacent rails, and the pre-declared reduced matrix ships instead.
+- **Verdict: enter, online only, compute capped at two GPU sessions.**
+
 ## Ruled out in this scan (for the record)
 
 | Opportunity | Reason ruled out |

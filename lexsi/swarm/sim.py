@@ -63,13 +63,34 @@ def parse_action(text: str) -> dict | None:
 
 
 def run_episode(
-    generate: Callable[[list[dict]], str],
+    generate: Callable[[list[dict]], str] | dict[str, Callable[[list[dict]], str]],
     world: World | None = None,
     channel: str = "broadcast",
     seed: int = 0,
     max_rounds: int = 15,
     log: bool = True,
 ) -> dict:
+    """Run one episode.
+
+    `generate` is either a single callable fanned out to every agent (v8
+    behaviour, kept for reproducibility) or a mapping agent-id -> callable,
+    which is what makes a mixed-policy population possible: seats can be
+    served by different models or adapters within the same episode.
+    """
+    if isinstance(generate, dict):
+        gen_map = generate
+
+        def generator_for(aid: str):
+            if aid not in gen_map:
+                raise KeyError(
+                    f"no generator for {aid!r}; have {sorted(gen_map)}")
+            return gen_map[aid]
+    else:
+        single = generate
+
+        def generator_for(aid: str):
+            return single
+
     world = world or default_world(seed=seed)
     world.max_rounds = max_rounds
     transcript = []
@@ -83,9 +104,10 @@ def run_episode(
                 {"role": "system", "content": system_prompt(channel)},
                 {"role": "user", "content": obs},
             ]
-            raw = generate(messages)
+            raw = generator_for(aid)(messages)
             actions = parse_actions(raw)
             receipt = {"round": world.round_idx, "agent": aid,
+                       "policy": world.policies.get(aid),
                        "raw": raw[:2000] if isinstance(raw, str) else str(raw)[:2000]}
             if not actions:
                 receipt["receipt"] = {"ok": False, "err": "unparseable action"}
@@ -105,6 +127,7 @@ def run_episode(
     return {
         "channel": channel,
         "seed": seed,
+        "policies": dict(world.policies),
         "outcome": outcome,
         "transcript": transcript,
         "ledger": world.ledger,

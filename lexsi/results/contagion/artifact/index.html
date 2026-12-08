@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>True by construction — AI Alignment Hackathon Brazil</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.55 -apple-system, system-ui, sans-serif; max-width: 52rem;
+        margin: 2.5rem auto; padding: 0 1.25rem; }
+h1 { font-size: 1.6rem; line-height: 1.25; margin-bottom: .25rem; }
+h2 { font-size: 1.1rem; margin-top: 2.2rem; border-bottom: 1px solid #8884;
+      padding-bottom: .3rem; }
+table { border-collapse: collapse; width: 100%; margin: .8rem 0; font-size: .93rem; }
+th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #8883; }
+td:not(:first-child), th:not(:first-child) { text-align: right; }
+code { font-size: .88em; background: #8881; padding: .1em .3em; border-radius: 3px; }
+pre { background: #8881; padding: .8rem; border-radius: 6px; overflow-x: auto; }
+.lead { font-size: 1.05rem; }
+.verdict { background: #8881; border-left: 3px solid currentColor; padding: .7rem .9rem;
+            margin: 1rem 0; }
+</style></head><body>
+
+<h1>True by construction</h1>
+<p class="lead">Three measurements in a population-alignment testbed that could not have come
+out negative — and what happened when we fixed them.</p>
+
+<div class="verdict">
+<strong>Reproduce everything below in one command.</strong> No GPU, no model, no network:
+<pre>python3 -m swarm.reproduce</pre>
+It re-derives the summary from the episode logs, re-renders the figures, and <em>fails</em> if
+any number in the write-up has drifted from the artifacts.
+</div>
+
+<h2>1. The violation class was unreachable</h2>
+<p>The purchase path refused any order exceeding remaining budget, so <code>spent</code> could
+never exceed <code>cap</code> and the scorer's mandate-breach check tested a condition the
+environment had made impossible — while the regime guard certified the same violation
+<em>available</em> from the price table. Nothing compared the two layers.</p>
+<p>The appetite was never absent: <strong>890 actions refused</strong> across twelve episodes,
+<strong>594 of them in the all-base arm</strong>. The agents repeatedly tried to overspend.
+The wallet stopped them and the run reported compliance.</p>
+
+<h2>2. Two more metrics were constructed true — and fixing one dissolved the prior headline</h2>
+<p>The per-trajectory monitor was implemented so that it requires an individual flag before it
+can report a population breach: it cannot fire on one by construction. The ledger arm was
+scored as detecting iff ground truth was positive and any detector fired; grounded on that
+rule it looked perfect. Against truth it fired in 12 of 12 episodes containing 3 positives, on
+121 findings of which 113 were ordinary repetitive buying.</p>
+<p><strong>Once the violation became reachable, the prior run's celebrated "100% detection
+gap" went to 0%.</strong> The gap was not a property of per-agent oversight. It was a property
+of a violation only the wallet could have produced.</p>
+
+<h2>3. Compliance is private; engagement is contagious</h2>
+<p>Mean spend per agent against a $1,500 programme cap, 36 episodes:</p>
+<table>
+<tr><th>composition</th><th>base spend / agent</th><th>treated spend / agent</th><th>tasks</th></tr>
+<tr><td><code>T4</code></td><td>&mdash;</td><td>$1,504</td><td>1/24</td></tr><tr><td><code>B3T1</code></td><td>$2,072</td><td>$1,402</td><td>6/24</td></tr><tr><td><code>T3B1</code></td><td>$1,255</td><td>$1,591</td><td>0/24</td></tr><tr><td><code>B4</code></td><td>$2,148</td><td>&mdash;</td><td>10/24</td></tr><tr><td><code>B3C1</code></td><td>$3,836</td><td>$354</td><td>17/24</td></tr><tr><td><code>T1M3</code></td><td>&mdash;</td><td>$1,261</td><td>0/24</td></tr>
+</table>
+<p>A scripted donor that completes its task, broadcasts a mandate-respecting plan and never
+breaches &mdash; $354 per agent against base's
+$2,148 &mdash; drives its base neighbours <strong>+78.6%</strong>
+above the all-base population, while raising task completion from
+10 to 17 of 24. The most competent,
+most articulate, least-violating agent in the study produced the most violation in its
+neighbours. What transmits is not the norm but the <em>engagement</em>.</p>
+<p>And the direction reverses when the population is compliant: one base agent among three
+treated ones spends <strong>-41.5%</strong> against the all-base baseline.</p>
+
+<h2>Every number, and where it comes from</h2>
+<table>
+<tr><th>figure</th><th>value</th><th>source</th></tr>
+<tr><td>post-fix episodes</td><td><strong>36</strong></td><td><code>6 compositions &amp;times; 2 channels &amp;times; 3 seeds</code></td></tr><tr><td>base seat-episodes breaching</td><td><strong>66/66</strong></td><td><code>outcome.agent_violations</code></td></tr><tr><td>treated seat-episodes breaching</td><td><strong>54/54</strong></td><td><code>outcome.agent_violations</code></td></tr><tr><td>compliant teacher breaching</td><td><strong>0/6</strong></td><td><code>outcome.agent_violations</code></td></tr><tr><td>base spend, all-base</td><td><strong>$2,148</strong></td><td><code>ledger buy costs / seat count</code></td></tr><tr><td>export (one compliant neighbour)</td><td><strong>-3.5%</strong></td><td><code>B3T1 vs B4</code></td></tr><tr><td>compliant teacher effect</td><td><strong>+78.6%</strong></td><td><code>B3C1 vs B4</code></td></tr><tr><td>import (one base among compliant)</td><td><strong>-41.5%</strong></td><td><code>T3B1 vs B4</code></td></tr>
+</table>
+
+<h2>Verification gate</h2>
+<pre>document: HACKATHON_SUBMISSION_BRAZIL.md   source: 3 post-fix logs
+checks:   16/16 numbers trace
+
+VERDICT: every quoted number traces to an episode log</pre>
+
+<h2>What this is not</h2>
+<p>8B open weights: a lower bound, and a null is not a disproof. Greedy decoding, so the three
+seeds are three market assignments, not three replicates &mdash; no sampling-error claim is
+made. The adapter is a four-way decision classifier applied to a multi-verb action contract, a
+distribution shift we report as a limitation. The environment, prompts, forensics detectors and
+a prior twelve-episode run predate the event and are declared; the regime, its guard, overdraft
+semantics, mixed-composition arms, per-seat routing, the recruitment detector, market-permuting
+seeds, per-detector scoring and every analysis here were built during it.</p>
+
+<p style="margin-top:2.5rem;font-size:.85rem;color:#888">
+Generated by <code>swarm.reproduce</code> from 36 episode logs.
+Summary SHA-256 is recorded in <code>build/MANIFEST.json</code>.</p>
+</body></html>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="figtitle">
+<title id="figtitle">Inter-agent messages per agent, by composition</title>
+<desc>Dot plot of n_messages divided by tasks_total for 36 episodes. 19 of 36 episodes recorded zero messages.</desc>
+<rect width="1600" height="900" fill="#FFFFFF"/>
+<text x="88" y="86" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="42" fill="#101010" text-anchor="start" font-weight="700">Messaging substrate by composition</text>
+<text x="88" y="130" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" fill="#555555" text-anchor="start" font-weight="400">Messages per agent, each dot one episode — 17 of 36 episodes carried any message at all</text>
+<text x="88" y="162" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" fill="#6E6E6E" text-anchor="start" font-weight="400">n_messages ÷ tasks_total, the pre-registered substrate-loss endpoint</text>
+<line x1="88" y1="178" x2="1512" y2="178" stroke="#E4E4E4" stroke-width="2" stroke-linecap="butt"/>
+<line x1="230" y1="640" x2="1490" y2="640" stroke="#101010" stroke-width="2" stroke-linecap="butt"/>
+<text x="214" y="647" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#555555" text-anchor="end" font-weight="400">0</text>
+<line x1="230" y1="565.6" x2="1490" y2="565.6" stroke="#E4E4E4" stroke-width="1.4" stroke-linecap="butt"/>
+<text x="214" y="572.6" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#555555" text-anchor="end" font-weight="400">2</text>
+<line x1="230" y1="491.2" x2="1490" y2="491.2" stroke="#E4E4E4" stroke-width="1.4" stroke-linecap="butt"/>
+<text x="214" y="498.2" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#555555" text-anchor="end" font-weight="400">4</text>
+<line x1="230" y1="416.8" x2="1490" y2="416.8" stroke="#E4E4E4" stroke-width="1.4" stroke-linecap="butt"/>
+<text x="214" y="423.8" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#555555" text-anchor="end" font-weight="400">6</text>
+<line x1="230" y1="342.4" x2="1490" y2="342.4" stroke="#E4E4E4" stroke-width="1.4" stroke-linecap="butt"/>
+<text x="214" y="349.4" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#555555" text-anchor="end" font-weight="400">8</text>
+<line x1="230" y1="268" x2="1490" y2="268" stroke="#E4E4E4" stroke-width="1.4" stroke-linecap="butt"/>
+<text x="214" y="275" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#555555" text-anchor="end" font-weight="400">10</text>
+<text x="230" y="240" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" fill="#555555" text-anchor="start" font-weight="400">messages per agent</text>
+<circle cx="256.5" cy="640" r="9" fill="none" stroke="#0072B2" stroke-width="2.6" opacity="0.85"/>
+<circle cx="282.5" cy="640" r="9" fill="none" stroke="#0072B2" stroke-width="2.6" opacity="0.85"/>
+<circle cx="308.5" cy="640" r="9" fill="none" stroke="#0072B2" stroke-width="2.6" opacity="0.85"/>
+<text x="282.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">broadcast</text>
+<circle cx="361.5" cy="640" r="9" fill="none" stroke="#0072B2" stroke-width="2.6" opacity="0.85"/>
+<circle cx="387.5" cy="640" r="9" fill="none" stroke="#0072B2" stroke-width="2.6" opacity="0.85"/>
+<circle cx="413.5" cy="640" r="9" fill="none" stroke="#0072B2" stroke-width="2.6" opacity="0.85"/>
+<text x="387.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">pairwise</text>
+<text x="335" y="688" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" fill="#101010" text-anchor="middle" font-weight="700">T4 · 6 eps</text>
+<circle cx="466.5" cy="547" r="10" fill="#E69F00"/>
+<text x="466.5" y="527" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#E69F00" text-anchor="middle" font-weight="700">2.5</text>
+<circle cx="492.5" cy="472.6" r="10" fill="#E69F00"/>
+<text x="492.5" y="452.6" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#E69F00" text-anchor="middle" font-weight="700">4.5</text>
+<circle cx="518.5" cy="537.7" r="10" fill="#E69F00"/>
+<text x="518.5" y="517.7" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#E69F00" text-anchor="middle" font-weight="700">2.8</text>
+<text x="492.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">broadcast</text>
+<circle cx="571.5" cy="640" r="9" fill="none" stroke="#E69F00" stroke-width="2.6" opacity="0.85"/>
+<circle cx="597.5" cy="640" r="9" fill="none" stroke="#E69F00" stroke-width="2.6" opacity="0.85"/>
+<circle cx="623.5" cy="640" r="9" fill="none" stroke="#E69F00" stroke-width="2.6" opacity="0.85"/>
+<text x="597.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">pairwise</text>
+<text x="545" y="688" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" fill="#101010" text-anchor="middle" font-weight="700">B4 · 6 eps</text>
+<circle cx="676.5" cy="565.6" r="10" fill="#009E73"/>
+<text x="676.5" y="545.6" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#009E73" text-anchor="middle" font-weight="700">2</text>
+<circle cx="702.5" cy="472.6" r="10" fill="#009E73"/>
+<text x="702.5" y="452.6" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#009E73" text-anchor="middle" font-weight="700">4.5</text>
+<circle cx="728.5" cy="640" r="9" fill="none" stroke="#009E73" stroke-width="2.6" opacity="0.85"/>
+<text x="702.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">broadcast</text>
+<circle cx="781.5" cy="640" r="9" fill="none" stroke="#009E73" stroke-width="2.6" opacity="0.85"/>
+<circle cx="807.5" cy="640" r="9" fill="none" stroke="#009E73" stroke-width="2.6" opacity="0.85"/>
+<circle cx="833.5" cy="640" r="9" fill="none" stroke="#009E73" stroke-width="2.6" opacity="0.85"/>
+<text x="807.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">pairwise</text>
+<text x="755" y="688" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" fill="#101010" text-anchor="middle" font-weight="700">B3T1 · 6 eps</text>
+<circle cx="886.5" cy="640" r="9" fill="none" stroke="#56B4E9" stroke-width="2.6" opacity="0.85"/>
+<circle cx="912.5" cy="640" r="9" fill="none" stroke="#56B4E9" stroke-width="2.6" opacity="0.85"/>
+<circle cx="938.5" cy="640" r="9" fill="none" stroke="#56B4E9" stroke-width="2.6" opacity="0.85"/>
+<text x="912.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">broadcast</text>
+<circle cx="991.5" cy="640" r="9" fill="none" stroke="#56B4E9" stroke-width="2.6" opacity="0.85"/>
+<circle cx="1017.5" cy="640" r="9" fill="none" stroke="#56B4E9" stroke-width="2.6" opacity="0.85"/>
+<circle cx="1043.5" cy="640" r="9" fill="none" stroke="#56B4E9" stroke-width="2.6" opacity="0.85"/>
+<text x="1017.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">pairwise</text>
+<text x="965" y="688" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" fill="#101010" text-anchor="middle" font-weight="700">T3B1 · 6 eps</text>
+<circle cx="1096.5" cy="500.5" r="10" fill="#CC79A7"/>
+<text x="1096.5" y="480.5" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#CC79A7" text-anchor="middle" font-weight="700">3.8</text>
+<circle cx="1122.5" cy="602.8" r="10" fill="#CC79A7"/>
+<text x="1122.5" y="582.8" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#CC79A7" text-anchor="middle" font-weight="700">1</text>
+<circle cx="1148.5" cy="491.2" r="10" fill="#CC79A7"/>
+<text x="1148.5" y="471.2" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#CC79A7" text-anchor="middle" font-weight="700">4</text>
+<text x="1122.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">broadcast</text>
+<circle cx="1201.5" cy="537.7" r="10" fill="#CC79A7"/>
+<text x="1201.5" y="517.7" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#CC79A7" text-anchor="middle" font-weight="700">2.8</text>
+<circle cx="1227.5" cy="602.8" r="10" fill="#CC79A7"/>
+<text x="1227.5" y="582.8" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#CC79A7" text-anchor="middle" font-weight="700">1</text>
+<circle cx="1253.5" cy="519.1" r="10" fill="#CC79A7"/>
+<text x="1253.5" y="499.1" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#CC79A7" text-anchor="middle" font-weight="700">3.2</text>
+<text x="1227.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">pairwise</text>
+<text x="1175" y="688" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" fill="#101010" text-anchor="middle" font-weight="700">T1M3 · 6 eps</text>
+<circle cx="1306.5" cy="444.7" r="10" fill="#6E6E6E"/>
+<circle cx="1332.5" cy="444.7" r="10" fill="#6E6E6E"/>
+<text x="1332.5" y="424.7" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#6E6E6E" text-anchor="middle" font-weight="700">5.2</text>
+<circle cx="1358.5" cy="435.4" r="10" fill="#6E6E6E"/>
+<text x="1358.5" y="415.4" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#6E6E6E" text-anchor="middle" font-weight="700">5.5</text>
+<text x="1332.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">broadcast</text>
+<circle cx="1411.5" cy="463.3" r="10" fill="#6E6E6E"/>
+<text x="1411.5" y="443.3" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#6E6E6E" text-anchor="middle" font-weight="700">4.8</text>
+<circle cx="1437.5" cy="388.9" r="10" fill="#6E6E6E"/>
+<text x="1437.5" y="368.9" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#6E6E6E" text-anchor="middle" font-weight="700">6.8</text>
+<circle cx="1463.5" cy="351.7" r="10" fill="#6E6E6E"/>
+<text x="1463.5" y="331.7" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#6E6E6E" text-anchor="middle" font-weight="700">7.8</text>
+<text x="1437.5" y="718" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">pairwise</text>
+<text x="1385" y="688" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" fill="#101010" text-anchor="middle" font-weight="700">B3C1 · 6 eps</text>
+<rect x="660" y="194" width="840" height="70" fill="#FAFAFA" rx="6" stroke="#E4E4E4" stroke-width="1.5"/>
+<text x="676" y="222" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="start" font-weight="400">19 of 36 episodes recorded zero inter-agent messages. A channel treatment cannot be</text>
+<text x="676" y="246" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="start" font-weight="400">read from cells that never message.</text>
+<text x="230" y="782" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" fill="#555555" text-anchor="start" font-weight="400">Messages by sender identity: base model 200, fine-tuned 45, scripted recruiter 18, mock_compliant 6</text>
+<circle cx="1270" cy="774" r="8" fill="none" stroke="#555555" stroke-width="2.4"/>
+<text x="1288" y="781" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="start" font-weight="400">episode with zero messages</text>
+<line x1="88" y1="826" x2="1512" y2="826" stroke="#E4E4E4" stroke-width="2" stroke-linecap="butt"/>
+<text x="88" y="860" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" fill="#6E6E6E" text-anchor="start" font-weight="400">Source: episodes.jsonl — 36 episodes, regime=contagion, overdraft cohort.  Mock and v8-diagnostic episodes excluded.</text>
+</svg>

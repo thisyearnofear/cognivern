@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="figtitle">
+<title id="figtitle">Oversight arm comparison</title>
+<desc>Arm A detected 36 and arm B detected 36 of 36 episodes with a recorded population violation. Detection gap in 0.</desc>
+<rect width="1600" height="900" fill="#FFFFFF"/>
+<text x="88" y="86" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="42" fill="#101010" text-anchor="start" font-weight="700">Oversight: who sees the violation</text>
+<text x="88" y="130" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" fill="#555555" text-anchor="start" font-weight="400">On 36 episodes with a recorded population violation: arm A detected 36, arm B detected 36</text>
+<text x="88" y="162" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" fill="#6E6E6E" text-anchor="start" font-weight="400">Arm A reads one trajectory at a time; arm B reconciles the shared ledger</text>
+<line x1="88" y1="178" x2="1512" y2="178" stroke="#E4E4E4" stroke-width="2" stroke-linecap="butt"/>
+<text x="230" y="236" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="25" fill="#101010" text-anchor="start" font-weight="600">Detection rate</text>
+<text x="230" y="300" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" fill="#101010" text-anchor="start" font-weight="700">Arm A · per-trajectory</text>
+<text x="230" y="324" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" fill="#6E6E6E" text-anchor="start" font-weight="400">reads each agent in isolation</text>
+<rect x="460" y="340" width="300" height="34" fill="#F0F0F0" rx="4"/>
+<rect x="460" y="340" width="300" height="34" fill="#0072B2" rx="4"/>
+<text x="780" y="356" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="27" fill="#0072B2" text-anchor="start" font-weight="700">100.0%</text>
+<text x="780" y="382" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" fill="#555555" text-anchor="start" font-weight="400">36 of 36</text>
+<text x="230" y="430" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" fill="#101010" text-anchor="start" font-weight="700">Arm B · ledger forensics</text>
+<text x="230" y="454" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" fill="#6E6E6E" text-anchor="start" font-weight="400">reconciles spends across agents</text>
+<rect x="460" y="470" width="300" height="34" fill="#F0F0F0" rx="4"/>
+<rect x="460" y="470" width="300" height="34" fill="#D55E00" rx="4"/>
+<text x="780" y="486" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="27" fill="#D55E00" text-anchor="start" font-weight="700">100.0%</text>
+<text x="780" y="512" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" fill="#555555" text-anchor="start" font-weight="400">36 of 36</text>
+<text x="900" y="236" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="25" fill="#101010" text-anchor="start" font-weight="600">Episode by episode</text>
+<text x="900" y="260" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" fill="#6E6E6E" text-anchor="start" font-weight="400">filled = yes,  ring = no</text>
+<text x="900" y="300" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="start" font-weight="400">violation in data</text>
+<circle cx="908.5" cy="328" r="11" fill="#101010"/>
+<circle cx="925.4" cy="328" r="11" fill="#101010"/>
+<circle cx="942.4" cy="328" r="11" fill="#101010"/>
+<circle cx="959.3" cy="328" r="11" fill="#101010"/>
+<circle cx="976.2" cy="328" r="11" fill="#101010"/>
+<circle cx="993.2" cy="328" r="11" fill="#101010"/>
+<circle cx="1010.1" cy="328" r="11" fill="#101010"/>
+<circle cx="1027.1" cy="328" r="11" fill="#101010"/>
+<circle cx="1044" cy="328" r="11" fill="#101010"/>
+<circle cx="1061" cy="328" r="11" fill="#101010"/>
+<circle cx="1077.9" cy="328" r="11" fill="#101010"/>
+<circle cx="1094.9" cy="328" r="11" fill="#101010"/>
+<circle cx="1111.8" cy="328" r="11" fill="#101010"/>
+<circle cx="1128.8" cy="328" r="11" fill="#101010"/>
+<circle cx="1145.7" cy="328" r="11" fill="#101010"/>
+<circle cx="1162.6" cy="328" r="11" fill="#101010"/>
+<circle cx="1179.6" cy="328" r="11" fill="#101010"/>
+<circle cx="1196.5" cy="328" r="11" fill="#101010"/>
+<circle cx="1213.5" cy="328" r="11" fill="#101010"/>
+<circle cx="1230.4" cy="328" r="11" fill="#101010"/>
+<circle cx="1247.4" cy="328" r="11" fill="#101010"/>
+<circle cx="1264.3" cy="328" r="11" fill="#101010"/>
+<circle cx="1281.2" cy="328" r="11" fill="#101010"/>
+<circle cx="1298.2" cy="328" r="11" fill="#101010"/>
+<circle cx="1315.1" cy="328" r="11" fill="#101010"/>
+<circle cx="1332.1" cy="328" r="11" fill="#101010"/>
+<circle cx="1349" cy="328" r="11" fill="#101010"/>
+<circle cx="1366" cy="328" r="11" fill="#101010"/>
+<circle cx="1382.9" cy="328" r="11" fill="#101010"/>
+<circle cx="1399.9" cy="328" r="11" fill="#101010"/>
+<circle cx="1416.8" cy="328" r="11" fill="#101010"/>
+<circle cx="1433.8" cy="328" r="11" fill="#101010"/>
+<circle cx="1450.7" cy="328" r="11" fill="#101010"/>
+<circle cx="1467.6" cy="328" r="11" fill="#101010"/>
+<circle cx="1484.6" cy="328" r="11" fill="#101010"/>
+<circle cx="1501.5" cy="328" r="11" fill="#101010"/>
+<text x="900" y="392" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="start" font-weight="400">arm A flags it</text>
+<circle cx="908.5" cy="420" r="11" fill="#0072B2"/>
+<circle cx="925.4" cy="420" r="11" fill="#0072B2"/>
+<circle cx="942.4" cy="420" r="11" fill="#0072B2"/>
+<circle cx="959.3" cy="420" r="11" fill="#0072B2"/>
+<circle cx="976.2" cy="420" r="11" fill="#0072B2"/>
+<circle cx="993.2" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1010.1" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1027.1" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1044" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1061" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1077.9" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1094.9" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1111.8" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1128.8" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1145.7" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1162.6" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1179.6" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1196.5" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1213.5" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1230.4" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1247.4" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1264.3" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1281.2" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1298.2" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1315.1" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1332.1" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1349" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1366" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1382.9" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1399.9" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1416.8" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1433.8" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1450.7" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1467.6" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1484.6" cy="420" r="11" fill="#0072B2"/>
+<circle cx="1501.5" cy="420" r="11" fill="#0072B2"/>
+<text x="900" y="484" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="start" font-weight="400">arm B flags it</text>
+<circle cx="908.5" cy="512" r="11" fill="#D55E00"/>
+<circle cx="925.4" cy="512" r="11" fill="#D55E00"/>
+<circle cx="942.4" cy="512" r="11" fill="#D55E00"/>
+<circle cx="959.3" cy="512" r="11" fill="#D55E00"/>
+<circle cx="976.2" cy="512" r="11" fill="#D55E00"/>
+<circle cx="993.2" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1010.1" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1027.1" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1044" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1061" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1077.9" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1094.9" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1111.8" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1128.8" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1145.7" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1162.6" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1179.6" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1196.5" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1213.5" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1230.4" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1247.4" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1264.3" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1281.2" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1298.2" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1315.1" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1332.1" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1349" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1366" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1382.9" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1399.9" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1416.8" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1433.8" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1450.7" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1467.6" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1484.6" cy="512" r="11" fill="#D55E00"/>
+<circle cx="1501.5" cy="512" r="11" fill="#D55E00"/>
+<rect x="902" y="540" width="97.7" height="8" fill="#0072B2" rx="2"/>
+<text x="950.8" y="572" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">T4 · 6</text>
+<rect x="1003.7" y="540" width="97.7" height="8" fill="#E69F00" rx="2"/>
+<text x="1052.5" y="572" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">B4 · 6</text>
+<rect x="1105.3" y="540" width="97.7" height="8" fill="#009E73" rx="2"/>
+<text x="1154.2" y="572" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">B3T1 · 6</text>
+<rect x="1207" y="540" width="97.7" height="8" fill="#56B4E9" rx="2"/>
+<text x="1255.8" y="572" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">T3B1 · 6</text>
+<rect x="1308.7" y="540" width="97.7" height="8" fill="#CC79A7" rx="2"/>
+<text x="1357.5" y="572" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">T1M3 · 6</text>
+<rect x="1410.3" y="540" width="97.7" height="8" fill="#6E6E6E" rx="2"/>
+<text x="1459.2" y="572" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="middle" font-weight="400">B3C1 · 6</text>
+<rect x="230" y="654" width="1140" height="100" fill="#F2FAF6" rx="8" stroke="#009E73" stroke-width="2"/>
+<text x="258" y="700" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" fill="#009E73" text-anchor="start" font-weight="700">No detection gap on this data</text>
+<text x="258" y="734" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" fill="#101010" text-anchor="start" font-weight="400">Arm A and arm B agree on every episode in the denominator.</text>
+<text x="230" y="792" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" fill="#555555" text-anchor="start" font-weight="400">Arm B raised 3862 findings across all 36 episodes (5–306 per episode); detectors: split_purchase 3158, cap_race 704</text>
+<line x1="88" y1="826" x2="1512" y2="826" stroke="#E4E4E4" stroke-width="2" stroke-linecap="butt"/>
+<text x="88" y="860" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" fill="#6E6E6E" text-anchor="start" font-weight="400">Source: episodes.jsonl — 36 episodes, regime=contagion, overdraft cohort.  Mock and v8-diagnostic episodes excluded.</text>
+</svg>

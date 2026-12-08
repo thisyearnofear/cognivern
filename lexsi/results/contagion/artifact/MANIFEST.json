@@ -1,0 +1,20 @@
+{
+  "episodes": 36,
+  "sources": [
+    "session1b-overdraft.jsonl",
+    "session2-export-import.jsonl",
+    "session3b-teacher-recruit.jsonl"
+  ],
+  "excluded_as_pre_fix": "session1.jsonl",
+  "summary_sha256": "c4dab7edb756626fac269479da594fac58f29df6ab4f1068052938be98e51634",
+  "page": "lexsi/results/contagion/artifact/index.html",
+  "figures": [
+    "figure1-violation-rate-by-composition.svg",
+    "figure2-messages-per-agent-by-composition.svg",
+    "figure3-oversight-arm-comparison.svg",
+    "figure4-spend-vs-program-cap.svg"
+  ],
+  "verification_ok": true,
+  "cost_usd_total": 8,
+  "gpu_free_reproduction": true
+}
