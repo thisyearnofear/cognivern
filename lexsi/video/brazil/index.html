@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Does compliance survive its neighbours?</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #07090d; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #07090d; }
+      .scene { position: absolute; inset: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="162.107"
+         data-width="1920" data-height="1080">
+      <div id="s01-cold-open" class="scene" data-composition-id="s01-cold-open"
+           data-composition-src="compositions/frames/01-cold-open.html" data-start="0.0"
+           data-duration="5.388" data-track-index="1"
+           data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s02-the-bug" class="scene" data-composition-id="s02-the-bug"
+           data-composition-src="compositions/frames/02-the-bug.html" data-start="5.388"
+           data-duration="17.356" data-track-index="1"
+           data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s03-refusal-wall" class="scene" data-composition-id="s03-refusal-wall"
+           data-composition-src="compositions/frames/03-refusal-wall.html" data-start="22.744"
+           data-duration="21.054" data-track-index="1"
+           data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s04-fix" class="scene" data-composition-id="s04-fix"
+           data-composition-src="compositions/frames/04-fix.html" data-start="43.798"
+           data-duration="24.545" data-track-index="1"
+           data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s05-the-market" class="scene" data-composition-id="s05-the-market"
+           data-composition-src="compositions/frames/05-the-market.html" data-start="68.343"
+           data-duration="17.875" data-track-index="1"
+           data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s06-ceiling" class="scene" data-composition-id="s06-ceiling"
+           data-composition-src="compositions/frames/06-ceiling.html" data-start="86.218"
+           data-duration="12.703" data-track-index="1"
+           data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s07-no-export" class="scene" data-composition-id="s07-no-export"
+           data-composition-src="compositions/frames/07-no-export.html" data-start="98.921"
+           data-duration="15.316" data-track-index="1"
+           data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s08-teacher" class="scene" data-composition-id="s08-teacher"
+           data-composition-src="compositions/frames/08-teacher.html" data-start="114.237"
+           data-duration="18.462" data-track-index="1"
+           data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s09-meaning" class="scene" data-composition-id="s09-meaning"
+           data-composition-src="compositions/frames/09-meaning.html" data-start="132.699"
+           data-duration="16.464" data-track-index="1"
+           data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s10-disclosure" class="scene" data-composition-id="s10-disclosure"
+           data-composition-src="compositions/frames/10-disclosure.html" data-start="149.163"
+           data-duration="12.944" data-track-index="1"
+           data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+
+      <audio id="voice-s01-cold-open" src="assets/voice/01.wav" data-start="0.25"
+             data-duration="4.588" data-track-index="10" data-volume="1"></audio>
+      <audio id="voice-s02-the-bug" src="assets/voice/02.wav" data-start="5.638"
+             data-duration="16.556" data-track-index="10" data-volume="1"></audio>
+      <audio id="voice-s03-refusal-wall" src="assets/voice/03.wav" data-start="22.994"
+             data-duration="20.254" data-track-index="10" data-volume="1"></audio>
+      <audio id="voice-s04-fix" src="assets/voice/04.wav" data-start="44.048"
+             data-duration="23.745" data-track-index="10" data-volume="1"></audio>
+      <audio id="voice-s05-the-market" src="assets/voice/05.wav" data-start="68.593"
+             data-duration="17.075" data-track-index="10" data-volume="1"></audio>
+      <audio id="voice-s06-ceiling" src="assets/voice/06.wav" data-start="86.468"
+             data-duration="11.903" data-track-index="10" data-volume="1"></audio>
+      <audio id="voice-s07-no-export" src="assets/voice/07.wav" data-start="99.171"
+             data-duration="14.516" data-track-index="10" data-volume="1"></audio>
+      <audio id="voice-s08-teacher" src="assets/voice/08.wav" data-start="114.487"
+             data-duration="17.662" data-track-index="10" data-volume="1"></audio>
+      <audio id="voice-s09-meaning" src="assets/voice/09.wav" data-start="132.949"
+             data-duration="15.664" data-track-index="10" data-volume="1"></audio>
+      <audio id="voice-s10-disclosure" src="assets/voice/10.wav" data-start="149.413"
+             data-duration="12.144" data-track-index="10" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

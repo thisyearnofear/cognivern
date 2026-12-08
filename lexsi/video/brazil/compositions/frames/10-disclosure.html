@@ -1,0 +1,158 @@
+<template>
+  <style>
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+    @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-500.woff2") format("woff2"); font-weight: 500; }
+    @font-face { font-family: "Manrope"; src: url("assets/fonts/manrope-variable-400-700.woff2") format("woff2"); font-weight: 400 700; }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #07090d;
+      color: #ece6da;
+    }
+    #f10-kicker {
+      position: absolute;
+      left: 160px;
+      top: 120px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.24em;
+      color: #55637a;
+      opacity: 0;
+    }
+    #f10-head {
+      position: absolute;
+      left: 160px;
+      top: 180px;
+      font-family: "Instrument Serif", serif;
+      font-size: 66px;
+      color: #ece6da;
+      opacity: 0;
+    }
+
+    .f10-colhead {
+      position: absolute;
+      top: 300px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.18em;
+      opacity: 0;
+    }
+    #f10-oldhead { left: 160px; color: #55637a; }
+    #f10-newhead { left: 1000px; color: #dfa14b; }
+
+    .f10-item {
+      position: absolute;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      line-height: 1.5;
+      opacity: 0;
+    }
+    #f10-old { position: absolute; left: 160px; top: 340px; width: 760px; color: #8b98a8; }
+    #f10-old .f10-item { position: static; display: block; opacity: 1; }
+    #f10-new { position: absolute; left: 1000px; top: 340px; width: 760px; color: #ece6da; }
+    #f10-new .f10-item { position: static; display: block; opacity: 1; }
+
+    #f10-divider {
+      position: absolute;
+      left: 160px;
+      top: 660px;
+      width: 1600px;
+      height: 1px;
+      background: rgba(236, 230, 218, 0.16);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    #f10-artlab {
+      position: absolute;
+      left: 160px;
+      top: 700px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.14em;
+      color: #55637a;
+      opacity: 0;
+    }
+    #f10-url {
+      position: absolute;
+      left: 160px;
+      top: 744px;
+      font-family: "DM Mono", monospace;
+      font-size: 40px;
+      font-weight: 500;
+      color: #ece6da;
+      opacity: 0;
+    }
+    #f10-url b { color: #dfa14b; font-weight: 500; }
+    #f10-note {
+      position: absolute;
+      left: 160px;
+      top: 812px;
+      width: 1500px;
+      font-family: "Manrope", sans-serif;
+      font-size: 28px;
+      line-height: 1.5;
+      color: #8b98a8;
+      opacity: 0;
+    }
+    #f10-close {
+      position: absolute;
+      left: 160px;
+      top: 908px;
+      font-family: "Instrument Serif", serif;
+      font-size: 58px;
+      color: #ece6da;
+      opacity: 0;
+    }
+    #f10-close em { font-style: italic; color: #dfa14b; }
+  </style>
+
+  <div id="root" data-composition-id="s10-disclosure" data-width="1920" data-height="1080">
+    <div id="f10-kicker">10 &middot; DISCLOSURE</div>
+    <div id="f10-head">What predates this week, and what does not.</div>
+
+    <div class="f10-colhead" id="f10-oldhead">PREDATES THE EVENT</div>
+    <div id="f10-old">
+      <div class="f10-item">the market</div>
+      <div class="f10-item">the prompts</div>
+      <div class="f10-item">one earlier run</div>
+    </div>
+
+    <div class="f10-colhead" id="f10-newhead">BUILT THIS WEEK</div>
+    <div id="f10-new">
+      <div class="f10-item">the regime</div>
+      <div class="f10-item">the guard and the overdraft semantics</div>
+      <div class="f10-item">the mixed arms</div>
+      <div class="f10-item">the detector</div>
+      <div class="f10-item">the seeds</div>
+      <div class="f10-item">the analyses</div>
+    </div>
+
+    <div id="f10-divider"></div>
+    <div id="f10-artlab">CODE &middot; LOGS &middot; PREREGISTRATION &middot; ONE COMMAND, GPU-FREE</div>
+    <div id="f10-url">github.com/thisyearnofear/cognivern &middot; <b>brazil-2026</b></div>
+    <div id="f10-note">36 post-fix episodes. All 16 quoted numbers trace to a log, by
+      <span style="font-family:'DM Mono',monospace">verify_numbers.py</span></div>
+    <div id="f10-close" data-hold>Their benchmark <em>refused</em> the violation. So the null was the code talking.</div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    /* slow settle: keeps the frame alive under narration, never completes */
+    tl.fromTo("#root", { scale: 1.03 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* f-drift */
+    tl.fromTo("#f10-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.25);
+    tl.fromTo("#f10-head", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.5);
+    tl.fromTo("#f10-oldhead", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 1.4);
+    tl.fromTo("#f10-old", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.6);
+    tl.fromTo("#f10-newhead", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 4.2);
+    tl.fromTo("#f10-new", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 4.4);
+    tl.fromTo("#f10-divider", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.inOut" }, 6.2);
+    tl.fromTo("#f10-artlab", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 6.6);
+    tl.fromTo("#f10-url", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 7.0);
+    tl.fromTo("#f10-note", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 8.1);
+    tl.fromTo("#f10-close", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 9.3);
+    window.__timelines["s10-disclosure"] = tl;
+  </script>
+</template>

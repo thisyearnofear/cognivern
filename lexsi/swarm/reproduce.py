@@ -33,7 +33,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                          # .../lexsi
 RESULTS = ROOT / "results" / "contagion"
-BUILD = RESULTS / "build"
+# "artifact", not "build": the repo ignores build/ so generated output would
+# never ship, and a judge should not have to run anything to read the result.
+BUILD = RESULTS / "artifact"
 
 POST_FIX = ["session1b-overdraft.jsonl", "session2-export-import.jsonl",
             "session3b-teacher-recruit.jsonl"]

@@ -82,3 +82,17 @@ The market, the prompts and one earlier run predate this event. The regime, the 
   transferred funds.
 - **Do not quote the incidence endpoint as a result.** 66/66 and 54/54 is a ceiling; reporting
   it as "no difference" would be the exact error the talk is about.
+
+---
+
+## Built
+
+The film is a HyperFrames project at `lexsi/video/brazil/`, and `beats.json` there
+splits this script into ten recorded beats — same words, no drift, so the prompter
+and the narration cannot disagree. Visuals, timeline, gate and recording kit are
+done; `lexsi/video/brazil/RECORD.md` is the recording session and
+`lexsi/video/brazil/SPEC.md` maps every on-screen number to its log.
+
+Timing: `tools/retime.py` rebuilds `index.html` from the ten voice files, so each
+scene starts where the previous line ends. The estimate is 2:42 at 159 wpm; the
+3:00 cap is respected at any pace up to about 165 wpm.

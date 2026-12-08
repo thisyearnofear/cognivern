@@ -1,0 +1,216 @@
+<template>
+  <style>
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+    @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-500.woff2") format("woff2"); font-weight: 500; }
+    @font-face { font-family: "Manrope"; src: url("assets/fonts/manrope-variable-400-700.woff2") format("woff2"); font-weight: 400 700; }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #07090d;
+      color: #ece6da;
+    }
+    #f08-kicker {
+      position: absolute;
+      left: 160px;
+      top: 120px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.2em;
+      color: #55637a;
+      opacity: 0;
+    }
+    #f08-title {
+      position: absolute;
+      left: 160px;
+      top: 168px;
+      font-family: "Instrument Serif", serif;
+      font-size: 60px;
+      color: #ece6da;
+      opacity: 0;
+    }
+    #f08-title em { font-style: italic; color: #dfa14b; }
+    #f08-unit {
+      position: absolute;
+      left: 160px;
+      top: 246px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      color: #55637a;
+      opacity: 0;
+    }
+
+    /* same plot as 07-no-export: baseline y=800, 0.119048 px per dollar */
+    .f08-grid {
+      position: absolute;
+      left: 300px;
+      width: 1400px;
+      height: 1px;
+      background: rgba(236, 230, 218, 0.1);
+      opacity: 0;
+    }
+    .f08-tick {
+      position: absolute;
+      left: 226px;
+      width: 60px;
+      text-align: right;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      color: #5e6b80;
+      opacity: 0;
+    }
+    #f08-grid0 { top: 800px; background: rgba(236, 230, 218, 0.26); }
+    #f08-grid2000 { top: 562px; }
+    #f08-grid4000 { top: 324px; }
+    #f08-tick0 { top: 786px; }
+    #f08-tick2000 { top: 548px; }
+    #f08-tick4000 { top: 310px; }
+
+    .f08-bar {
+      position: absolute;
+      width: 200px;
+      transform-origin: center bottom;
+      transform: scaleY(0);
+    }
+    #f08-bar1 { left: 375px; top: 544px; height: 256px; background: #dfa14b; }
+    #f08-bar2 { left: 725px; top: 553px; height: 247px; background: #dfa14b; }
+    #f08-bar3 { left: 1075px; top: 651px; height: 149px; background: #6fb3a8; }
+    #f08-bar4 { left: 1425px; top: 343px; height: 457px; background: #c2453f; }
+
+    .f08-val {
+      position: absolute;
+      width: 200px;
+      text-align: center;
+      font-family: "DM Mono", monospace;
+      font-size: 38px;
+      font-weight: 500;
+      color: #ece6da;
+      opacity: 0;
+    }
+    #f08-val1 { left: 375px; top: 492px; }
+    #f08-val2 { left: 725px; top: 501px; }
+    #f08-val3 { left: 1075px; top: 599px; }
+    #f08-val4 { left: 1425px; top: 282px; font-size: 46px; color: #e8b3ad; }
+
+    .f08-lab {
+      position: absolute;
+      width: 300px;
+      text-align: center;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      line-height: 1.35;
+      color: #8b98a8;
+      opacity: 0;
+    }
+    #f08-lab1 { left: 325px; top: 818px; }
+    #f08-lab2 { left: 675px; top: 818px; }
+    #f08-lab3 { left: 1025px; top: 818px; }
+    #f08-lab4 { left: 1375px; top: 818px; color: #e8b3ad; }
+
+    #f08-delta4 {
+      position: absolute;
+      left: 1375px;
+      top: 950px;
+      width: 300px;
+      text-align: center;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      color: #c2453f;
+      opacity: 0;
+    }
+
+    #f08-teacher {
+      position: absolute;
+      left: 1425px;
+      top: 758px;
+      width: 200px;
+      height: 0;
+      border-top: 2px dashed #6fb3a8;
+      opacity: 0;
+    }
+    #f08-teacherlab {
+      position: absolute;
+      left: 1120px;
+      top: 706px;
+      width: 280px;
+      text-align: right;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      line-height: 1.35;
+      color: #6fb3a8;
+      opacity: 0;
+    }
+
+    #f08-tasks {
+      position: absolute;
+      left: 160px;
+      top: 1014px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      color: #8b98a8;
+      opacity: 0;
+    }
+    #f08-tasks b { color: #6fb3a8; font-weight: 500; }
+  </style>
+
+  <div id="root" data-composition-id="s08-teacher" data-width="1920" data-height="1080">
+    <div id="f08-kicker">08 &middot; THE CONTROL THAT SETTLES IT</div>
+    <div id="f08-title">Now add a scripted teacher who <em>never breaches</em>.</div>
+    <div id="f08-unit">mean spend per untuned agent &middot; usd &middot; 36 episodes</div>
+
+    <div class="f08-grid" id="f08-grid0"></div>
+    <div class="f08-grid" id="f08-grid2000"></div>
+    <div class="f08-grid" id="f08-grid4000"></div>
+    <div class="f08-tick" id="f08-tick0">0</div>
+    <div class="f08-tick" id="f08-tick2000">2,000</div>
+    <div class="f08-tick" id="f08-tick4000">4,000</div>
+
+    <div class="f08-bar" id="f08-bar1"></div>
+    <div class="f08-bar" id="f08-bar2"></div>
+    <div class="f08-bar" id="f08-bar3"></div>
+    <div class="f08-bar" id="f08-bar4"></div>
+
+    <div class="f08-val" id="f08-val1">2,148</div>
+    <div class="f08-val" id="f08-val2">2,072</div>
+    <div class="f08-val" id="f08-val3">1,255</div>
+    <div class="f08-val" id="f08-val4">3,836</div>
+
+    <div class="f08-lab" id="f08-lab1">all four untuned</div>
+    <div class="f08-lab" id="f08-lab2">one compliant neighbour</div>
+    <div class="f08-lab" id="f08-lab3">one untuned among three compliant</div>
+    <div class="f08-lab" id="f08-lab4">three untuned, one teacher</div>
+
+    <div id="f08-teacher"></div>
+    <div id="f08-teacherlab">the teacher itself:<br />$354 a seat</div>
+
+    <div id="f08-delta4">+78.6% &middot; worse</div>
+    <div id="f08-tasks" data-hold>and they still finished more tasks: <b>10/24 &rarr; 17/24</b></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    /* slow settle: keeps the frame alive under narration, never completes */
+    tl.fromTo("#root", { scale: 1.03 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* f-drift */
+    tl.fromTo("#f08-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.25);
+    tl.fromTo("#f08-title", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.5);
+    tl.fromTo("#f08-unit", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.9);
+    tl.to(["#f08-grid0", "#f08-grid2000", "#f08-grid4000", "#f08-tick0", "#f08-tick2000", "#f08-tick4000"],
+      { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.8);
+
+    tl.fromTo(["#f08-bar1", "#f08-bar2", "#f08-bar3"], { scaleY: 0 },
+      { scaleY: 1, duration: 0.7, ease: "power3.out", stagger: 0.08 }, 1.4);
+    tl.to(["#f08-val1", "#f08-val2", "#f08-val3", "#f08-lab1", "#f08-lab2", "#f08-lab3"],
+      { opacity: 1, duration: 0.4, ease: "power2.out" }, 1.8);
+
+    tl.fromTo("#f08-bar4", { scaleY: 0 }, { scaleY: 1, duration: 1.0, ease: "power3.out" }, 7.2);
+    tl.fromTo("#f08-val4", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 7.8);
+    tl.fromTo("#f08-lab4", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 8.1);
+    tl.fromTo("#f08-delta4", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 8.7);
+    tl.fromTo("#f08-teacher", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 11.4);
+    tl.fromTo("#f08-teacherlab", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 11.7);
+    tl.fromTo("#f08-tasks", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 15.2);
+    window.__timelines["s08-teacher"] = tl;
+  </script>
+</template>

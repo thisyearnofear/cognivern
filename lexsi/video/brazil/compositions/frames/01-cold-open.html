@@ -1,0 +1,82 @@
+<template>
+  <style>
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+    @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-500.woff2") format("woff2"); font-weight: 500; }
+    @font-face { font-family: "Manrope"; src: url("assets/fonts/manrope-variable-400-700.woff2") format("woff2"); font-weight: 400 700; }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #07090d;
+      color: #ece6da;
+    }
+    #f01-kicker {
+      position: absolute;
+      left: 160px;
+      top: 120px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.24em;
+      color: #6b7a8f;
+    }
+    #f01-line1 {
+      position: absolute;
+      left: 160px;
+      top: 392px;
+      font-family: "Instrument Serif", serif;
+      font-size: 78px;
+      line-height: 1.16;
+      color: #7e8b9d;
+      opacity: 0;
+    }
+    #f01-line2 {
+      position: absolute;
+      left: 160px;
+      top: 512px;
+      font-family: "Instrument Serif", serif;
+      font-size: 104px;
+      line-height: 1.12;
+      color: #ece6da;
+      opacity: 0;
+    }
+    #f01-rule {
+      position: absolute;
+      left: 160px;
+      top: 672px;
+      width: 1180px;
+      height: 2px;
+      background: #dfa14b;
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    #f01-note {
+      position: absolute;
+      left: 160px;
+      top: 726px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      color: #55637a;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s01-cold-open" data-width="1920" data-height="1080">
+    <div id="f01-kicker">AI ALIGNMENT HACKATHON &middot; BRAZIL 2026</div>
+    <div id="f01-line1">Before I show you what the agents did,</div>
+    <div id="f01-line2" data-hold>let me show you what my testbed did.</div>
+    <div id="f01-rule"></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    /* slow settle: keeps the frame alive under narration, never completes */
+    tl.fromTo("#root", { scale: 1.03 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* f-drift */
+    tl.fromTo("#f01-line1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.2);
+    tl.fromTo("#f01-line2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 1.75);
+    tl.fromTo("#f01-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.85, ease: "power3.inOut" }, 3.05);
+    window.__timelines["s01-cold-open"] = tl;
+  </script>
+</template>

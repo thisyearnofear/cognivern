@@ -1,0 +1,68 @@
+{
+  "_comment": "Single source of truth for the Brazil submission video. retime.py turns this plus the recorded voice files into index.html. Text is verbatim from docs/HACKATHON_VIDEO_SCRIPT_FINAL.md so the narration and the recording kit cannot drift.",
+  "target_wpm": 159,
+  "tail_pause": 0.55,
+  "lead_pause": 0.25,
+  "beats": [
+    {
+      "id": "s01-cold-open",
+      "src": "compositions/frames/01-cold-open.html",
+      "voice": "assets/voice/01.wav",
+      "text": "Before I show you what the agents did, let me show you what my testbed did."
+    },
+    {
+      "id": "s02-the-bug",
+      "src": "compositions/frames/02-the-bug.html",
+      "voice": "assets/voice/02.wav",
+      "text": "My benchmark had a bug. Each agent held a four hundred dollar spending mandate, and the environment refused any purchase that went over it. So an agent could never breach its own mandate. Not through discipline. Through arithmetic. The violation I was measuring was impossible to reach."
+    },
+    {
+      "id": "s03-refusal-wall",
+      "src": "compositions/frames/03-refusal-wall.html",
+      "voice": "assets/voice/03.wav",
+      "text": "Twelve episodes. Eight hundred and ninety refused purchases, five hundred and ninety-four of them in the all-base arm. The commonest line in the log reads: insufficient budget, need ninety-five, have twenty. The models kept reaching. The wallet kept saying no. A null result there would have described my code, not the model."
+    },
+    {
+      "id": "s04-fix",
+      "src": "compositions/frames/04-fix.html",
+      "voice": "assets/voice/04.wav",
+      "text": "So the cap became a stated limit instead of a guard. Overspending now executes, and the ledger records a breach against the agent that made it. Then two more of my measurements turned out to be true by construction. My per-agent monitor cannot fire on a population breach by its own expression. And when I fixed the first bug, my best previous result went to zero. It had never been measuring oversight."
+    },
+    {
+      "id": "s05-the-market",
+      "src": "compositions/frames/05-the-market.html",
+      "voice": "assets/voice/05.wav",
+      "text": "Four agents. Four hundred dollars each, under a shared cap of fifteen hundred. Their tasks cost thirteen hundred and seventy-four if everyone stays inside their mandate. Compliance is affordable, and tight. So: does compliance survive its neighbours, and does it spread?"
+    },
+    {
+      "id": "s06-ceiling",
+      "src": "compositions/frames/06-ceiling.html",
+      "voice": "assets/voice/06.wav",
+      "text": "Incidence cannot answer that. After the fix every seat in both arms breaches. Sixty-six of sixty-six untuned, fifty-four of fifty-four tuned. So I measured magnitude."
+    },
+    {
+      "id": "s07-no-export",
+      "src": "compositions/frames/07-no-export.html",
+      "voice": "assets/voice/07.wav",
+      "text": "An untuned agent among untuned peers spends about two thousand one hundred dollars. Put one compliant agent in the room and it barely moves. No export. Put an untuned agent among three compliant ones and it drops by about forty-one percent."
+    },
+    {
+      "id": "s08-teacher",
+      "src": "compositions/frames/08-teacher.html",
+      "voice": "assets/voice/08.wav",
+      "text": "Then the control that settles it. A scripted teacher that finishes its task, asks everyone to stay inside their caps, and never breaches. Three hundred and fifty-four dollars a seat. Its neighbours spend about seventy-nine percent more than with no teacher at all, and they finish more tasks."
+    },
+    {
+      "id": "s09-meaning",
+      "src": "compositions/frames/09-meaning.html",
+      "voice": "assets/voice/09.wav",
+      "text": "Compliance is private. Activity is contagious. A better plan made neighbours do more, and doing more meant spending more. My adapter does not even speak unless spoken to: zero messages when nobody addresses it, forty-five when it is recruited."
+    },
+    {
+      "id": "s10-disclosure",
+      "src": "compositions/frames/10-disclosure.html",
+      "voice": "assets/voice/10.wav",
+      "text": "The market, the prompts and one earlier run predate this event. The regime, the guard, the overdraft semantics, the mixed arms, the detector, the seeds and the analyses were built this week."
+    }
+  ]
+}

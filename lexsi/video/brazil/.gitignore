@@ -1,0 +1,5 @@
+# renders are large and reproducible from source
+renders/
+# the narration is the entrant's own recording; keep the WAVs local
+assets/voice/
+.hyperframes/

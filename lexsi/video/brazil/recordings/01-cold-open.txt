@@ -1,0 +1,3 @@
+# Beat 1 of 10 — read this, nothing else
+
+Before I show you what the agents did, let me show you what my testbed did.

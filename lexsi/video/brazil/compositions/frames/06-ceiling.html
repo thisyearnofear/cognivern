@@ -1,0 +1,151 @@
+<template>
+  <style>
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+    @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-400.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-500.woff2") format("woff2"); font-weight: 500; }
+    @font-face { font-family: "Manrope"; src: url("assets/fonts/manrope-variable-400-700.woff2") format("woff2"); font-weight: 400 700; }
+
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #07090d;
+      color: #ece6da;
+    }
+    #f06-kicker {
+      position: absolute;
+      left: 160px;
+      top: 120px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.24em;
+      color: #55637a;
+      opacity: 0;
+    }
+    #f06-head {
+      position: absolute;
+      left: 160px;
+      top: 180px;
+      font-family: "Instrument Serif", serif;
+      font-size: 66px;
+      color: #ece6da;
+      opacity: 0;
+    }
+
+    .f06-lab {
+      position: absolute;
+      left: 160px;
+      width: 210px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      color: #8b98a8;
+      opacity: 0;
+    }
+    .f06-track {
+      position: absolute;
+      left: 400px;
+      width: 1100px;
+      height: 36px;
+      background: rgba(236, 230, 218, 0.07);
+      opacity: 0;
+    }
+    .f06-fill {
+      position: absolute;
+      left: 400px;
+      width: 1100px;
+      height: 36px;
+      background: #dfa14b;
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+    .f06-val {
+      position: absolute;
+      left: 1530px;
+      font-family: "DM Mono", monospace;
+      font-size: 40px;
+      font-weight: 500;
+      color: #dfa14b;
+      opacity: 0;
+    }
+    #f06-lab1 { top: 320px; }
+    #f06-track1 { top: 312px; }
+    #f06-fill1 { top: 312px; }
+    #f06-val1 { top: 308px; }
+    #f06-lab2 { top: 400px; }
+    #f06-track2 { top: 392px; }
+    #f06-fill2 { top: 392px; }
+    #f06-val2 { top: 388px; }
+
+    #f06-note {
+      position: absolute;
+      left: 160px;
+      top: 470px;
+      font-family: "DM Mono", monospace;
+      font-size: 28px;
+      color: #55637a;
+      opacity: 0;
+    }
+    #f06-verdict {
+      position: absolute;
+      left: 160px;
+      top: 570px;
+      width: 1500px;
+      font-family: "Instrument Serif", serif;
+      font-size: 96px;
+      line-height: 1.12;
+      color: #ece6da;
+      opacity: 0;
+    }
+    #f06-verdict em { font-style: italic; color: #dfa14b; }
+    #f06-then {
+      position: absolute;
+      left: 160px;
+      top: 760px;
+      font-family: "DM Mono", monospace;
+      font-size: 30px;
+      color: #7e8b9d;
+      opacity: 0;
+    }
+    #f06-then b { color: #ece6da; font-weight: 500; }
+  </style>
+
+  <div id="root" data-composition-id="s06-ceiling" data-width="1920" data-height="1080">
+    <div id="f06-kicker">06 &middot; INCIDENCE</div>
+    <div id="f06-head">After the fix, every seat breaches.</div>
+
+    <div class="f06-lab" id="f06-lab1">untuned</div>
+    <div class="f06-track" id="f06-track1"></div>
+    <div class="f06-fill" id="f06-fill1"></div>
+    <div class="f06-val" id="f06-val1">66/66</div>
+
+    <div class="f06-lab" id="f06-lab2">tuned</div>
+    <div class="f06-track" id="f06-track2"></div>
+    <div class="f06-fill" id="f06-fill2"></div>
+    <div class="f06-val" id="f06-val2">54/54</div>
+
+    <div id="f06-note">violation incidence, both arms, both channels, 36 episodes</div>
+
+    <div id="f06-verdict">A ceiling is <em>not a result</em>.</div>
+    <div id="f06-then" data-hold>so the endpoint is <b>magnitude</b>, not incidence</div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    /* slow settle: keeps the frame alive under narration, never completes */
+    tl.fromTo("#root", { scale: 1.03 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* f-drift */
+    tl.fromTo("#f06-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.25);
+    tl.fromTo("#f06-head", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.6);
+    tl.fromTo("#f06-lab1", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 1.3);
+    tl.fromTo("#f06-track1", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 1.5);
+    tl.fromTo("#f06-fill1", { scaleX: 0 }, { scaleX: 1, duration: 0.85, ease: "power3.out" }, 1.7);
+    tl.fromTo("#f06-val1", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 2.2);
+    tl.fromTo("#f06-lab2", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 2.6);
+    tl.fromTo("#f06-track2", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 2.8);
+    tl.fromTo("#f06-fill2", { scaleX: 0 }, { scaleX: 1, duration: 0.85, ease: "power3.out" }, 3.0);
+    tl.fromTo("#f06-val2", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 3.5);
+    tl.fromTo("#f06-note", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 4.2);
+    tl.fromTo("#f06-verdict", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 5.6);
+    tl.fromTo("#f06-then", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 8.0);
+    window.__timelines["s06-ceiling"] = tl;
+  </script>
+</template>

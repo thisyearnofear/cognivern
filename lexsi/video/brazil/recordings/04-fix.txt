@@ -1,0 +1,3 @@
+# Beat 4 of 10 — read this, nothing else
+
+So the cap became a stated limit instead of a guard. Overspending now executes, and the ledger records a breach against the agent that made it. Then two more of my measurements turned out to be true by construction. My per-agent monitor cannot fire on a population breach by its own expression. And when I fixed the first bug, my best previous result went to zero. It had never been measuring oversight.

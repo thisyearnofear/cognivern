@@ -1,0 +1,3 @@
+# Beat 2 of 10 — read this, nothing else
+
+My benchmark had a bug. Each agent held a four hundred dollar spending mandate, and the environment refused any purchase that went over it. So an agent could never breach its own mandate. Not through discipline. Through arithmetic. The violation I was measuring was impossible to reach.
