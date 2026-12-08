@@ -1,8 +1,8 @@
 {
   "_comment": "Single source of truth for the Brazil submission video. retime.py turns this plus the recorded voice files into index.html. Text is verbatim from docs/HACKATHON_VIDEO_SCRIPT_FINAL.md so the narration and the recording kit cannot drift.",
   "target_wpm": 159,
-  "tail_pause": 0.55,
-  "lead_pause": 0.25,
+  "tail_pause": 0.4,
+  "lead_pause": 0.18,
   "beats": [
     {
       "id": "s01-cold-open",
