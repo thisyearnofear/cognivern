@@ -203,3 +203,7 @@ cognivern-signoz-trailer/
 
 # lexsi SFT datasets are submission artifacts (small, needed for repro)
 !/lexsi/data/
+
+# event selection reasoning stays local: the entry publishes its experiment, not its playbook
+/docs/HACKATHON_BRAZIL_STRATEGY.md
+/docs/HACKATHON_PIPELINE.md

@@ -2,7 +2,7 @@
 
 > Online track, AI Alignment Hackathon in Brazil, due 12 Dec morning. Judged on idea/novelty/
 > relevance, soundness/execution, results, clarity.
-> Plan: [`HACKATHON_BRAZIL_STRATEGY.md`](./HACKATHON_BRAZIL_STRATEGY.md) ·
+> Plan: kept locally (selection reasoning is not part of the entry) ·
 > Experiment: [`../lexsi/swarm/PREREGISTRATION_contagion_2026-12-12.md`](../lexsi/swarm/PREREGISTRATION_contagion_2026-12-12.md) ·
 > Scripts: [`HACKATHON_VIDEO_SCRIPTS.md`](./HACKATHON_VIDEO_SCRIPTS.md)
 

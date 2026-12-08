@@ -22,4 +22,4 @@ Leave with a named operator willing to walk through a recent case and a specific
 
 Only reopen engineering if operator evidence identifies a gap we would prioritize without this event. The candidate capability is an approval or decline attached to the original action in the existing mandate history; Tangem would be one optional signer, not the feature. Follow the [design-partner strategy](./PRODUCT_STRATEGY.md#distribution-built-into-the-product): validate repeated need before productizing.
 
-Any event entry must pass [all six selection tests](./HACKATHON_PIPELINE.md#alignment-filter--apply-before-entering-anything). Do not displace the Telegraph S2 close or the Prezenti Celo mainnet milestone. No event-specific page, policy engine, or MCP shim is in scope.
+Any event entry must pass our six selection tests (tracked locally, not published). Do not displace the Telegraph S2 close or the Prezenti Celo mainnet milestone. No event-specific page, policy engine, or MCP shim is in scope.

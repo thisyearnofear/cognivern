@@ -301,12 +301,12 @@ The video will state this split explicitly on screen, not only in the write-up.
   `Papajams/aya-expanse-8b-lexsi-v7` (LoRA, 2026-11-15) and `CohereLabs/aya-expanse-8b`;
   `...-v4` (the adapter v8 used) also present. Per-seat swapping needs no extra VRAM,
   which is what makes the composition matrix affordable.
-- Wrote `../../docs/HACKATHON_BRAZIL_STRATEGY.md` from the three post-mortems (kytos VCC
+- Wrote the event-selection note (kept locally) from the three post-mortems (kytos VCC
   2026, basanos Kaggle, cantheria field validation). Changes to this plan, adopted:
   write-up skeleton Tuesday and video script Wednesday (the scored artifact is scheduled
   first, not last); no new cells after Thursday's session; arm C detector precision and
   recall reported as headline numbers rather than caveats.
-- Registered the entry in `../../docs/HACKATHON_PIPELINE.md` (weak on stack adjacency,
+- Registered the entry in the local opportunity log (weak on stack adjacency,
   contested on timeline cost, entered for loop advancement and rail permanence).
 
 **Not started:** both GPU sessions and the Kaggle kernel routing.
