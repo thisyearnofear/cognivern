@@ -13,18 +13,20 @@
       color: #f4efe4;
       overflow: hidden;
     }
-    #f02-plate {
-      position: absolute;
-      inset: 0;
-      background: url("assets/plates/02-guard.jpg") center / cover no-repeat;
-      filter: saturate(0.8) contrast(1.02);
-    }
-    #f02-scrim {
+    #f02-field {
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(105deg, rgba(6, 8, 12, 0.97) 0%, rgba(6, 8, 12, 0.86) 44%, rgba(6, 8, 12, 0.52) 100%),
-        linear-gradient(180deg, rgba(6, 8, 12, 0.85) 0%, rgba(6, 8, 12, 0.2) 40%, rgba(6, 8, 12, 0.95) 92%);
+        radial-gradient(70% 60% at 66% 30%, rgba(223, 161, 75, 0.13) 0%, rgba(6, 8, 12, 0) 66%),
+        linear-gradient(180deg, #080b10 0%, #06080c 62%, #05070a 100%);
+    }
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+      background-size: 300px 300px;
     }
     #f02-kicker {
       position: absolute;
@@ -76,8 +78,8 @@
   </style>
 
   <div id="root" data-composition-id="s02-the-bug" data-width="1920" data-height="1080">
-    <div id="f02-plate"></div>
-    <div id="f02-scrim"></div>
+    <div class="grain"></div>
+    <div id="f02-field"></div>
     <div id="f02-kicker">02 &middot; THE BUG</div>
 
     <div id="f02-chain">
@@ -93,7 +95,7 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#f02-plate", { scale: 1.05 }, { scale: 1.0, duration: 90, ease: "none" }, 0);
+    tl.fromTo("#f02-field", { scale: 1.04 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* field-drift */
     tl.fromTo("#f02-kicker", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0);
     tl.fromTo("#f02-chain .row", { opacity: 0, x: -14 },
       { opacity: 1, x: 0, duration: 0.55, ease: "power3.out", stagger: 0.32 }, 1.1);

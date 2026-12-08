@@ -16,13 +16,22 @@
     #f10-plate {
       position: absolute;
       inset: 0;
-      background: url("assets/plates/05-archive.jpg") center / cover no-repeat;
-      filter: saturate(0.6) brightness(0.5) contrast(1.05);
+      background: url("assets/plates/01-testbed.jpg") center 72% / 168% no-repeat;
+      filter: saturate(0.55) brightness(0.42) contrast(1.06) hue-rotate(-6deg);
+      transform: scaleX(-1);
     }
     #f10-scrim {
       position: absolute;
       inset: 0;
       background: linear-gradient(180deg, rgba(6, 8, 12, 0.95) 0%, rgba(6, 8, 12, 0.84) 46%, rgba(6, 8, 12, 0.98) 94%);
+    }
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+      background-size: 300px 300px;
     }
     #f10-kicker {
       position: absolute;
@@ -112,6 +121,7 @@
   </style>
 
   <div id="root" data-composition-id="s10-disclosure" data-width="1920" data-height="1080">
+    <div class="grain"></div>
     <div id="f10-plate"></div>
     <div id="f10-scrim"></div>
     <div id="f10-kicker">10 &middot; DISCLOSURE</div>
@@ -139,7 +149,7 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#f10-plate", { scale: 1.05 }, { scale: 1.0, duration: 90, ease: "none" }, 0);
+    tl.fromTo("#f10-plate", { scale: 1.04 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* field-drift */
     tl.fromTo("#f10-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
     tl.fromTo("#f10-old", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.7);
     tl.fromTo("#f10-new", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 4.0);

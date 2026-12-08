@@ -17,6 +17,14 @@
       inset: 0;
       background: radial-gradient(80% 60% at 20% 0%, rgba(223, 161, 75, 0.09) 0%, rgba(6, 8, 12, 0) 60%);
     }
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+      background-size: 300px 300px;
+    }
     #f06-kicker {
       position: absolute;
       left: 150px;
@@ -105,6 +113,7 @@
   </style>
 
   <div id="root" data-composition-id="s06-ceiling" data-width="1920" data-height="1080">
+    <div class="grain"></div>
     <div id="f06-wash"></div>
     <div id="f06-kicker">06 &middot; INCIDENCE</div>
 
@@ -126,6 +135,7 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#f06-wash", { scale: 1.04 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* field-drift */
     tl.fromTo("#f06-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
     tl.fromTo(["#f06-lab1", "#f06-track1"], { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 1.1);
     tl.fromTo("#f06-fill1", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.out" }, 1.3);

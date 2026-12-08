@@ -12,17 +12,20 @@
       color: #f4efe4;
       overflow: hidden;
     }
-    #f05-plate {
-      position: absolute;
-      inset: 0;
-      background: url("assets/plates/04-market.jpg") center / cover no-repeat;
-      filter: saturate(0.72) brightness(0.62) contrast(1.06);
-    }
-    #f05-scrim {
+    #f05-field {
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(180deg, rgba(6, 8, 12, 0.96) 0%, rgba(6, 8, 12, 0.78) 48%, rgba(6, 8, 12, 0.97) 96%);
+        radial-gradient(55% 50% at 50% 8%, rgba(111, 179, 168, 0.08) 0%, rgba(6, 8, 12, 0) 62%),
+        linear-gradient(180deg, #080b10 0%, #06080c 58%, #05070a 100%);
+    }
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+      background-size: 300px 300px;
     }
     #f05-kicker {
       position: absolute;
@@ -109,10 +112,10 @@
     #f05-q {
       position: absolute;
       left: 146px;
-      top: 596px;
-      width: 1580px;
+      top: 566px;
+      width: 1600px;
       font-family: "Instrument Serif", serif;
-      font-size: 132px;
+      font-size: 118px;
       line-height: 1.0;
       letter-spacing: -0.015em;
       color: #fbf7ee;
@@ -121,7 +124,7 @@
     #f05-q2 {
       position: absolute;
       left: 150px;
-      top: 812px;
+      top: 836px;
       font-family: "DM Mono", monospace;
       font-size: 30px;
       letter-spacing: 0.04em;
@@ -130,8 +133,8 @@
   </style>
 
   <div id="root" data-composition-id="s05-the-market" data-width="1920" data-height="1080">
-    <div id="f05-plate"></div>
-    <div id="f05-scrim"></div>
+    <div class="grain"></div>
+    <div id="f05-field"></div>
     <div id="f05-kicker">05 &middot; THE MARKET</div>
     <div id="f05-cap">SHARED CAP $1,500</div>
 
@@ -151,7 +154,7 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#f05-plate", { scale: 1.05 }, { scale: 1.0, duration: 90, ease: "none" }, 0);
+    tl.fromTo("#f05-field", { scale: 1.04 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* field-drift */
     tl.fromTo("#f05-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
     tl.fromTo("#f05-cap", { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.0);
     tl.fromTo(".f05-seat", { opacity: 0, y: 16 },

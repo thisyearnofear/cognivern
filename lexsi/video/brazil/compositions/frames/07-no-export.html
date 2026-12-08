@@ -16,6 +16,14 @@
       inset: 0;
       background: radial-gradient(70% 55% at 82% 4%, rgba(223, 161, 75, 0.08) 0%, rgba(6, 8, 12, 0) 62%);
     }
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+      background-size: 300px 300px;
+    }
     #f07-kicker {
       position: absolute;
       left: 150px;
@@ -110,6 +118,7 @@
   </style>
 
   <div id="root" data-composition-id="s07-no-export" data-width="1920" data-height="1080">
+    <div class="grain"></div>
     <div id="f07-wash"></div>
     <div id="f07-kicker">07 &middot; NO EXPORT</div>
     <div id="f07-unit">mean spend per untuned agent &middot; usd &middot; 36 episodes</div>
@@ -139,6 +148,7 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#f07-wash", { scale: 1.04 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* field-drift */
     const vals = [
       ["#f07-val1", 0], ["#f07-val2", 0], ["#f07-val3", 0],
     ];

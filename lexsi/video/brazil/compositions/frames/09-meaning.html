@@ -19,6 +19,14 @@
       background:
         linear-gradient(90deg, rgba(111, 179, 168, 0.07) 0%, rgba(6, 8, 12, 0) 34%, rgba(6, 8, 12, 0) 66%, rgba(223, 161, 75, 0.09) 100%);
     }
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+      background-size: 300px 300px;
+    }
     #f09-kicker {
       position: absolute;
       left: 150px;
@@ -96,6 +104,7 @@
   </style>
 
   <div id="root" data-composition-id="s09-meaning" data-width="1920" data-height="1080">
+    <div class="grain"></div>
     <div id="f09-wash"></div>
     <div id="f09-kicker">09 &middot; WHAT IT MEANS</div>
     <div id="f09-rule"></div>
@@ -121,6 +130,7 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#f09-wash", { scale: 1.04 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* field-drift */
     tl.fromTo("#f09-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
     tl.fromTo("#f09-rule", { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.7, ease: "power3.out" }, 0.4);
     tl.fromTo("#f09-left", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.9);

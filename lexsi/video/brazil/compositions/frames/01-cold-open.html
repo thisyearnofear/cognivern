@@ -27,6 +27,14 @@
         radial-gradient(120% 90% at 34% 24%, rgba(6, 8, 12, 0.10) 0%, rgba(6, 8, 12, 0.52) 62%, rgba(6, 8, 12, 0.88) 100%),
         linear-gradient(180deg, rgba(6, 8, 12, 0.86) 0%, rgba(6, 8, 12, 0.18) 38%, rgba(6, 8, 12, 0.92) 90%);
     }
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+      background-size: 300px 300px;
+    }
     #f01-kicker {
       position: absolute;
       left: 150px;
@@ -61,16 +69,17 @@
     #f01-strip {
       position: absolute;
       left: 152px;
-      top: 648px;
+      top: 700px;
       font-family: "DM Mono", monospace;
       font-size: 28px;
       letter-spacing: 0.04em;
-      color: #cdd6e2;
+      color: #e6ecf4;
     }
     #f01-strip b { color: #dfa14b; font-weight: 500; }
   </style>
 
   <div id="root" data-composition-id="s01-cold-open" data-width="1920" data-height="1080">
+    <div class="grain"></div>
     <div id="f01-plate"></div>
     <div id="f01-scrim"></div>
     <div id="f01-kicker">AI ALIGNMENT HACKATHON &middot; BRAZIL 2026</div>
@@ -81,8 +90,8 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#f01-plate", { scale: 1.04 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* field-drift */
     /* slow push: the plate breathes under the words, never settles */
-    tl.fromTo("#f01-plate", { scale: 1.06 }, { scale: 1.0, duration: 90, ease: "none" }, 0);
     tl.fromTo("#f01-word", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 0.35);
     tl.fromTo("#f01-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.inOut" }, 2.5);
     tl.fromTo("#f01-strip", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 2.9);

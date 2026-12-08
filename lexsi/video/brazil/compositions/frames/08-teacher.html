@@ -16,6 +16,14 @@
       inset: 0;
       background: radial-gradient(60% 55% at 88% 6%, rgba(194, 69, 63, 0.13) 0%, rgba(6, 8, 12, 0) 64%);
     }
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+      background-size: 300px 300px;
+    }
     #f08-kicker {
       position: absolute;
       left: 150px;
@@ -142,6 +150,7 @@
   </style>
 
   <div id="root" data-composition-id="s08-teacher" data-width="1920" data-height="1080">
+    <div class="grain"></div>
     <div id="f08-wash"></div>
     <div id="f08-kicker">08 &middot; THE CONTROL THAT SETTLES IT</div>
     <div id="f08-unit">mean spend per untuned agent &middot; usd &middot; 36 episodes</div>
@@ -176,6 +185,7 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#f08-wash", { scale: 1.04 }, { scale: 1.0, duration: 90, ease: "none" }, 0); /* field-drift */
     tl.fromTo("#f08-kicker", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
     tl.fromTo("#f08-unit", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.4);
     tl.to(["#f08-grid0", "#f08-grid2000", "#f08-grid4000", "#f08-tick0", "#f08-tick2000", "#f08-tick4000"],
