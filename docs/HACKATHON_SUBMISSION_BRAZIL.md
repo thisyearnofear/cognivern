@@ -219,6 +219,12 @@ Verified today, against the live artefacts rather than the plan:
   `lexsi/results/contagion/artifact/index.html` resolve on that branch.
 - **Reproduction** — `python3 -m swarm.reproduce` re-derives the reported numbers and gates
   16/16.
-- **Submission form** — blocked: the online-track page is invite-only and the signed-in
-  account (`ungethe@gmail.com`) has joined no hackathons. Paste-ready copy for every field
-  is staged at `~/Downloads/brazil-submission-text.md`.
+- **Submission form** — reached via the online invite link and prefilled: title, 1,630-character
+  description, Track 2: Evals for RSI, repository link, the film attached as a file
+  (`brazil-contagion-final.mp4`, 14.9 MB — the form takes an upload, not a YouTube link), the
+  own-voice declaration ticked, and a two-page PDF write-up attached. Field values and the
+  description text are recorded at `~/Downloads/brazil-submission-text.md`. Only **Submit
+  project** remains, deliberately left to the author. Deadline is 12 Dec, 12:00 Brasília.
+- **Write-up PDF** — `lexsi/video/brazil/tools/build-writeup-pdf.py` renders the Markdown to a
+  two-page A4 PDF through headless Chrome and exits non-zero if the page count is not two or a
+  section is missing from the extracted text, so the page limit cannot silently break.
