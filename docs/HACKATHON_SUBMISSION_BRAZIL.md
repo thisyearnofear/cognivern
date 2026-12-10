@@ -224,7 +224,16 @@ Verified today, against the live artefacts rather than the plan:
   (`brazil-contagion-final.mp4`, 14.9 MB — the form takes an upload, not a YouTube link), the
   own-voice declaration ticked, and a two-page PDF write-up attached. Field values and the
   description text are recorded at `~/Downloads/brazil-submission-text.md`. Only **Submit
-  project** remains, deliberately left to the author. Deadline is 12 Dec, 12:00 Brasília.
+  project** was pressed by the author on 10 Dec; the entry is **submitted and complete**,
+  visible in the public project list. Deadline is 12 Dec, 12:00 Brasília (15:00 GMT).
+
+  The first submit went through **without the write-up**: the PDF's presigned PUT failed with
+  `NotReadableError`, because the browser cannot read files under `~/Downloads` (macOS folder
+  permission) — the chip showed the file and its size from metadata alone, so the form looked
+  complete while the upload had never happened. Copying the PDF to `/tmp` and attaching from
+  there fixed it. Verified after the fact: video 169.6 s at 1920×1080 with no error, PDF served as
+  `application/pdf` at exactly 151,069 bytes. **Attach uploads from `/tmp` or the repo, never
+  from `~/Downloads`, and re-read the submitted page rather than trusting the form.**
 - **Write-up PDF** — `lexsi/video/brazil/tools/build-writeup-pdf.py` renders the Markdown to a
   two-page A4 PDF through headless Chrome and exits non-zero if the page count is not two or a
   section is missing from the extracted text, so the page limit cannot silently break.
