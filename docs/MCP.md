@@ -112,10 +112,49 @@ Out of scope for v1: spend execution (stays operator-gated), mandate creation
 (keep the write surface small until key-scope hardening is reviewed), WebMCP
 parity (separate surface, feature-detected).
 
+## Connecting a host
+
+**Remote (Streamable HTTP)** — the deployment exposes `POST /api/mcp`
+(stateless; no session negotiation). Host config points at the URL with a
+workspace API key carrying `governance:read` for read tools plus
+`governance:write` for `spend_check` / `outcome_sync`:
+
+```jsonc
+{
+  "mcpServers": {
+    "cognivern": {
+      "type": "http",
+      "url": "https://api.cognivern.persidian.com/api/mcp",
+      "headers": { "x-api-key": "cvn_…" }
+    }
+  }
+}
+```
+
+**Local (stdio)** — for self-hosters and dev, the same server runs in-process
+against the deployment's own database. Auth is the same workspace key — there
+is no second auth path:
+
+```jsonc
+{
+  "mcpServers": {
+    "cognivern": {
+      "command": "pnpm",
+      "args": ["--dir", "/path/to/cognivern", "mcp:stdio"],
+      "env": { "COGNIVERN_API_KEY": "cvn_…" }
+    }
+  }
+}
+```
+
 ## Verifying
 
+- `tests/unit/McpServer.test.ts` — protocol-level contract tests through the
+  SDK client over in-memory transport: tool surface, REST parity on
+  `mandate_list`, workspace isolation, deterministic spend_check allow/deny,
+  read-only key scope enforcement, honest empty/not-found states.
+- Smoke-verified 2026-12-11 against a seeded local deployment: Streamable HTTP
+  initialize/tools-list/tools-call via curl and via the SDK's
+  `StreamableHTTPClientTransport` (deny over ceiling, approve within, audit
+  receipt ids present); stdio transport verified with piped JSON-RPC.
 - `npx @modelcontextprotocol/inspector` against both transports.
-- Contract test: the same mandate op invoked via REST and via MCP returns
-  byte-identical domain payloads.
-- A host smoke test (one real MCP client attaching, listing tools, calling
-  `spend_check` against the demo seed) is the acceptance bar.
