@@ -107,6 +107,10 @@ export function createCognivernMcpServer(ctx: McpAuthContext): McpServer {
             "Evaluate only this active workspace policy; default evaluates all active policies",
           ),
       },
+      // Not read-only: approved/held outcomes are recorded to spend history
+      // and the audit trail. Never destructive — a denial changes nothing
+      // beyond its own receipt.
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     },
     async ({ agentId, action, policyId }) => {
       requireToolScope(ctx, "spend_check");
@@ -155,6 +159,7 @@ export function createCognivernMcpServer(ctx: McpAuthContext): McpServer {
       inputSchema: {
         mandateId: z.string().min(1).describe("The mandate id"),
       },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
     },
     async ({ mandateId }) => {
       requireToolScope(ctx, "outcome_sync");

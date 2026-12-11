@@ -6,6 +6,8 @@ Cognivern makes autonomous work fundable: a business can define a bounded mandat
 
 **Try it:** [Live app](https://cognivern.persidian.com) · [API](https://api.cognivern.persidian.com) · [PromptOS](https://cognivern.persidian.com/os)
 
+**Connect an agent (MCP):** the control plane speaks the Model Context Protocol natively — point any MCP host (Claude Code, Codex, Cursor, …) at `https://api.cognivern.persidian.com/api/mcp` with a workspace API key and it can list mandates, policy-check proposed spend, sync outcomes, and export audit statements. See [docs/MCP.md](./docs/MCP.md) for host setup, tool reference, and the rail's design rules.
+
 > Decision models via Runware `/v1/systemone`: `typesafe:jev@latest` + `runware:laya@1` (FREE until Oct 12) for confidence-gated spend.
 
 ## Choose your path
