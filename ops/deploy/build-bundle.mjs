@@ -28,6 +28,7 @@ const NATIVE_EXTERNALS = [
   "utf-8-validate",
   "secp256k1",
   "keccak",
+  "@dynamic-labs-wallet/node",
   // WASM packages that load files from disk at runtime
   "@cofhe/sdk",
   "@fhenixprotocol/cofhe-contracts",
@@ -60,7 +61,7 @@ await build({
   external: NATIVE_EXTERNALS,
   // Resolve workspace package and path aliases
   alias: {
-    "@cognivern/shared": resolve(ROOT, "packages/shared/src/index.ts"),
+    "@cognivern/shared": resolve(ROOT, "packages/shared/src"),
     "@backend": resolve(ROOT, "src/backend"),
     "@": resolve(ROOT, "src"),
   },
