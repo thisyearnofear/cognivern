@@ -423,9 +423,21 @@ export class ApiModule extends BaseService {
       return next();
     }
 
-    // Skip if already authenticated via JWT (Bearer token)
+    // Bearer carrying cvn_ workspace-key material authenticates as the key,
+    // exactly as x-api-key does. Hosts whose MCP/HTTP clients only speak
+    // RFC-6750 bearer (Codex CLI, several MCP client libs) cannot send
+    // x-api-key at all; JWTs never carry the cvn_ prefix so there is no
+    // collision with the session path.
     const authHeader = req.headers.authorization;
     if (authHeader?.startsWith('Bearer ')) {
+      const bearerToken = authHeader.slice('Bearer '.length).trim();
+      if (bearerToken.startsWith('cvn_')) {
+        const bearerRecord = resolveApiKeyRecord(bearerToken);
+        if (bearerRecord) {
+          req.workspaceId = bearerRecord.workspaceId;
+          req.apiKeyRecord = { keyId: bearerRecord.keyId, scopes: bearerRecord.scopes };
+        }
+      }
       return next();
     }
 
