@@ -34,6 +34,18 @@ stated plainly in the submission.
   (the API outage fixed in the same window); demo workspace bootstrapped
   through the public product API; production `tools/call` verified
   (deny/approve + receipts).
+- 2026-12-11 — Bearer-carried workspace keys accepted (`Authorization: Bearer
+  cvn_*`) so MCP-convention hosts connect without custom header support;
+  verified live with a real Codex session driving the procurement scenario
+  through native MCP calls only.
+- 2026-12-11 — truthful tool annotations shipped (`readOnlyHint` false on
+  `spend_check`/`outcome_sync`); host-side auto-approval now correct by spec.
+  Deploy of that commit deferred — production runs the verified build; the
+  demo surface is unaffected (annotations are host metadata).
+- 2026-12-11 — submission assets produced: 130s demo film (narrated, real
+  captured MCP traffic re-timed) and 9-page PDF deck. Dashboard deadline
+  reads **Dec 13 15:00 GMT** — an hour earlier than the event page copy;
+  treating 15:00 UTC as the hard cutoff.
 
 ## Retro
 
