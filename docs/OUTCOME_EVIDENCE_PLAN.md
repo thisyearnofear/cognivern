@@ -130,6 +130,13 @@ Native verification (2026-11-25): Chrome for Testing 157.0.8103.38 on localhost,
 
 ### Milestone C — server MCP mandate tools (parallel, headless)
 
+**Status: in progress — pulled forward into the Agent Stack 48 build window
+(Dec 11–13 2026).** Durable rail design, v1 tool surface, and the tool-agnostic
+sponsor-integration doctrine now live in [`MCP.md`](./MCP.md); event tracker in
+[`history/AGENT_STACK_48.md`](./history/AGENT_STACK_48.md). Note the legacy
+`/api/mcp/*` endpoints are bespoke marketplace formats, not the MCP protocol —
+the delta is a real spec-compliant server.
+
 Keep `/api/mcp/governance-check`; add discovery + tools for mandate
 list/get, outcome sync, statement preview/export — same domain ops, no forked
 business logic.

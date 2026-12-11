@@ -40,6 +40,7 @@ commit it or copy its contents into public docs.
 - [CLEANVERSE.md](./CLEANVERSE.md) — CVI/CVA verified-capital rail on Monad
 - [FLARE.md](./FLARE.md) — confidential spend-policy evaluation in a Flare Compute Extension
 - [KEEPERHUB.md](./KEEPERHUB.md) — governed execution via KeeperHub keepers
+- [MCP.md](./MCP.md) — spec-compliant MCP server rail; tool-agnostic sponsor integration doctrine
 - [TELEGRAPH.md](./TELEGRAPH.md) — verified AI intelligence, confidence-gated, x402-paid
 - [TELEGRAPH_COMMERCIALIZATION.md](./TELEGRAPH_COMMERCIALIZATION.md) — plan for turning Telegraph decision assurance into paid commercial evidence
 - [TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md](./TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md) — buyer-facing Supplier Payment Assurance evidence brief and design-partner evaluation frame
@@ -52,11 +53,12 @@ commit it or copy its contents into public docs.
 
 ## Program status
 
-Status as of **2026-12-03**. Update this table when a program changes state;
+Status as of **2026-12-11**. Update this table when a program changes state;
 never bake deadlines into `AGENTS.md` or rail docs.
 
 | Program | Type | Status | Reference |
 | --- | --- | --- | --- |
+| Agent Stack 48 (lablab) | Hackathon | Entered — Track 2; server MCP rail (Milestone C) built in-window Dec 11–13; submission due Dec 13 16:00 UTC | [thin doc](./history/AGENT_STACK_48.md) · [MCP.md](./MCP.md) |
 | Canton Community Research Grants (November 2026) | Research grant | Published Nov 22; shared on X — grant outcome pending | [DEV article](https://dev.to/papajams/sealed-from-whom-what-each-party-can-see-in-a-canton-procurement-auction-442b) · [publication record](./history/CANTON_RESEARCH_NOV26.md) |
 | TestSprite Season 4 | Hackathon | Concluded — submission window closed; repo doc records incomplete submission requirements | [submission](./history/TESTSPRITE_S4_SUBMISSION.md) · [verification doc](./TESTING.md) |
 | HackCanton S3 | Hackathon | Concluded Oct 21 2026 — not shortlisted; [retro](./history/HACKATHON_SUBMISSION_HACKCANTON_S3.md#retrospective) | [submission](./history/HACKATHON_SUBMISSION_HACKCANTON_S3.md) |

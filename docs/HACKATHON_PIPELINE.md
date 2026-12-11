@@ -1,6 +1,6 @@
 # Hackathon & Program Pipeline — selection doctrine and live evaluation
 
-> Status as of **2026-11-30**. Update when opportunities are evaluated, entered,
+> Status as of **2026-12-11**. Update when opportunities are evaluated, entered,
 > or concluded. Entered programs graduate to the program status table in
 > [`README.md`](./README.md); concluded submission material archives to
 > [`history/`](./history/) per repo convention.
@@ -154,6 +154,43 @@ enter when at least loop advancement and rail permanence are strong passes.
 - **Verdict: enter.** Lowest-friction, highest-EV move on the board. Ideal
   start: when the Solana rail has its first real settlement evidence to build
   the sprint narrative around.
+
+## Live evaluation — 2026-12-11 scan
+
+### Agent Stack 48 (lablab) — **aligned; entered**
+
+- **What:** 48h online hackathon, Dec 11 17:00 CET → Dec 13 17:00 CET 2026,
+  free, worldwide, any stack. Two tracks — specialized AI agents; tools &
+  toolkits for AI agents (MCP servers, APIs, SDKs) — one prize pool (TBA;
+  sponsor prizes: Wellknown, Sandcovery credits). Submission: public repo +
+  live demo URL + video + PDF deck.
+- **Alignment-filter application:**
+  - **Loop advancement: strong pass.** The entry is Milestone C of
+    [`OUTCOME_EVIDENCE_PLAN.md`](./OUTCOME_EVIDENCE_PLAN.md) — the spec-compliant
+    server MCP rail — pulled forward. The agent-interface surface is the control
+    plane's missing distribution layer; this is north-star work with a deadline
+    attached, not a hackathon-shaped detour.
+  - **Rail permanence: strong pass.** The MCP server is permanent product
+    infrastructure ([`MCP.md`](./MCP.md)). Only the video/deck are disposable.
+  - **Stack adjacency: pass.** MCP is host- and chain-neutral — no new rail
+    dependency. Sponsor tooling (Wellknown index, Sandcovery/BoxLite sandboxes,
+    Gemini inference) plugs in as optional, substitutable adapters per the
+    tool-agnostic doctrine in `MCP.md`; nothing sponsor-shaped enters the core path.
+  - **Eligibility honesty: pass with care.** lablab's rulebook has no explicit
+    code-written-in-window clause, but the spirit of a 48h event applies: the
+    protocol server, tool surface, and host integration are written in the
+    window on the pre-existing substrate, and the submission states the
+    preexisting-vs-new boundary plainly (same discipline as the ETHGlobal
+    Extend-Open-Source entry).
+  - **Timeline cost: pass.** One weekend; no displacement — the next dated
+    north-star obligation is the Prezenti Celo mainnet milestone (Dec 29).
+  - **Distribution value: weak-to-moderate.** Prize pool is literally TBA and
+    lablab's audience is mostly generic hacker noise, but the MCP/agent-infra
+    slice overlaps the control plane's actual buyers, and a Wellknown listing
+    is durable discovery surface. The honest value here is deadline pressure
+    on Milestone C; treat prizes as noise.
+- **Verdict: enter Track 2** (tools & toolkits). Build only Milestone C scope;
+  no track-1 agent, no sponsor-chasing features.
 
 ## Ruled out in this scan (for the record)
 
