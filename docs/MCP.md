@@ -96,6 +96,16 @@ Point-in-time notes — re-verify before relying on any of these:
 - **Google (Gemini API / AI Studio / Gemma)** — inference sponsor. Slots into
   the existing multi-provider gateway as one more endpoint.
 
+## Semantics worth knowing
+
+A `spend_check` is a **pre-flight decision**, not capital consumption. Every
+decision — approve, deny, hold — is receipted to the audit trail with a
+content hash, but `statement_preview` reports *consumed* capital: allocations
+actually settled through execution rails, attributed to runs. A mandate whose
+agent only ever checked spend shows zero consumption in its statement, with
+the full decision history still in the audit log. This separation is the
+product: the gate and the ledger are different primitives.
+
 ## Tool surface — v1 scope
 
 Same domain ops as the Capital UI, no more:
