@@ -29,6 +29,11 @@ stated plainly in the submission.
 
 - 2026-12-11 — entered; alignment filter applied (pipeline doc); Milestone C
   pulled forward; `docs/MCP.md` rail design adopted.
+- 2026-12-11 — server implemented + tested (`src/backend/modules/mcp/`, 7
+  tools, stdio + Streamable HTTP, workspace-key auth); deployed to production
+  (the API outage fixed in the same window); demo workspace bootstrapped
+  through the public product API; production `tools/call` verified
+  (deny/approve + receipts).
 
 ## Retro
 

@@ -158,3 +158,9 @@ is no second auth path:
   `StreamableHTTPClientTransport` (deny over ceiling, approve within, audit
   receipt ids present); stdio transport verified with piped JSON-RPC.
 - `npx @modelcontextprotocol/inspector` against both transports.
+- Production-verified 2026-12-11 against the live deployment: workspace
+  bootstrap (register → upgrade → agent/policy/mandate/API-key) driven entirely
+  through the public product API, then `initialize` / `tools/list` /
+  `tools/call` over Streamable HTTP — deterministic deny over the workspace
+  ceiling (`Amount 400 exceeds threshold 250`), approve within it, audit
+  receipt ids present in both outcomes.
