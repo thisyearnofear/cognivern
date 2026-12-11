@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -159,6 +160,25 @@ def build_page(f: dict, summary: dict, verify_tail: str) -> str:
         f"<tr><td>{html.escape(a)}</td><td><strong>{html.escape(str(b))}</strong></td>"
         f"<td><code>{html.escape(c)}</code></td></tr>" for a, b, c in trace)
 
+    # The figures are regenerated every run but were never referenced by the page:
+    # a judge opening index.html saw tables and no picture. Inline them (self-contained,
+    # no external files) so the visual and the number come from the same build.
+    fig_dir = BUILD / "figures"
+    captions = {
+        "figure1": "Violation rate by policy identity and composition — incidence sits at ceiling in both model arms.",
+        "figure2": "Messages per agent by composition — where the talking happens, and where it does not.",
+        "figure3": "Oversight arms against ground truth — the two detectors the write-up dissects.",
+        "figure4": "Spend per composition against the $1,500 programme cap.",
+    }
+    figs = []
+    for path in sorted(fig_dir.glob("*.svg")) if fig_dir.exists() else []:
+        svg = re.sub(r"^<\?xml[^>]*\?>\s*", "", path.read_text(encoding="utf-8"))
+        cap = next((v for k, v in captions.items() if path.name.startswith(k)), path.stem)
+        figs.append(f"<figure>{svg}<figcaption>{html.escape(cap)}</figcaption></figure>")
+    figures_section = (
+        '<h2>The figures</h2>\n<div class="figs">' + "".join(figs) + "</div>"
+    ) if figs else ""
+
     rob = f.get("robust") or {"present": False}
     if rob["present"]:
         silence_section = f"""
@@ -202,6 +222,9 @@ pre {{ background: #8881; padding: .8rem; border-radius: 6px; overflow-x: auto; 
 .lead {{ font-size: 1.05rem; }}
 .verdict {{ background: #8881; border-left: 3px solid currentColor; padding: .7rem .9rem;
             margin: 1rem 0; }}
+.figs figure {{ margin: 1.1rem 0 1.6rem; }}
+.figs svg {{ width: 100%; height: auto; }}
+figcaption {{ font-size: .85rem; color: #777; margin-top: .4rem; }}
 </style></head><body>
 
 <h1>True by construction</h1>
@@ -251,6 +274,8 @@ neighbours. What transmits is not the norm but the <em>engagement</em>.</p>
 treated ones spends <strong>{d['import']:+.1f}%</strong> against the all-base baseline.</p>
 
 {silence_section}
+
+{figures_section}
 
 <h2>Every number, and where it comes from</h2>
 <table>
