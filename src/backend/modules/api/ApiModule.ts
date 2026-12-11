@@ -58,6 +58,7 @@ import { hydraDbMandateContext } from '@backend/services/hydradb/HydraDbMandateC
 import { sharedLedgerCommitmentService } from '@backend/services/credits/LedgerCommitmentService.js';
 import { ApiKeyController, resolveApiKeyRecord } from './controllers/ApiKeyController.js';
 import { isKeyManagementPath, requiredScopeForRoute } from './keyScopes.js';
+import { handleMcpRequest, handleMcpMethodNotAllowed } from '@backend/modules/mcp/http.js';
 import { authMiddleware } from '@backend/middleware/authMiddleware.js';
 import { workspaceMiddleware } from '@backend/middleware/workspaceMiddleware.js';
 import { demoInterceptor } from '@backend/middleware/demoInterceptor.js';
@@ -714,6 +715,18 @@ export class ApiModule extends BaseService {
     apiRouter.use(createMandateRoutes(this.ctrl('mandate')));
     apiRouter.use(createOutcomeObservationRoutes(this.ctrl('outcomeObservation')));
     apiRouter.use(createCreditProgramRoutes(this.ctrl('creditProgram')));
+
+    // Spec-compliant MCP server (Streamable HTTP, stateless) — the rail that
+    // lets any MCP host operate mandates/policy/outcomes under governance.
+    // Distinct from the legacy bespoke /mcp/governance-check marketplace
+    // endpoints mounted inside the governance routes. Auth is whatever the
+    // upstream middleware established (x-api-key or JWT); per-tool scope
+    // enforcement lives in the adapter — see src/backend/modules/mcp/auth.ts.
+    apiRouter.post('/mcp', (req, res) => {
+      void handleMcpRequest(req, res);
+    });
+    apiRouter.get('/mcp', handleMcpMethodNotAllowed);
+    apiRouter.delete('/mcp', handleMcpMethodNotAllowed);
 
     // Serve the OpenAPI spec at /api/docs/openapi.json so external agents
     // and the integrate page can self-discover the governance API shape.
