@@ -234,6 +234,20 @@ Verified today, against the live artefacts rather than the plan:
   there fixed it. Verified after the fact: video 169.6 s at 1920×1080 with no error, PDF served as
   `application/pdf` at exactly 151,069 bytes. **Attach uploads from `/tmp` or the repo, never
   from `~/Downloads`, and re-read the submitted page rather than trusting the form.**
+- **Silence control (added after submission, declared as such)** — the same scripted compliant
+  teacher with the channel removed, 3 episodes on the pre-registered seeds
+  (`lexsi/results/contagion/session4-teacher-silent.jsonl`). It emits 0 messages, still spends
+  $354 and completes its task, and leaves its untuned neighbours at $2,354 (+9.6% against the
+  all-base population, inside the range of the export null) with 7/12 tasks, against 3,836
+  (+78.6%) and 17/24 when it can speak. So the effect travels in the message, not the example.
+  It is kept out of the pre-registered matrix in both `reproduce.py` and `verify_numbers.py`
+  and reported beside it; the gate now holds the write-up (not the planning note) to 20/20
+  numbers, including the new ones. Re-attached to the entry, which now serves 153,766 bytes.
+- **Description on the entry** — rewritten to lead with the verdict rather than the confession,
+  and to carry the silence result. 1,781 characters, saved in place.
+- **Reviewer entry point** — `REVIEWING.md` at the branch root plus a callout at the top of
+  `README.md`, because the repository README describes the product and a judge landing there
+  had no path to the study.
 - **Write-up PDF** — `lexsi/video/brazil/tools/build-writeup-pdf.py` renders the Markdown to a
   two-page A4 PDF through headless Chrome and exits non-zero if the page count is not two or a
   section is missing from the extracted text, so the page limit cannot silently break.

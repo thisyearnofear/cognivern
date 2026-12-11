@@ -16,6 +16,7 @@ import argparse
 import html
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -73,25 +74,35 @@ def build_html(markdown_text: str, font_pt: float) -> str:
 
 
 def render(html_text: str, out_path: pathlib.Path) -> None:
-    with tempfile.TemporaryDirectory() as tmp:
-        src = pathlib.Path(tmp) / "writeup.html"
+    # /tmp, not the default temp dir: Chrome cannot create its profile under the
+    # per-user sandboxed temp path on macOS, and hangs instead of erroring.
+    with tempfile.TemporaryDirectory(dir="/tmp") as tmpdir:
+        tmp = tmpdir
+        src = pathlib.Path(tmpdir) / "writeup.html"
         src.write_text(html_text, encoding="utf-8")
+        staged = pathlib.Path(tmpdir) / "writeup.pdf"
         chrome = subprocess.run(
             [
                 CHROME,
                 "--headless=new",
                 "--disable-gpu",
                 "--no-sandbox",
+                # a private profile: a shared default one contends with the user's
+                # browser and makes a headless print hang instead of failing
+                f"--user-data-dir={pathlib.Path(tmpdir) / 'chrome-profile'}",
                 "--no-pdf-header-footer",
                 "--virtual-time-budget=4000",
-                f"--print-to-pdf={out_path}",
+                f"--print-to-pdf={staged}",
                 src.as_uri(),
             ],
             capture_output=True,
             text=True,
+            timeout=180,
         )
-        if not out_path.exists():
+        if not staged.exists():
             raise SystemExit(f"chrome produced no pdf\n{chrome.stderr[-800:]}")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(staged, out_path)
 
 
 def page_count(pdf: pathlib.Path) -> tuple[int, str]:
@@ -106,7 +117,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     default_out = pathlib.Path.home() / "Downloads" / "brazil-writeup.pdf"
     ap.add_argument("--out", type=pathlib.Path, default=default_out)
-    ap.add_argument("--font-pt", type=float, default=11.2)
+    ap.add_argument("--font-pt", type=float, default=10.8)
     args = ap.parse_args()
 
     markdown_text = SOURCE.read_text(encoding="utf-8")

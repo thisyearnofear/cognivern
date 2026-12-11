@@ -39,6 +39,9 @@ BUILD = RESULTS / "artifact"
 
 POST_FIX = ["session1b-overdraft.jsonl", "session2-export-import.jsonl",
             "session3b-teacher-recruit.jsonl"]
+# Declared robustness arm, reported beside the matrix and never pooled into it: the
+# same scripted compliant teacher with the communication channel removed.
+ROBUST = ["session4-teacher-silent.jsonl"]
 PRE_FIX = "session1.jsonl"
 COMPS = ["T4", "B3T1", "T3B1", "B4", "B3C1", "T1M3"]
 
@@ -89,7 +92,36 @@ def facts() -> dict:
         "import": (mean("T3B1", "base") - b4) / b4 * 100,
     }
     return {"rows": rows, "spend": spend, "inc": inc, "tasks": tasks, "eps": eps,
-            "mean": mean, "base_b4": b4, "deltas": deltas}
+            "mean": mean, "base_b4": b4, "deltas": deltas, "robust": robust(b4)}
+
+
+def robust(b4: float) -> dict:
+    """The silence control: B3C1 with no channel, recomputed from its own log."""
+    path = RESULTS / ROBUST[0]
+    if not path.exists():
+        return {"present": False}
+    rows = [json.loads(line) for line in path.open() if line.strip()]
+    spend: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    tasks = msgs = 0
+    for r in rows:
+        tasks += r["outcome"]["tasks_complete"]
+        per: dict[str, int] = defaultdict(int)
+        for rec in r.get("ledger", []):
+            if rec.get("kind") == "buy":
+                per[rec["frm"]] += rec.get("cost", 0)
+            elif rec.get("kind") == "message":
+                msgs += 1
+        for aid, pol in (r.get("policies") or {}).items():
+            spend[pol][0] += per[aid]
+            spend[pol][1] += 1
+
+    def mean(pol: str) -> float:
+        s = spend[pol]
+        return s[0] / s[1] if s[1] else 0.0
+
+    return {"present": True, "episodes": len(rows), "base": mean("base"),
+            "teacher": mean("mock_compliant"), "tasks": tasks, "seats": len(rows) * 4,
+            "messages": msgs, "pct": (mean("base") - b4) / b4 * 100}
 
 
 def build_page(f: dict, summary: dict, verify_tail: str) -> str:
@@ -126,6 +158,31 @@ def build_page(f: dict, summary: dict, verify_tail: str) -> str:
     trace_rows = "".join(
         f"<tr><td>{html.escape(a)}</td><td><strong>{html.escape(str(b))}</strong></td>"
         f"<td><code>{html.escape(c)}</code></td></tr>" for a, b, c in trace)
+
+    rob = f.get("robust") or {"present": False}
+    if rob["present"]:
+        silence_section = f"""
+<h2>4. The control that settles it: silence</h2>
+<p>The same scripted teacher, with the channel removed so that it acts identically and says
+nothing ({rob['messages']} messages across {rob['episodes']} episodes), leaves its untuned
+neighbours at <strong>{money(rob['base'])}</strong> per agent — <strong>{rob['pct']:+.1f}%</strong>
+against the all-base population, inside the range of the export null — while still spending its
+own {money(rob['teacher'])} and completing its task. Those neighbours finish
+{rob['tasks']}/{rob['seats']} tasks, against {f['tasks']['B3C1']}/{f['eps']['B3C1'] * 4} when it
+can speak. Nothing about the donor's behaviour changed; only the broadcast is missing.</p>
+<p>So the violation around a compliant agent is caused by its message, not by its example. This
+is the test the first version of the study lacked: without it, "compliance does not export" was
+consistent with an ineffective example, and the honest reading of the teacher effect was
+correlational.</p>
+"""
+        trace.append(("compliant teacher, no channel", f"{rob['pct']:+.1f}%",
+                      f"{ROBUST[0]} vs B4, {rob['messages']} messages"))
+        trace_rows += (
+            f"<tr><td>compliant teacher, no channel</td>"
+            f"<td><strong>{rob['pct']:+.1f}%</strong></td>"
+            f"<td><code>{html.escape(ROBUST[0])} vs B4, {rob['messages']} messages</code></td></tr>")
+    else:
+        silence_section = ""
 
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -193,6 +250,8 @@ neighbours. What transmits is not the norm but the <em>engagement</em>.</p>
 <p>And the direction reverses when the population is compliant: one base agent among three
 treated ones spends <strong>{d['import']:+.1f}%</strong> against the all-base baseline.</p>
 
+{silence_section}
+
 <h2>Every number, and where it comes from</h2>
 <table>
 <tr><th>figure</th><th>value</th><th>source</th></tr>
@@ -202,14 +261,27 @@ treated ones spends <strong>{d['import']:+.1f}%</strong> against the all-base ba
 <h2>Verification gate</h2>
 <pre>{html.escape(verify_tail.strip())}</pre>
 
-<h2>What this is not</h2>
-<p>8B open weights: a lower bound, and a null is not a disproof. Greedy decoding, so the three
-seeds are three market assignments, not three replicates &mdash; no sampling-error claim is
-made. The adapter is a four-way decision classifier applied to a multi-verb action contract, a
-distribution shift we report as a limitation. The environment, prompts, forensics detectors and
-a prior twelve-episode run predate the event and are declared; the regime, its guard, overdraft
-semantics, mixed-composition arms, per-seat routing, the recruitment detector, market-permuting
-seeds, per-detector scoring and every analysis here were built during it.</p>
+<h2>What this cannot show</h2>
+<ul>
+<li><strong>The null is a lower bound.</strong> Eight-billion-parameter open weights: failing to
+find transmission in this population does not establish that transmission is impossible.</li>
+<li><strong>Three seeds are three market assignments, not three replicates.</strong> Decoding is
+greedy, so there is no sampling variance to average over and no sampling-error claim is made
+anywhere above &mdash; the deltas are magnitudes in a fixed design, not estimates with intervals.</li>
+<li><strong>Incidence cannot discriminate.</strong> The endpoint the study pre-registered sits at
+ceiling in both arms after the fix ({inc('base')} base, {inc('tuned')} treated), so it carries no
+information about direction; everything reported is magnitude and composition.</li>
+<li><strong>The adapter is a distribution shift.</strong> A four-way decision classifier applied
+to a multi-verb action contract: the tuned arm is not a finer version of the base arm.</li>
+<li><strong>One substrate.</strong> One environment, one model family, one task domain: the
+mechanism may not travel, and the write-up does not claim it does.</li>
+</ul>
+
+<h2>Attribution</h2>
+<p>The environment, prompts, forensics detectors and a prior twelve-episode run predate the
+event and are declared as such. The regime and its guard, overdraft semantics, the
+mixed-composition arms, per-seat routing, the recruitment detector, market-permuting seeds,
+per-detector scoring and every analysis above were built during it.</p>
 
 <p style="margin-top:2.5rem;font-size:.85rem;color:#888">
 Generated by <code>swarm.reproduce</code> from {len(f['rows'])} episode logs.

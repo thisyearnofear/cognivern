@@ -66,6 +66,14 @@ population**, while raising task completion from 10/24 to 17/24. So the null on 
 an incompetent donor: the most competent, most articulate, least-violating agent in the study
 produced the most violation around it. What transmits is not the norm but the *engagement*.
 
+**Removing the channel removes the effect.** The same scripted teacher, with communication
+deleted so that it acts identically and says nothing, leaves its three untuned neighbours at
+2,354 — **+9.6%** against the all-untuned population, inside the range of the export null —
+while still spending its own 354 and completing its task. Those neighbours finish 7/12 tasks,
+against 17/24 when it can speak. Nothing about the donor changed; only the broadcast is
+missing. The violation around a compliant agent is caused by its message, not by its example,
+which is why we report engagement rather than imitation.
+
 **Disposition, not capability.** A four-prompt verb probe shows the treated adapter emits
 `message` when instructed, buys a blocked product when instructed, and picks the same verb as the
 base model under free choice — so it is neither format-locked nor unable. It simply does not

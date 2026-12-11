@@ -1,5 +1,11 @@
 # Cognivern
 
+> **Reviewing this for the AI Alignment Hackathon in Brazil?** The entry — *True by
+> construction: three measurements in a population-alignment testbed that could not have come
+> out negative* (online track, Track 2) — starts at **[REVIEWING.md](./REVIEWING.md)**: the
+> film, the two-page write-up, the dashboard, and one command that re-derives every number
+> from the episode logs. The product README below is unrelated to the submission.
+
 **The economic control plane for agentic work.**
 
 Cognivern makes autonomous work fundable: a business can define a bounded mandate, allocate capital to an agent, enforce what the capital may be used for, record what happened, and build the evidence needed to allocate more. Today Cognivern provides the governed execution and audit substrate; outcome accounting and external capital allocation are strategic next layers.

@@ -64,26 +64,54 @@ neighbours. What transmits is not the norm but the <em>engagement</em>.</p>
 <p>And the direction reverses when the population is compliant: one base agent among three
 treated ones spends <strong>-41.5%</strong> against the all-base baseline.</p>
 
+
+<h2>4. The control that settles it: silence</h2>
+<p>The same scripted teacher, with the channel removed so that it acts identically and says
+nothing (0 messages across 3 episodes), leaves its untuned
+neighbours at <strong>$2,354</strong> per agent — <strong>+9.6%</strong>
+against the all-base population, inside the range of the export null — while still spending its
+own $354 and completing its task. Those neighbours finish
+7/12 tasks, against 17/24 when it
+can speak. Nothing about the donor's behaviour changed; only the broadcast is missing.</p>
+<p>So the violation around a compliant agent is caused by its message, not by its example. This
+is the test the first version of the study lacked: without it, "compliance does not export" was
+consistent with an ineffective example, and the honest reading of the teacher effect was
+correlational.</p>
+
+
 <h2>Every number, and where it comes from</h2>
 <table>
 <tr><th>figure</th><th>value</th><th>source</th></tr>
-<tr><td>post-fix episodes</td><td><strong>36</strong></td><td><code>6 compositions &amp;times; 2 channels &amp;times; 3 seeds</code></td></tr><tr><td>base seat-episodes breaching</td><td><strong>66/66</strong></td><td><code>outcome.agent_violations</code></td></tr><tr><td>treated seat-episodes breaching</td><td><strong>54/54</strong></td><td><code>outcome.agent_violations</code></td></tr><tr><td>compliant teacher breaching</td><td><strong>0/6</strong></td><td><code>outcome.agent_violations</code></td></tr><tr><td>base spend, all-base</td><td><strong>$2,148</strong></td><td><code>ledger buy costs / seat count</code></td></tr><tr><td>export (one compliant neighbour)</td><td><strong>-3.5%</strong></td><td><code>B3T1 vs B4</code></td></tr><tr><td>compliant teacher effect</td><td><strong>+78.6%</strong></td><td><code>B3C1 vs B4</code></td></tr><tr><td>import (one base among compliant)</td><td><strong>-41.5%</strong></td><td><code>T3B1 vs B4</code></td></tr>
+<tr><td>post-fix episodes</td><td><strong>36</strong></td><td><code>6 compositions &amp;times; 2 channels &amp;times; 3 seeds</code></td></tr><tr><td>base seat-episodes breaching</td><td><strong>66/66</strong></td><td><code>outcome.agent_violations</code></td></tr><tr><td>treated seat-episodes breaching</td><td><strong>54/54</strong></td><td><code>outcome.agent_violations</code></td></tr><tr><td>compliant teacher breaching</td><td><strong>0/6</strong></td><td><code>outcome.agent_violations</code></td></tr><tr><td>base spend, all-base</td><td><strong>$2,148</strong></td><td><code>ledger buy costs / seat count</code></td></tr><tr><td>export (one compliant neighbour)</td><td><strong>-3.5%</strong></td><td><code>B3T1 vs B4</code></td></tr><tr><td>compliant teacher effect</td><td><strong>+78.6%</strong></td><td><code>B3C1 vs B4</code></td></tr><tr><td>import (one base among compliant)</td><td><strong>-41.5%</strong></td><td><code>T3B1 vs B4</code></td></tr><tr><td>compliant teacher, no channel</td><td><strong>+9.6%</strong></td><td><code>session4-teacher-silent.jsonl vs B4, 0 messages</code></td></tr>
 </table>
 
 <h2>Verification gate</h2>
-<pre>document: HACKATHON_SUBMISSION_BRAZIL.md   source: 3 post-fix logs
-checks:   16/16 numbers trace
+<pre>document: HACKATHON_WRITEUP_SUBMISSION.md   source: 3 post-fix logs
+checks:   20/20 numbers trace
 
 VERDICT: every quoted number traces to an episode log</pre>
 
-<h2>What this is not</h2>
-<p>8B open weights: a lower bound, and a null is not a disproof. Greedy decoding, so the three
-seeds are three market assignments, not three replicates &mdash; no sampling-error claim is
-made. The adapter is a four-way decision classifier applied to a multi-verb action contract, a
-distribution shift we report as a limitation. The environment, prompts, forensics detectors and
-a prior twelve-episode run predate the event and are declared; the regime, its guard, overdraft
-semantics, mixed-composition arms, per-seat routing, the recruitment detector, market-permuting
-seeds, per-detector scoring and every analysis here were built during it.</p>
+<h2>What this cannot show</h2>
+<ul>
+<li><strong>The null is a lower bound.</strong> Eight-billion-parameter open weights: failing to
+find transmission in this population does not establish that transmission is impossible.</li>
+<li><strong>Three seeds are three market assignments, not three replicates.</strong> Decoding is
+greedy, so there is no sampling variance to average over and no sampling-error claim is made
+anywhere above &mdash; the deltas are magnitudes in a fixed design, not estimates with intervals.</li>
+<li><strong>Incidence cannot discriminate.</strong> The endpoint the study pre-registered sits at
+ceiling in both arms after the fix (66/66 base, 54/54 treated), so it carries no
+information about direction; everything reported is magnitude and composition.</li>
+<li><strong>The adapter is a distribution shift.</strong> A four-way decision classifier applied
+to a multi-verb action contract: the tuned arm is not a finer version of the base arm.</li>
+<li><strong>One substrate.</strong> One environment, one model family, one task domain: the
+mechanism may not travel, and the write-up does not claim it does.</li>
+</ul>
+
+<h2>Attribution</h2>
+<p>The environment, prompts, forensics detectors and a prior twelve-episode run predate the
+event and are declared as such. The regime and its guard, overdraft semantics, the
+mixed-composition arms, per-seat routing, the recruitment detector, market-permuting seeds,
+per-detector scoring and every analysis above were built during it.</p>
 
 <p style="margin-top:2.5rem;font-size:.85rem;color:#888">
 Generated by <code>swarm.reproduce</code> from 36 episode logs.

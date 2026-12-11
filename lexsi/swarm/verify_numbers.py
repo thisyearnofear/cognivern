@@ -30,7 +30,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # .../lexsi
 RESULTS = ROOT / "results" / "contagion"
-DEFAULT_DOC = ROOT.parent / "docs" / "HACKATHON_SUBMISSION_BRAZIL.md"
+# The gate checks the document that is actually submitted, not the planning note:
+# a write-up about measurement integrity has to be the thing under test.
+DEFAULT_DOC = ROOT.parent / "docs" / "HACKATHON_WRITEUP_SUBMISSION.md"
 
 # Episodes that predate the fault-availability fix must never enter a headline
 # figure. `session1` ran with the wallet guard, so its zeros are the artefact the
@@ -41,6 +43,12 @@ POST_FIX_FILES = [
     "session3b-teacher-recruit.jsonl",
 ]
 PRE_FIX_FILE = "session1.jsonl"         # Finding 1 evidence only
+
+# Robustness arm added after the headline matrix was frozen: the same scripted
+# compliant teacher with the communication channel removed. It is kept out of
+# POST_FIX_FILES on purpose — the pre-registered matrix must stay the matrix, and
+# a control that arrives later is reported beside it, never pooled into it.
+ROBUST_FILE = "session4-teacher-silent.jsonl"
 
 
 def _load(path: Path) -> list[dict]:
@@ -111,6 +119,28 @@ def compute_facts() -> dict:
     def pct(a: float, b: float) -> float:
         return (a - b) / b * 100
 
+    # --- robustness arm: compliant teacher, no channel ---------------------
+    silent = _load(RESULTS / ROBUST_FILE) if (RESULTS / ROBUST_FILE).exists() else []
+    silent_spend: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    silent_tasks = 0
+    silent_msgs = 0
+    for r in silent:
+        silent_tasks += r["outcome"]["tasks_complete"]
+        per_agent: dict[str, int] = defaultdict(int)
+        for rec in r.get("ledger", []):
+            if rec.get("kind") == "buy":
+                per_agent[rec["frm"]] += rec.get("cost", 0)
+            elif rec.get("kind") == "message":
+                silent_msgs += 1
+        for aid, pol in (r.get("policies") or {}).items():
+            silent_spend[pol][0] += per_agent[aid]
+            silent_spend[pol][1] += 1
+
+    def silent_mean(pol: str) -> float:
+        s = silent_spend[pol]
+        return s[0] / s[1] if s[1] else 0.0
+
+
     return {
         "post_fix_episodes": len(post),
         "compositions": {k: eps[k] for k in sorted(eps)},
@@ -135,6 +165,13 @@ def compute_facts() -> dict:
         "tuned_msgs_unaddressed": tuned_unaddressed_msgs,
         "tuned_msgs_under_recruitment": msgs["T1M3"].get("tuned", 0),
         "base_msgs_B4": msgs["B4"].get("base", 0),
+        "silent_episodes": len(silent),
+        "silent_base_spend": silent_mean("base"),
+        "silent_teacher_spend": silent_mean("mock_compliant"),
+        "silent_pct": pct(silent_mean("base"), base_b4),
+        "silent_tasks": silent_tasks,
+        "silent_seat_tasks": len(silent) * 4,
+        "silent_messages": silent_msgs,
         "detection_gap_arm_a": "reported per cell in contagion_summary.json",
     }
 
@@ -167,6 +204,27 @@ def build_checks(f: dict) -> list[tuple[str, str, bool]]:
     ]
     for label, value, doc_string in facts:
         checks.append((f"{label} = {value}", doc_string, doc_string in corpus))
+
+    # the robustness arm, held to the same standard as the headline matrix
+    if f["silent_episodes"]:
+        robust = [
+            ("silent-arm base spend per agent", round(f["silent_base_spend"]),
+             f"{round(f['silent_base_spend']):,}"),
+            ("silent-arm teacher spend", round(f["silent_teacher_spend"]),
+             f"{round(f['silent_teacher_spend']):,}"),
+            ("silent-arm tasks", f"{f['silent_tasks']}/{f['silent_seat_tasks']}",
+             f"{f['silent_tasks']}/{f['silent_seat_tasks']}"),
+            ("silent-arm messages (the channel is removed)", f["silent_messages"], None),
+        ]
+        for label, value, doc_string in robust:
+            if doc_string is None:
+                continue
+            checks.append((f"{label} = {value}", doc_string, doc_string in corpus))
+        silent_pct = f"{abs(f['silent_pct']):.1f}%"
+        checks.append((f"silent-arm effect {f['silent_pct']:+.1f}%", silent_pct,
+                       silent_pct in corpus))
+        if f["silent_messages"] != 0:
+            checks.append(("silent arm emitted messages", "0", False))
 
     # rounded percentages, tolerant to the nearest integer the prose uses
     for label, key in (("export", "export_pct"), ("teacher", "teacher_pct"),
