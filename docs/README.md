@@ -53,12 +53,12 @@ commit it or copy its contents into public docs.
 
 ## Program status
 
-Status as of **2026-12-11**. Update this table when a program changes state;
+Status as of **2026-12-12**. Update this table when a program changes state;
 never bake deadlines into `AGENTS.md` or rail docs.
 
 | Program | Type | Status | Reference |
 | --- | --- | --- | --- |
-| Agent Stack 48 (lablab) | Hackathon | Entered — Track 2; server MCP rail (Milestone C) built in-window Dec 11–13; submission due Dec 13 16:00 UTC | [thin doc](./history/AGENT_STACK_48.md) · [MCP.md](./MCP.md) |
+| Agent Stack 48 (lablab) | Hackathon | Submitted Dec 12 (lablab change history: first 02:32, updated 03:15) — deadline Dec 13 16:00 GMT; Track 2; server MCP rail (Milestone C) built in-window; results pending | [thin doc](./history/AGENT_STACK_48.md) · [MCP.md](./MCP.md) |
 | Canton Community Research Grants (November 2026) | Research grant | Published Nov 22; shared on X — grant outcome pending | [DEV article](https://dev.to/papajams/sealed-from-whom-what-each-party-can-see-in-a-canton-procurement-auction-442b) · [publication record](./history/CANTON_RESEARCH_NOV26.md) |
 | TestSprite Season 4 | Hackathon | Concluded — submission window closed; repo doc records incomplete submission requirements | [submission](./history/TESTSPRITE_S4_SUBMISSION.md) · [verification doc](./TESTING.md) |
 | HackCanton S3 | Hackathon | Concluded Oct 21 2026 — not shortlisted; [retro](./history/HACKATHON_SUBMISSION_HACKCANTON_S3.md#retrospective) | [submission](./history/HACKATHON_SUBMISSION_HACKCANTON_S3.md) |

@@ -46,6 +46,16 @@ stated plainly in the submission.
   captured MCP traffic re-timed) and 9-page PDF deck. Dashboard deadline
   reads **Dec 13 15:00 GMT** — an hour earlier than the event page copy;
   treating 15:00 UTC as the hard cutoff.
+- 2026-12-12 — **submitted**, verified on the lablab platform (project
+  change history, account-authenticated): first submission Dec 12 02:32,
+  updated submission Dec 12 03:15 (platform-local timestamps), by `udin`.
+  Both well inside the window. The live event page header reads
+  "Submission deadline Dec 13, 4:00 PM GMT"; the earlier 15:00 GMT
+  dashboard reading stays the conservative fallback. The submitted version
+  carries the full asset set (title, tracks, demo URL, GitHub repo, cover
+  image, video, slide deck, descriptions). The submission form remains
+  editable until the deadline if a final touch-up is wanted — note the
+  truthful tool-annotations commit is still not deployed to production.
 
 ## Retro
 
