@@ -761,24 +761,34 @@ Gate 1 is executable offline: `tooling/scripts/agents/supplier-payment-rehearsal
 
 Showcase gates are now satisfied for the hackathon evidence chain: a cluster-labelled confirmed devnet signature with matching amount/mint/payee, same-envelope reconcile, replay without a second debit, a held case with no transfer, a public cinematic video URL, a public X post, and an official final Anjoman submission. Praman is closed as outside the critical path; no Praman result, partnership, or future commercial-thread claim is asserted here.
 
-## Season II Part 2 addendum — local miner implementation (December 22, 2026)
+## Season II Part 2 addendum — miner implementation and registration (December 22, 2026)
 
 Part 2 is judged independently from this main Season II submission and has no
 Apps & Agents track. Cognivern's Part 2 conversion is therefore a canonical
 miner capability rather than a resubmission of this application:
 
-- implemented locally: deterministic `TASK_EXECUTION_QUALITY_GENERAL` service
+- implemented: deterministic `TASK_EXECUTION_QUALITY_GENERAL` service
   (`verdict`, `reason`, `score`) with machine-checkable count/format/term,
-  JSON, arithmetic, ordering, target-language, capital-fact, deterministic
-  transform, explicit spending-policy, and structured-evidence verification;
-- public endpoints wired locally: `/api/telegraph-miner/task-execution-quality`,
-  `/api/telegraph-miner.yaml`, and `/api/telegraph-miner/health`;
-- slug candidate checked unused: `cognivern-task-quality`;
-- not yet done: dependency-backed Vitest run, production deployment, live
-  smoke test, miner registration, consumption evidence, or independent use.
+  JSON, arithmetic (normal precedence, parentheses), ordering, target-language,
+  capital-fact, deterministic transform, explicit spending-policy, and
+  structured-evidence verification;
+- dependency-backed Vitest **24/24** in the real dependency tree;
+- deployed and live-verified: `/api/telegraph-miner/task-execution-quality`,
+  `/api/telegraph-miner.yaml`, and `/api/telegraph-miner/health` on
+  `https://api.cognivern.persidian.com` — positive/negative canonical calls
+  behave correctly and per-caller rate limiting answers 429;
+- **registered on-chain 2026-12-22**: miner registration **6898**, slug
+  `cognivern-task-quality`, canonical intent `TASK_EXECUTION_QUALITY_GENERAL`,
+  Ethereum Sepolia diamond `0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b`,
+  transaction `0xbaa107c92663fd934726a581eadb651b3851a1016897ee1b18a507e6a99bd8c1`,
+  pinned YAML SHA-256 `aef9a720c4fe943f29d185bdbccccf62446a86940865d45670d0018d15703a6b`;
+  owner hot wallet `0x8a1b6F62769318c4303a10B195C6f7073DEe4d2e`, fee/payout
+  address `0x55A5705453Ee82c742274154136Fce8149597058`;
+- not yet done at registration time: node indexing/validation grading,
+  receipted consumption evidence, and independent use.
 
-This must not be represented to judges as live or registered yet. The durable
-operating detail and exact registration gate are maintained in
+Live verifiable truth at any later point should be read from the node
+(`GET /api/miners/6898`) and the durable doc, not from this dated addendum:
 [`./TELEGRAPH.md#part-2-implementation-state-2026-12-22`](./TELEGRAPH.md#part-2-implementation-state-2026-12-22).
 
 ## Submission checklist status
