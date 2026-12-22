@@ -28,3 +28,8 @@ novel, so no miner gains a memorisation advantage.
 
 Rows are credited on-chain to the uploading signer address. Upload tooling is
 operator-run and not committed (it touches keys).
+
+
+## v2 batch (2026-12-22)
+
+`eor-v2.jsonl` (6 rows) and `teq-v2.jsonl` (6 rows) apply the network material checker feedback from the first batch: no answers handed in the question, explicit scoring rubrics in every execution-quality prompt, inputs internally consistent and self-contained. Upload outcome: 10/12 admitted on first-pass check; the two held rows were caught for genuine defects (a UEFA Euro 2023 non-event row is ambiguous because the U-21 Euro 2023 existed; a summarization row lacked the source article needed to judge fidelity).
