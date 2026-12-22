@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { evaluateTaskExecutionQuality } from '@backend/services/telegraph/taskExecutionQuality.js';
 
-const MAX_CANONICAL_BYTES = 256;
+const MAX_CANONICAL_BYTES = 8192;
 const DEFAULT_BASE_URL = 'https://api.cognivern.persidian.com';
 
 const RATE_LIMIT_WINDOW_MS = 1_000;
@@ -111,6 +111,8 @@ circuit_cooldown_seconds: 30
 limitations:
   - code: DETERMINISTIC_SCOPE
     message: Explicit machine-checkable requirements, disclosed capital facts, deterministic transforms and disclosed structured evidence are verified; other external factual truth and undisclosed context are not independently inferred.
+  - code: INPUT_SIZE_LIMIT
+    message: Each of task and result is limited to 8192 bytes; longer inputs are rejected with input_too_long rather than truncated, because truncation would corrupt verdicts.
 
 errors:
   message_path: message
@@ -143,10 +145,10 @@ input_schema:
   properties:
     task:
       type: string
-      maxLength: 256
+      maxLength: 8192
     result:
       type: string
-      maxLength: 256
+      maxLength: 8192
 
 output_schema:
   type: object

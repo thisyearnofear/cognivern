@@ -717,7 +717,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "maxLength": 256
+              "maxLength": 8192
             },
             "description": "Complete task or requirement, verbatim"
           },
@@ -727,7 +727,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "maxLength": 256
+              "maxLength": 8192
             },
             "description": "Candidate result or claimed outcome, verbatim"
           }
@@ -816,11 +816,11 @@
                 "properties": {
                   "task": {
                     "type": "string",
-                    "maxLength": 256
+                    "maxLength": 8192
                   },
                   "result": {
                     "type": "string",
-                    "maxLength": 256
+                    "maxLength": 8192
                   }
                 }
               }

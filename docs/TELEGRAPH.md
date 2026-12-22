@@ -108,7 +108,7 @@ burn by intent, recent calls with dispositions).
 miner surface, separate from workspace-authenticated `/api/telegraph/*`:
 
 - `GET|POST /api/telegraph-miner/task-execution-quality` — canonical input
-  strings `task` and `result` (maximum 256 bytes each), returning `verdict`
+  strings `task` and `result` (maximum 8192 bytes each), returning `verdict`
   (`satisfies | partially_satisfies | fails`), `reason`, numeric `score` 0–10,
   machine-checkable constraint details, and explicit limitations.
 - `GET /api/telegraph-miner.yaml` — generated miner YAML for the unregistered
