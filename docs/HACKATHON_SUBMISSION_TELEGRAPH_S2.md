@@ -787,6 +787,28 @@ miner capability rather than a resubmission of this application:
 - not yet done at registration time: node indexing/validation grading,
   receipted consumption evidence, and independent use.
 
+Same-day corrections and additions after registration:
+
+- the registration was updated in place before validation could grade it:
+  the input cap rose from 256 to 8192 bytes (task/result pairs are larger
+  than outcome claims; realistic results were being rejected). Update
+  transaction `0x7cf0c40e8e9a09a3a97a31e35ba59bcbf58bbff8c719cb7c16db3d5ce927`,
+  repinned YAML SHA-256 `7334bea6e2fb26cd34dd4fca5e26e7e38bdeaef6ba8892b14c7a4e05c089f17`,
+  verified live (300-byte input passes, 8300-byte input rejects cleanly);
+- hackathon-side: entrant `thisyearnofear` registered for Part 2 in the
+  Anjoman dashboard, and a Mission 16 `/claim` was posted and bot-recorded
+  (issue `telegraphprotocol/bounties#266`, comment `7952017359`) covering
+  both this miner and the Fourcast outcome-resolution upgrade as one
+  trust-layer lane;
+- evaluation pool material authored for both target judgment families:
+  12 `EVENT_OUTCOME_RESOLUTION_GENERAL` + 10 `TASK_EXECUTION_QUALITY_GENERAL`
+  human-authored preference pairs in
+  [`examples/telegraph/evalpool/`](../examples/telegraph/evalpool/README.md),
+  structurally validated (verdict-first truths inside the judge windows,
+  length-balanced chosen/rejected so no length shortcut solves them, unique
+  negatives). Upload is signed ready-to-run and waits only on the devnode
+  recovering from its 2026-12-22 outage.
+
 Live verifiable truth at any later point should be read from the node
 (`GET /api/miners/6898`) and the durable doc, not from this dated addendum:
 [`./TELEGRAPH.md#part-2-implementation-state-2026-12-22`](./TELEGRAPH.md#part-2-implementation-state-2026-12-22).
