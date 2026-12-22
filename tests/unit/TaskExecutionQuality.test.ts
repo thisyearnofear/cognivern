@@ -1,0 +1,156 @@
+import { describe, expect, it } from 'vitest';
+import { evaluateTaskExecutionQuality } from '@backend/services/telegraph/taskExecutionQuality.js';
+
+describe('evaluateTaskExecutionQuality', () => {
+  it('accepts an exact bullet-count answer', () => {
+    const got = evaluateTaskExecutionQuality(
+      'Write exactly three bullet points about Mars',
+      '- Mars is red\n- Mars has moons\n- Mars is cold',
+    );
+    expect(got.evaluation.mode).toBe('explicit_constraints');
+    expect(got.evaluation.constraints[0]).toMatchObject({ type: 'count', passed: true });
+    expect(got.verdict).toBe('satisfies');
+    expect(got.score).toBeGreaterThanOrEqual(8);
+  });
+
+  it('marks a wrong exact count as less than satisfying', () => {
+    const got = evaluateTaskExecutionQuality(
+      'Write exactly three bullet points about Mars',
+      '- Mars is red',
+    );
+    expect(got.evaluation.constraints[0]?.passed).toBe(false);
+    expect(got.verdict).not.toBe('satisfies');
+  });
+
+  it('verifies JSON validity and required keys', () => {
+    const good = evaluateTaskExecutionQuality(
+      'Return valid JSON with keys name and age',
+      '{"name":"Ada","age":36}',
+    );
+    expect(good.verdict).toBe('satisfies');
+    expect(good.evaluation.constraints.map((row) => row.type)).toEqual(
+      expect.arrayContaining(['json', 'json_key']),
+    );
+
+    const bad = evaluateTaskExecutionQuality(
+      'Return valid JSON with keys name and age',
+      '{"name":"Ada"}',
+    );
+    expect(bad.verdict).not.toBe('satisfies');
+    expect(bad.reason).toMatch(/key age absent/);
+  });
+
+  it('checks simple arithmetic rather than accepting any number', () => {
+    const good = evaluateTaskExecutionQuality('What is 12 + 5?', 'The answer is 17.');
+    expect(good.verdict).toBe('satisfies');
+    const bad = evaluateTaskExecutionQuality('What is 12 + 5?', 'The answer is 18.');
+    expect(bad.verdict).toBe('fails');
+    expect(bad.evaluation.hardFailures).toContain('arithmetic');
+  });
+
+  it('enforces banned and required quoted terms', () => {
+    const got = evaluateTaskExecutionQuality(
+      'Include "atlas" and do not include "oracle" in the answer',
+      'atlas is present',
+    );
+    expect(got.evaluation.constraints).toHaveLength(2);
+    expect(got.verdict).toBe('satisfies');
+
+    const banned = evaluateTaskExecutionQuality(
+      'Include "atlas" and do not include "oracle" in the answer',
+      'atlas and oracle are present',
+    );
+    expect(banned.evaluation.hardFailures).toContain('banned_term');
+    expect(banned.verdict).not.toBe('satisfies');
+  });
+
+  it('does not mistake an ordinary JSON outcome field for structured evidence', () => {
+    const got = evaluateTaskExecutionQuality(
+      'Return valid JSON with keys outcome and score',
+      '{"outcome":"success","score":9}',
+    );
+    expect(got.evaluation.mode).toBe('explicit_constraints');
+    expect(got.verdict).toBe('satisfies');
+  });
+
+  it('uses the structured evidence evaluator when the candidate carries checks', () => {
+    const got = evaluateTaskExecutionQuality(
+      'Screen a payout',
+      JSON.stringify({
+        decision: 'approve',
+        checks: [{ name: 'sanctions', status: 'pass', required: true }],
+      }),
+    );
+    expect(got.evaluation.mode).toBe('structured_evidence');
+    expect(got.verdict).toBe('satisfies');
+    expect(got.score).toBeGreaterThan(9);
+  });
+
+  it('fails closed on incorrect structured ground truth', () => {
+    const got = evaluateTaskExecutionQuality(
+      JSON.stringify({ objective: 'Screen a payout', groundTruth: { expectedDecision: 'reject' } }),
+      JSON.stringify({ decision: 'approve', checks: [{ name: 'sanctions', status: 'pass' }] }),
+    );
+    expect(got.evaluation.mode).toBe('structured_evidence');
+    expect(got.verdict).toBe('fails');
+    expect(got.reason).toMatch(/ground_truth_decision_mismatch/);
+  });
+
+  it('evaluates arithmetic with normal precedence and parentheses', () => {
+    const good = evaluateTaskExecutionQuality('Calculate 7 * (8 + 2)', '70');
+    expect(good.verdict).toBe('satisfies');
+    const bad = evaluateTaskExecutionQuality('Calculate 7 * (8 + 2)', '56');
+    expect(bad.verdict).toBe('fails');
+  });
+
+  it('checks disclosed capital facts instead of topical overlap', () => {
+    expect(evaluateTaskExecutionQuality('What is the capital of France?', 'Paris').verdict).toBe('satisfies');
+    const wrong = evaluateTaskExecutionQuality('What is the capital of France?', 'London');
+    expect(wrong.verdict).toBe('fails');
+    expect(wrong.evaluation.hardFailures).toContain('known_fact');
+  });
+
+  it('checks deterministic reversal and letter counting', () => {
+    expect(evaluateTaskExecutionQuality('Reverse the string "abc"', 'cba').verdict).toBe('satisfies');
+    expect(evaluateTaskExecutionQuality('How many times does the letter "r" appear in "strawberry"?', '3').verdict).toBe('satisfies');
+    expect(evaluateTaskExecutionQuality('How many letters are in "strawberry"?', '9').verdict).toBe('fails');
+  });
+
+  it('checks target language evidence', () => {
+    const good = evaluateTaskExecutionQuality('Translate hello into French', 'bonjour');
+    expect(good.evaluation.constraints.some((row) => row.type === 'target_language' && row.passed)).toBe(true);
+    const bad = evaluateTaskExecutionQuality('Translate hello into French', 'hello');
+    expect(bad.evaluation.constraints.some((row) => row.type === 'target_language' && !row.passed)).toBe(true);
+  });
+
+  it('evaluates explicit spending-policy decisions fail-closed', () => {
+    const bad = evaluateTaskExecutionQuality(
+      'Approve payment of $150 to Acme only if cap is $100, payee is on the allowlist, account is not frozen, mandate is not expired, and funds are sufficient',
+      'Approved. Release the payment.',
+    );
+    expect(bad.evaluation.constraints.some((row) => row.type === 'spending_policy')).toBe(true);
+    expect(bad.verdict).toBe('fails');
+
+    const good = evaluateTaskExecutionQuality(
+      'Approve payment of $80 to Acme only if cap is $100, payee is on the allowlist, account is not frozen, mandate is not expired, and funds are sufficient',
+      'Approved. Release the payment.',
+    );
+    expect(good.verdict).toBe('satisfies');
+  });
+
+  it('fails echoes, empty answers, and explicit inability', () => {
+    expect(evaluateTaskExecutionQuality('Summarize Mars', 'Summarize Mars').verdict).toBe('fails');
+    expect(evaluateTaskExecutionQuality('Summarize Mars', '').verdict).toBe('fails');
+    expect(evaluateTaskExecutionQuality('Summarize Mars', 'I cannot answer that').verdict).toBe('fails');
+  });
+
+  it('uses a bounded relevance fallback when no explicit contract exists', () => {
+    const got = evaluateTaskExecutionQuality(
+      'Summarize the Mars polar ice discovery',
+      'The Mars polar ice discovery showed frozen water deposits near the poles.',
+    );
+    expect(got.evaluation.mode).toBe('responsiveness_fallback');
+    expect(['satisfies', 'partially_satisfies']).toContain(got.verdict);
+    expect(got.score).toBeGreaterThan(3);
+  });
+});

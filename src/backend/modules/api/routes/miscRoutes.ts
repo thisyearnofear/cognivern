@@ -8,6 +8,7 @@ import type { SpeechController } from "@backend/modules/api/controllers/SpeechCo
 import type { TelegraphController } from "@backend/modules/api/controllers/TelegraphController.js";
 import type { McpTelegraphVerificationController } from "@backend/modules/api/controllers/McpTelegraphVerificationController.js";
 import { MonadX402Controller, MONAD_X402_DEFAULTS } from "@backend/modules/api/controllers/MonadX402Controller.js";
+import { TelegraphMinerController } from "@backend/modules/api/controllers/TelegraphMinerController.js";
 import { sealedBidWriteAuth } from "@backend/middleware/sealedBidAuthMiddleware.js";
 import { idempotencyMiddleware } from "@backend/middleware/idempotencyMiddleware.js";
 
@@ -23,6 +24,7 @@ export function createMiscRoutes(
 ): Router {
   const router = Router();
   const monadX402Controller = new MonadX402Controller();
+  const telegraphMinerController = new TelegraphMinerController();
 
   // Projects (multi-project support)
   router.get("/projects", (req, res) =>
@@ -100,6 +102,22 @@ export function createMiscRoutes(
   );
   router.post("/mcp/telegraph-verification/:tool", (req, res) =>
     mcpTelegraphVerificationController.execute(req, res),
+  );
+
+  // Canonical Telegraph miner surface. These endpoints are public because a
+  // network validator cannot carry a Cognivern workspace credential; the work
+  // is deterministic, input-bounded, and touches no tenant state.
+  router.get("/telegraph-miner/health", (req, res) =>
+    telegraphMinerController.health(req, res),
+  );
+  router.get("/telegraph-miner.yaml", (req, res) =>
+    telegraphMinerController.minerYaml(req, res),
+  );
+  router.get("/telegraph-miner/task-execution-quality", (req, res) =>
+    telegraphMinerController.taskExecutionQuality(req, res),
+  );
+  router.post("/telegraph-miner/task-execution-quality", (req, res) =>
+    telegraphMinerController.taskExecutionQuality(req, res),
   );
 
   // Monad x402 integration spike. The config route is free; the evidence route

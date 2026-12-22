@@ -24,8 +24,12 @@
  *     - a valid JWT Bearer (validated by authMiddleware).
  *
  *   When adding a new path here, confirm the route's controller enforces its
- *   own per-resource auth. Public in this module does NOT mean unauthenticated;
- *   it means workspace-tier auth is delegated.
+ *   own per-resource auth. Public in this module normally does NOT mean
+ *   unauthenticated; it means workspace-tier auth is delegated. The only
+ *   intentional exception is the explicitly documented canonical Telegraph
+ *   miner surface: network validators cannot carry workspace credentials, so
+ *   those few routes must remain deterministic, input-bounded, rate-limited,
+ *   and completely tenant-independent.
  */
 export const PUBLIC_API_PATHS: ReadonlySet<string> = new Set([
   '/health',
@@ -96,6 +100,11 @@ export const PUBLIC_API_PATHS: ReadonlySet<string> = new Set([
   '/mcp/telegraph-verification/:tool',
   '/mcp/telegraph-verification/monad-x402',
   '/mcp/telegraph-verification/monad-x402/evidence',
+  // Canonical miner endpoints must be callable by Telegraph validators without
+  // workspace credentials. They are deterministic and tenant-independent.
+  '/telegraph-miner/health',
+  '/telegraph-miner.yaml',
+  '/telegraph-miner/task-execution-quality',
   // OpenAPI spec is public so external agents can self-discover the API.
   '/docs/openapi.json',
   // Sealed-bid vendor selection — vendors submit bids without workspace auth.

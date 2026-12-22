@@ -691,6 +691,229 @@
           }
         ]
       }
+    },
+    "/telegraph-miner/health": {
+      "get": {
+        "operationId": "getTelegraphMinerHealth",
+        "summary": "Canonical miner health",
+        "description": "Public deterministic TASK_EXECUTION_QUALITY miner health. No workspace authentication is required; the endpoint exposes no tenant state.",
+        "responses": {
+          "200": {
+            "description": "Miner health and supported canonical intents"
+          }
+        },
+        "security": []
+      }
+    },
+    "/telegraph-miner/task-execution-quality": {
+      "get": {
+        "operationId": "judgeTaskExecutionQuality",
+        "summary": "Judge whether a result satisfies a task",
+        "description": "Public canonical TASK_EXECUTION_QUALITY_GENERAL endpoint. Deterministically checks explicit machine-testable constraints and Cognivern structured evidence fields when present; beyond the disclosed capital-fact table and machine-checkable transforms, it does not infer external factual truth. Rate limited to two requests per second per caller.",
+        "parameters": [
+          {
+            "name": "task",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "description": "Complete task or requirement, verbatim"
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "description": "Candidate result or claimed outcome, verbatim"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Canonical task execution verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "task",
+                    "result",
+                    "verdict",
+                    "reason",
+                    "score"
+                  ],
+                  "properties": {
+                    "task": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "string"
+                    },
+                    "verdict": {
+                      "type": "string",
+                      "enum": [
+                        "satisfies",
+                        "partially_satisfies",
+                        "fails"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "evaluation": {
+                      "type": "object"
+                    },
+                    "limitations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "latency_ms": {
+                      "type": "integer"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or over-long canonical input"
+          },
+          "429": {
+            "description": "Per-caller rate limit exceeded"
+          }
+        },
+        "security": []
+      },
+      "post": {
+        "operationId": "judgeTaskExecutionQualityPost",
+        "summary": "Judge whether a result satisfies a task",
+        "description": "POST form of the canonical TASK_EXECUTION_QUALITY_GENERAL endpoint.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "task",
+                  "result"
+                ],
+                "properties": {
+                  "task": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "result": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical task execution verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "task",
+                    "result",
+                    "verdict",
+                    "reason",
+                    "score"
+                  ],
+                  "properties": {
+                    "task": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "string"
+                    },
+                    "verdict": {
+                      "type": "string",
+                      "enum": [
+                        "satisfies",
+                        "partially_satisfies",
+                        "fails"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "evaluation": {
+                      "type": "object"
+                    },
+                    "limitations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "latency_ms": {
+                      "type": "integer"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or over-long canonical input"
+          },
+          "429": {
+            "description": "Per-caller rate limit exceeded"
+          }
+        },
+        "security": []
+      }
+    },
+    "/telegraph-miner.yaml": {
+      "get": {
+        "operationId": "getTelegraphMinerYaml",
+        "summary": "Telegraph miner manifest",
+        "description": "Public miner YAML for the cognivern-task-quality registration candidate.",
+        "responses": {
+          "200": {
+            "description": "Telegraph miner YAML",
+            "content": {
+              "text/yaml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
     }
   }
 }

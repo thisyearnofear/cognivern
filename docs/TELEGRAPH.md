@@ -31,6 +31,8 @@ Additive-only: everything lives in `src/backend/services/telegraph/` +
 | `AnjomanService`            | Delegated multi-specialist tasks via API key (`/agent/chat`, async jobs, escrow balance) | `src/backend/services/anjoman/`                                  |
 | `VendorScreeningService`    | Per-bidder Anjoman screening → `sealed_bid.vendor_screened` events + reveal gate         | `src/backend/services/blockchain/sealed-bid/VendorScreening.ts`  |
 | `TelegraphController`       | `/api/telegraph/*` status + governed stats                                               | `src/backend/modules/api/controllers/`                           |
+| `TaskExecutionQuality`      | deterministic canonical task/result verdicts                                             | `src/backend/services/telegraph/taskExecutionQuality.ts`         |
+| `TelegraphMinerController`  | public `TASK_EXECUTION_QUALITY_GENERAL` miner surface + generated YAML                    | `src/backend/modules/api/controllers/TelegraphMinerController.ts` |
 | Signal digest agent         | Scheduled governed consumption loop                                                      | `tooling/scripts/agents/telegraph-signal-digest.ts`              |
 | Demo script                 | End-to-end paid call                                                                     | `tooling/scripts/demo/demo-telegraph.ts` (`pnpm demo:telegraph`) |
 
@@ -99,6 +101,39 @@ attached to a compliant-call gate or settlement artifact).
 The in-product dashboard is `/telegraph` — categories, questions, the
 governed-consumption stats panel, and the intelligence ledger (settlements,
 burn by intent, recent calls with dispositions).
+
+### Public canonical miner surface (local implementation, not yet registered)
+
+`TASK_EXECUTION_QUALITY_GENERAL` is now exposed as a deliberately small public
+miner surface, separate from workspace-authenticated `/api/telegraph/*`:
+
+- `GET|POST /api/telegraph-miner/task-execution-quality` — canonical input
+  strings `task` and `result` (maximum 256 bytes each), returning `verdict`
+  (`satisfies | partially_satisfies | fails`), `reason`, numeric `score` 0–10,
+  machine-checkable constraint details, and explicit limitations.
+- `GET /api/telegraph-miner.yaml` — generated miner YAML for the unregistered
+  slug candidate `cognivern-task-quality`.
+- `GET /api/telegraph-miner/health` — dependency-free liveness and intent list.
+
+The evaluator is deterministic: exact count constraints, valid/required-key
+JSON, quoted required/banned terms, prefixes/suffixes, yes/no-only answers,
+uppercase/lowercase, ISO-shaped dates, simple arithmetic, numeric ordering,
+target-language evidence, explicit spending-policy decisions, a disclosed
+capital-fact table, deterministic string/count transforms, and Cognivern
+structured evidence fields when supplied. It does not infer external factual
+truth beyond those disclosed deterministic tables and transforms. Missing or unverifiable evidence is held down rather than
+treated as completion; echoes, placeholders, empty responses, and explicit
+inability fail closed. When no machine-checkable contract exists, the service
+uses only a bounded topical-responsiveness fallback and labels that mode in the
+response.
+
+These endpoints are intentionally exempted from workspace auth because a
+Telegraph validator cannot carry a Cognivern workspace credential. They are
+input-bounded, tenant-independent, and rate limited to two requests per second
+per caller. They do not read workspace state, call a model, buy upstream
+intelligence, settle payments, or expose secrets. Do not widen this exemption
+to tenant routes.
+
 
 **Inspect the decision** opens the recorded testnet case at `/verify?report=supplier-diligence&case=2&model=groq&view=governed`. For Northwind, a fictional supplier, the model recommended proceeding; low-confidence evidence triggered a human-review hold. Inspecting this example makes no paid call. It is not a current supplier assessment.
 
@@ -742,6 +777,46 @@ parametric-cover contract).
   upstream claim, same as any miner output.
 
 ## Season II direction
+
+### Part 2 implementation state (2026-12-22)
+
+Season II Part 2 is a separate opportunity from the main H2 submission:
+`$3,000`, 13 awards, deadline **2027-01-01 23:59 UTC**, with no Apps & Agents
+track. Cognivern's defensible miner conversion is not another commodity
+vendor/sanctions/news wrapper; it is canonical outcome verification through
+`TASK_EXECUTION_QUALITY_GENERAL`.
+
+Implemented locally:
+
+- deterministic service: `src/backend/services/telegraph/taskExecutionQuality.ts`;
+- public controller and manifest: `src/backend/modules/api/controllers/TelegraphMinerController.ts`;
+- route wiring: `src/backend/modules/api/routes/miscRoutes.ts`;
+- explicit public-path exemption: `src/backend/middleware/publicEndpoints.ts`;
+- focused tests: `tests/unit/TaskExecutionQuality.test.ts` and the public-path regression in `tests/unit/publicEndpoints.test.ts`;
+- OpenAPI discovery entries: `examples/copilot/cognivern-openapi.json`.
+
+The miner slug candidate `cognivern-task-quality` was unused when checked on
+2026-12-22, but **no miner has been registered yet**. The production deployment
+must be updated and smoke-tested before registration. In particular, do not
+claim the endpoint as live merely because the code is merged locally.
+
+Registration sequence once deployment is approved:
+
+1. Install dependencies and run `pnpm exec vitest run tests/unit/TaskExecutionQuality.test.ts`.
+2. Deploy the backend through the normal approved Hetzner process.
+3. Verify `GET /api/telegraph-miner/health`, the generated YAML, and one yes/no
+   positive and one failing arithmetic canonical call on the public host.
+4. Confirm the generated YAML hash/bytes and register the miner using the exact
+   canonical intent `TASK_EXECUTION_QUALITY` / display id
+   `TASK_EXECUTION_QUALITY_GENERAL`, following current Telegraph YAML rules.
+5. Only then collect consumption evidence, costs, representative failures, and
+   independent user evidence for Part 2.
+
+Cascade positioning should reuse this as the assurance layer: Cascade-style
+intelligence claims can be checked for task satisfaction/evidence sufficiency
+while Fourcast resolves whether the underlying prediction later happened. Do
+not build a bespoke Cascade dashboard until the official product specification
+is available.
 
 > **Status (2026-11-14):** Season II is live (Nov 1 – Dec 1 2026, $10K, 3
 > tracks). We entered Track 03 Apps & Agents on missions 02 (agent expense

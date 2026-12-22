@@ -56,6 +56,14 @@ describe('publicEndpoints — auth bypass list', () => {
     expect(PUBLIC_API_PATHS.has('/spend/scan')).toBe(false);
   });
 
+  it('exposes only the bounded canonical miner surface', () => {
+    expect(isPublicApiPath('/telegraph-miner/health')).toBe(true);
+    expect(isPublicApiPath('/telegraph-miner.yaml')).toBe(true);
+    expect(isPublicApiPath('/telegraph-miner/task-execution-quality')).toBe(true);
+    expect(isPublicApiPath('/telegraph-miner/admin')).toBe(false);
+    expect(isPublicApiPath('/telegraph')).toBe(false);
+  });
+
   it('still bypasses /health and /health/slo for monitoring', () => {
     expect(isPublicApiPath('/health')).toBe(true);
     expect(isPublicApiPath('/health/slo')).toBe(true);
