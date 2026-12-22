@@ -795,10 +795,20 @@ Implemented locally:
 - focused tests: `tests/unit/TaskExecutionQuality.test.ts` and the public-path regression in `tests/unit/publicEndpoints.test.ts`;
 - OpenAPI discovery entries: `examples/copilot/cognivern-openapi.json`.
 
-The miner slug candidate `cognivern-task-quality` was unused when checked on
-2026-12-22, but **no miner has been registered yet**. The production deployment
-must be updated and smoke-tested before registration. In particular, do not
-claim the endpoint as live merely because the code is merged locally.
+**Deployment state (updated 2026-12-22):** the backend was restored (it had
+been gracefully stopped since 2026-12-13) and the miner surface is **live** at
+`https://api.cognivern.persidian.com/api/telegraph-miner/` — health returns ok,
+canonical positive/negative calls behave correctly (wrong capitals and wrong
+arithmetic fail; correct answers satisfy), rate limiting answers 429, and the
+generated YAML serves at `/api/telegraph-miner.yaml` with SHA-256
+`aef9a720c4fe943f29d185bdbccccf62446a86940865d45670d0018d15703a6b`. Focused
+Vitest passes **24/24** in the real dependency tree. The YAML was validated
+against the canonical intent schema: request params `task`/`result` and
+response fields `verdict`/`reason`/`score` (unit `score (0-10)`) match
+`GET /engine/v1/intents/TASK_EXECUTION_QUALITY_GENERAL` exactly, and the slug
+`cognivern-task-quality` is free. **Not yet done: on-chain registration** —
+it needs a small amount of Ethereum Sepolia gas in the registering wallet plus
+the ~1 test-USDC bond (permissionlessly mintable).
 
 Registration sequence once deployment is approved:
 
@@ -806,9 +816,10 @@ Registration sequence once deployment is approved:
 2. Deploy the backend through the normal approved Hetzner process.
 3. Verify `GET /api/telegraph-miner/health`, the generated YAML, and one yes/no
    positive and one failing arithmetic canonical call on the public host.
-4. Confirm the generated YAML hash/bytes and register the miner using the exact
-   canonical intent `TASK_EXECUTION_QUALITY` / display id
-   `TASK_EXECUTION_QUALITY_GENERAL`, following current Telegraph YAML rules.
+4. Confirm the generated YAML hash/bytes and register the miner with the exact
+   canonical intent string `TASK_EXECUTION_QUALITY_GENERAL` — verified
+   canonical on the current Ethereum Sepolia diamond on 2026-12-22
+   (`isCanonicalIntent` true with the suffix, false without).
 5. Only then collect consumption evidence, costs, representative failures, and
    independent user evidence for Part 2.
 
