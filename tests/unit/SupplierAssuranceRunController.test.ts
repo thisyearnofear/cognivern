@@ -117,12 +117,16 @@ describe('SupplierAssuranceRunController', () => {
         artifactType: string;
         comparison: { governed: { finalDecision: string } };
         attestation: { creArtifact: { type: string } };
+        erc8004Feedback: { payload: { endpoint: string } };
       };
     };
     expect(body.success).toBe(true);
     expect(body.data.artifactType).toBe('supplier_assurance_judge_run');
     expect(body.data.comparison.governed.finalDecision).toBe('hold');
     expect(body.data.attestation.creArtifact.type).toBe('telegraph.supplier_assurance_judge_run');
+    expect(body.data.erc8004Feedback.payload.endpoint).toBe(
+      'https://api.example.com/api/telegraph/supplier-assurance/run',
+    );
 
     const compliantCall = fetchImpl.mock.calls.find(([input]) =>
       String(input).includes('/api/telegraph/compliant-call'),

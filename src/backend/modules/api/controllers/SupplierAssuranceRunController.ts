@@ -14,6 +14,19 @@ function selfBaseUrl(): string {
   return `http://127.0.0.1:${process.env.PORT ?? 3001}`;
 }
 
+function publicBaseUrl(req: Request): string {
+  const configured = process.env.COGNIVERN_PUBLIC_API_BASE_URL?.replace(/\/$/, '');
+  if (configured) return configured;
+  const host = req.get('host');
+  if (!host) return selfBaseUrl();
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const proto =
+    typeof forwardedProto === 'string' && forwardedProto.trim()
+      ? forwardedProto.split(',')[0].trim()
+      : req.protocol || 'https';
+  return `${proto}://${host}`;
+}
+
 function forwardedAuthHeaders(req: Request): Record<string, string> {
   const apiKey = req.headers['x-api-key'];
   if (typeof apiKey === 'string' && apiKey.trim()) {
@@ -144,7 +157,7 @@ export class SupplierAssuranceRunController {
         outcome: workflow.comparison.governed.finalDecision,
         evidenceHash: workflow.evidenceHash,
         agentId: typeof req.body?.erc8004AgentId === 'string' ? req.body.erc8004AgentId : undefined,
-        endpoint: `${baseUrl}/api/telegraph/supplier-assurance/run`,
+        endpoint: `${publicBaseUrl(req)}/api/telegraph/supplier-assurance/run`,
         feedbackURI: 'https://cognivern.persidian.com/supplier-assurance',
       });
       res.json({ success: true, data: { ...workflow, attestation, erc8004Feedback } });

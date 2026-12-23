@@ -306,8 +306,9 @@ export function SupplierAssuranceRunner() {
             <p className="mt-2">
               Use the scoped workspace key supplied in the submission’s private
               prototype-credentials field. It is intentionally not embedded in this public page. The
-              key is held only in this browser session and authorizes at most the bounded evidence
-              purchases required for the run.
+              key is held only in this browser session. This runner accepts only fixed canonical
+              cases and caps the evidence purchases it makes; treat the spend-scoped credential as
+              sensitive and revoke it after judging.
             </p>
           </div>
         </div>

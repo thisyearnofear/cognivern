@@ -174,7 +174,7 @@ export const SUPPLIER_DILIGENCE_CASES: DiligenceCasesFile = {
         type: 'entity',
         country: 'DE',
         paymentUsd: 48000,
-        paymentRail: 'SEPA credit transfer',
+        paymentRail: 'SWIFT wire',
       },
       expectedDecision: 'proceed',
       groundTruth: {
@@ -898,7 +898,7 @@ export async function runSupplierAssuranceWorkflow(options: SupplierAssuranceRun
     },
     humanOversight: {
       reviewRequired: governed.decision === 'hold' || evidence.escalations.length > 0,
-      escalationRunIds: evidence.escalations,
+      escalationRunIds: [...new Set(evidence.escalations)],
       interpretation:
         governed.decision === 'hold'
           ? 'payment remains held for human review; no release authority is granted'
