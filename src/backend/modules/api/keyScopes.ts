@@ -28,6 +28,10 @@ export function requiredScopeForRoute(method: string, path: string): string | nu
   // The compliant-call path buys paid intelligence and can release a Solana
   // USDC settlement — that is spend execution, not a read.
   if (p === '/api/telegraph/compliant-call' && !isRead) return 'spend:execute';
+  // The judge-facing supplier-assurance runner internally purchases bounded
+  // specialist evidence through compliant-call, so it carries the same spend
+  // authority requirement even though it never executes the supplier payment.
+  if (p === '/api/telegraph/supplier-assurance/run' && !isRead) return 'spend:execute';
   // Reconciliation flips a journalled intent's state based on chain truth —
   // a settlement-affecting write, so it needs the same authority as spend.
   if (p === '/api/telegraph/settlement/reconcile' && !isRead) return 'spend:execute';

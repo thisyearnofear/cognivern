@@ -11,6 +11,8 @@ import { MonadX402Controller, MONAD_X402_DEFAULTS } from "@backend/modules/api/c
 import { TelegraphMinerController } from "@backend/modules/api/controllers/TelegraphMinerController.js";
 import { sealedBidWriteAuth } from "@backend/middleware/sealedBidAuthMiddleware.js";
 import { idempotencyMiddleware } from "@backend/middleware/idempotencyMiddleware.js";
+import { apiKeyRateLimit } from "@backend/middleware/apiKeyRateLimit.js";
+import { SupplierAssuranceRunController } from "@backend/modules/api/controllers/SupplierAssuranceRunController.js";
 
 export function createMiscRoutes(
   ingestController: IngestController,
@@ -25,6 +27,7 @@ export function createMiscRoutes(
   const router = Router();
   const monadX402Controller = new MonadX402Controller();
   const telegraphMinerController = new TelegraphMinerController();
+  const supplierAssuranceRunController = new SupplierAssuranceRunController();
 
   // Projects (multi-project support)
   router.get("/projects", (req, res) =>
@@ -81,6 +84,14 @@ export function createMiscRoutes(
   );
   router.post("/telegraph/compliant-call", idempotencyMiddleware, (req, res) =>
     telegraphController.compliantCall(req, res),
+  );
+  router.get("/telegraph/supplier-assurance/cases", (req, res) =>
+    supplierAssuranceRunController.listCases(req, res),
+  );
+  router.post(
+    "/telegraph/supplier-assurance/run",
+    apiKeyRateLimit(12, 60 * 60 * 1000),
+    (req, res) => supplierAssuranceRunController.run(req, res),
   );
   router.post("/telegraph/settlement/reconcile", (req, res) =>
     telegraphController.reconcileSettlement(req, res),

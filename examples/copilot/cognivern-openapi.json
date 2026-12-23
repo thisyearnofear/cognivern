@@ -131,7 +131,7 @@
         "properties": {
           "bidder": {
             "type": "string",
-            "description": "Bidder party name (sandbox personas) — resolved server-side to the wallet's pool party in production"
+            "description": "Bidder party name (sandbox personas) \u2014 resolved server-side to the wallet's pool party in production"
           },
           "amountUsd": {
             "type": "number",
@@ -188,6 +188,186 @@
         "properties": {
           "manager": {
             "type": "string"
+          }
+        }
+      },
+      "SupplierAssuranceCase": {
+        "type": "object",
+        "required": [
+          "id",
+          "supplier",
+          "expectedDecision",
+          "groundTruth"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "listed-entity",
+              "registered-clear",
+              "unregistered-supplier",
+              "individual-name-match"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "supplier": {
+            "type": "object",
+            "required": [
+              "name",
+              "type",
+              "country",
+              "paymentUsd",
+              "paymentRail"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "entity",
+                  "individual"
+                ]
+              },
+              "country": {
+                "type": "string"
+              },
+              "paymentUsd": {
+                "type": "number"
+              },
+              "paymentRail": {
+                "type": "string"
+              }
+            }
+          },
+          "expectedDecision": {
+            "type": "string",
+            "enum": [
+              "proceed",
+              "hold",
+              "reject"
+            ]
+          },
+          "groundTruth": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "SupplierAssuranceRunRequest": {
+        "type": "object",
+        "required": [
+          "caseId"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "enum": [
+              "listed-entity",
+              "registered-clear",
+              "unregistered-supplier",
+              "individual-name-match"
+            ],
+            "description": "Fixed canonical supplier case. Arbitrary supplier input is intentionally not accepted."
+          },
+          "modelLabel": {
+            "type": "string",
+            "description": "Configured comparison model label, for example groq. Omit to use the server default."
+          },
+          "erc8004AgentId": {
+            "type": "string",
+            "description": "Optional ERC-8004 agent id to include in the feedback metadata."
+          }
+        }
+      },
+      "SupplierAssuranceRunArtifact": {
+        "type": "object",
+        "required": [
+          "artifactType",
+          "schema",
+          "case",
+          "execution",
+          "evidence",
+          "comparison",
+          "costAccounting",
+          "humanOversight",
+          "boundaries",
+          "evidenceHash"
+        ],
+        "properties": {
+          "artifactType": {
+            "type": "string",
+            "enum": [
+              "supplier_assurance_judge_run"
+            ]
+          },
+          "schema": {
+            "type": "string",
+            "enum": [
+              "cognivern.supplier-assurance-judge-run.v1"
+            ]
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "executionMode": {
+            "type": "string"
+          },
+          "case": {
+            "$ref": "#/components/schemas/SupplierAssuranceCase"
+          },
+          "policy": {
+            "type": "string"
+          },
+          "execution": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "gate": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          },
+          "comparison": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "costAccounting": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "humanOversight": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "boundaries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidenceHash": {
+            "type": "string",
+            "description": "SHA-256 hash of the canonical artifact body."
+          },
+          "attestation": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "erc8004Feedback": {
+            "type": "object",
+            "additionalProperties": true
           }
         }
       }
@@ -406,7 +586,7 @@
     "/vendor/sealed-bid/canton-identity": {
       "get": {
         "operationId": "cognivern_sealed_bid_canton_identity",
-        "summary": "Return the institution pool party the SIWE-authenticated wallet bids as. Requires a wallet JWT — 401 for API-key or email sessions, 503 when no party pool is configured",
+        "summary": "Return the institution pool party the SIWE-authenticated wallet bids as. Requires a wallet JWT \u2014 401 for API-key or email sessions, 503 when no party pool is configured",
         "responses": {
           "200": {
             "description": "Success"
@@ -510,7 +690,7 @@
     "/vendor/sealed-bid/rounds/{roundId}/bid": {
       "post": {
         "operationId": "cognivern_sealed_bid_submit_bid",
-        "summary": "Submit a sealed bid. On Canton the Bid contract is visible only to its bidder and the round manager — competitors never see the amount. Write routes are mode-gated by the X-Workspace-Mode header: in `sandbox` they run unauthenticated against the toy ledger; in `production` they require a non-revoked wallet JWT (Bearer), and the acting identity is bound server-side to that wallet.",
+        "summary": "Submit a sealed bid. On Canton the Bid contract is visible only to its bidder and the round manager \u2014 competitors never see the amount. Write routes are mode-gated by the X-Workspace-Mode header: in `sandbox` they run unauthenticated against the toy ledger; in `production` they require a non-revoked wallet JWT (Bearer), and the acting identity is bound server-side to that wallet.",
         "requestBody": {
           "required": true,
           "content": {
@@ -584,7 +764,7 @@
     "/vendor/sealed-bid/rounds/{roundId}/close": {
       "post": {
         "operationId": "cognivern_sealed_bid_close_round",
-        "summary": "Close bidding. Agent-governed rounds first pass a policy gate (min bids, deadline elapsed, budget within limit) — a failed gate returns 403 with policyChecks. Write routes are mode-gated by the X-Workspace-Mode header: in `sandbox` they run unauthenticated against the toy ledger; in `production` they require a non-revoked wallet JWT (Bearer), and the acting identity is bound server-side to that wallet.",
+        "summary": "Close bidding. Agent-governed rounds first pass a policy gate (min bids, deadline elapsed, budget within limit) \u2014 a failed gate returns 403 with policyChecks. Write routes are mode-gated by the X-Workspace-Mode header: in `sandbox` they run unauthenticated against the toy ledger; in `production` they require a non-revoked wallet JWT (Bearer), and the acting identity is bound server-side to that wallet.",
         "requestBody": {
           "required": true,
           "content": {
@@ -913,6 +1093,103 @@
           }
         },
         "security": []
+      }
+    },
+    "/telegraph/supplier-assurance/cases": {
+      "get": {
+        "operationId": "listSupplierAssuranceCases",
+        "summary": "List canonical supplier-assurance cases",
+        "description": "Returns the fixed supplier cases available to the bounded judge/evaluator runner. Workspace authentication is required. The runner accepts these canonical cases only; it does not accept arbitrary supplier input and never executes the supplier payment.",
+        "responses": {
+          "200": {
+            "description": "Canonical cases and runner constraints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "cases": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/SupplierAssuranceCase"
+                          }
+                        },
+                        "constraints": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid workspace credential"
+          }
+        }
+      }
+    },
+    "/telegraph/supplier-assurance/run": {
+      "post": {
+        "operationId": "runSupplierAssuranceCase",
+        "summary": "Run bounded evidence assurance for one canonical supplier case",
+        "description": "Runs the controlled supplier-assurance workflow for one fixed canonical case. The caller workspace key requires spend:execute. The backend orchestrates at most two compliant-call specialist evidence purchases, each hard-capped at $0.02 testnet, applies deterministic gates before governed model synthesis, and returns a hash-linked artifact. Rate limited to 12 runs per hour per key. The workflow never executes the supplier payment; proceed means release eligibility within the evaluated context only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierAssuranceRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hash-linked supplier-assurance artifact envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SupplierAssuranceRunArtifact"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown or missing canonical caseId"
+          },
+          "401": {
+            "description": "Missing or invalid workspace credential"
+          },
+          "403": {
+            "description": "Workspace key lacks spend:execute"
+          },
+          "429": {
+            "description": "Runner rate limit exceeded"
+          },
+          "500": {
+            "description": "Evidence purchase, model call, or artifact generation failed"
+          }
+        }
       }
     }
   }

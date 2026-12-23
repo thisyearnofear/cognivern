@@ -22,6 +22,9 @@ describe('requiredScopeForRoute', () => {
 
   it('requires spend:execute for the compliant-call settlement leg', () => {
     expect(requiredScopeForRoute('POST', '/api/telegraph/compliant-call')).toBe('spend:execute');
+    expect(requiredScopeForRoute('POST', '/api/telegraph/supplier-assurance/run')).toBe(
+      'spend:execute',
+    );
     // Other Telegraph reads/writes keep their pre-existing posture.
     expect(requiredScopeForRoute('GET', '/api/telegraph/status')).toBeNull();
     expect(requiredScopeForRoute('POST', '/api/telegraph/call')).toBeNull();

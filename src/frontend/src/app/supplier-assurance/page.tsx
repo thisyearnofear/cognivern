@@ -15,6 +15,7 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WorkflowEvaluationCta } from "@/components/assurance/workflow-evaluation-cta";
 import { AssuranceGateExplorer } from "@/components/assurance/assurance-gate-explorer";
+import { SupplierAssuranceRunner } from "@/components/assurance/supplier-assurance-runner";
 
 export const metadata: Metadata = {
   title: "Supplier Payment Assurance — Cognivern",
@@ -224,6 +225,8 @@ export default function SupplierAssurancePage() {
         </section>
 
         <AssuranceGateExplorer />
+
+        <SupplierAssuranceRunner />
 
         <section id="evidence" className="scroll-mt-8 py-14">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

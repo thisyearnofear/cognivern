@@ -24,6 +24,18 @@ agent-platform operator who already has a consequential supplier-release
 decision and needs a defensible record of why the payment was released, held,
 or rejected.
 
+## Interactive bounded runner
+
+`/supplier-assurance` also carries a controlled judge/evaluator runner. A
+caller supplies a workspace credential with `spend:execute`, selects one of
+the fixed canonical cases, and the backend orchestrates at most two
+compliant-call evidence purchases (each hard-capped at `$0.02` testnet) plus
+the configured model baseline comparison. Arbitrary supplier input is not
+accepted, the credential is never embedded in the public page, and the runner
+never executes the supplier payment. The response is a hash-linked artifact
+with evidence run IDs, payload hashes, gate reasons, model-alone versus
+governed decisions, cost, latency, escalation state, and explicit boundaries.
+
 ## Evidence available now
 
 | Artifact | What it demonstrates | Key hash / transaction |
