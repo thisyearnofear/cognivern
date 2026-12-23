@@ -64,6 +64,13 @@ describe('publicEndpoints — auth bypass list', () => {
     expect(isPublicApiPath('/telegraph')).toBe(false);
   });
 
+  it('delegates supplier-assurance judging to conditional endpoint-scoped auth only', () => {
+    expect(isPublicApiPath('/telegraph/supplier-assurance/cases')).toBe(true);
+    expect(isPublicApiPath('/telegraph/supplier-assurance/run')).toBe(false);
+    expect(isPublicApiPath('/telegraph/compliant-call')).toBe(false);
+    expect(isPublicApiPath('/telegraph/call')).toBe(false);
+  });
+
   it('still bypasses /health and /health/slo for monitoring', () => {
     expect(isPublicApiPath('/health')).toBe(true);
     expect(isPublicApiPath('/health/slo')).toBe(true);

@@ -1,9 +1,9 @@
 /**
  * API Key Rate Limiter
  *
- * Per-key rate limiting using persistent file-backed storage.
- * Each API key gets 50 requests/minute by default.
- * Counters survive server restarts.
+ * Per-caller rate limiting using persistent file-backed storage.
+ * Each API key or endpoint-specific access token gets 50 requests/minute by
+ * default. Counters survive server restarts.
  *
  * Usage:
  *   import { apiKeyRateLimit } from "@backend/middleware/apiKeyRateLimit.js";
@@ -11,12 +11,19 @@
  */
 
 import type { Request, Response, NextFunction } from 'express';
-import { rateLimitStore } from "@backend/shared/storage/RateLimitStore.js";
+import { createHash } from 'node:crypto';
+import { rateLimitStore } from '@backend/shared/storage/RateLimitStore.js';
+import { SUPPLIER_ASSURANCE_JUDGE_TOKEN_HEADER } from './supplierAssuranceJudgeToken.js';
 
 const DEFAULT_LIMIT = 50;
 const DEFAULT_WINDOW_MS = 60_000;
 
 function getApiKeyId(req: Request): string | null {
+  const judgeToken = req.headers[SUPPLIER_ASSURANCE_JUDGE_TOKEN_HEADER];
+  if (typeof judgeToken === 'string' && judgeToken.trim()) {
+    const digest = createHash('sha256').update(judgeToken.trim()).digest('hex').slice(0, 16);
+    return `judge:${digest}`;
+  }
   const key = req.headers['x-api-key'] as string | undefined;
   if (key) return `key:${key.slice(0, 8)}`;
   const authKey = (req as unknown as Record<string, unknown>).apiKeyId;
@@ -24,9 +31,13 @@ function getApiKeyId(req: Request): string | null {
   return null;
 }
 
-export function apiKeyRateLimit(limit = DEFAULT_LIMIT, windowMs = DEFAULT_WINDOW_MS) {
+export function apiKeyRateLimit(
+  limit = DEFAULT_LIMIT,
+  windowMs = DEFAULT_WINDOW_MS,
+  options: { ipFallback?: boolean } = {},
+) {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    const keyId = getApiKeyId(req);
+    const keyId = getApiKeyId(req) ?? (options.ipFallback ? `ip:${req.ip ?? 'unknown'}` : null);
 
     if (!keyId) {
       next();
@@ -58,7 +69,7 @@ export function apiKeyRateLimit(limit = DEFAULT_LIMIT, windowMs = DEFAULT_WINDOW
       res.setHeader('Retry-After', retryAfter);
       res.status(429).json({
         success: false,
-        error: 'API key rate limit exceeded',
+        error: 'Rate limit exceeded',
         retryAfter,
         timestamp: new Date().toISOString(),
       });

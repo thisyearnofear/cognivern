@@ -36,6 +36,8 @@ const apiConfigSchema = z.object({
   // to authenticate against the public API. The old global COGNIVERN_API_KEY
   // was retired: external callers use workspace keys, JWT, or per-resource auth.
   COGNIVERN_SERVICE_API_KEY: z.string().min(1).optional(),
+  SUPPLIER_ASSURANCE_JUDGE_TOKEN: z.string().min(24).optional(),
+  SUPPLIER_ASSURANCE_SERVICE_API_KEY: z.string().min(1).optional(),
   CORS_ORIGIN: z.string().default("http://localhost:5173"),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().default(900000), // 15 minutes
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().default(100),

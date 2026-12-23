@@ -3,6 +3,7 @@ import { jwtVerify } from "jose";
 import { createHash } from "node:crypto";
 import { tokenBlacklistStore } from "@backend/shared/storage/TokenBlacklistStore.js";
 import { isPublicApiPath } from "./publicEndpoints.js";
+import { hasSupplierAssuranceJudgeToken } from "./supplierAssuranceJudgeToken.js";
 
 export function getJwtSecret(): Uint8Array {
   const secret = process.env.JWT_SECRET;
@@ -44,6 +45,13 @@ export async function authMiddleware(
   res: Response,
   next: NextFunction,
 ): Promise<void> {
+  // Supplier-assurance judge tokens are validated inside that controller.
+  // Requests without the endpoint-specific header continue through JWT auth.
+  if (hasSupplierAssuranceJudgeToken(req)) {
+    next();
+    return;
+  }
+
   // Skip auth for public paths (webhooks, health) and for paths that have
   // per-resource auth handled by the controller (e.g. /api/spend uses the
   // OWS scoped key in x-ows-scoped-access, not the JWT). The shared list

@@ -64,6 +64,7 @@ import { workspaceMiddleware } from '@backend/middleware/workspaceMiddleware.js'
 import { demoInterceptor } from '@backend/middleware/demoInterceptor.js';
 import { requestContextMiddleware } from '@backend/middleware/requestContext.js';
 import { isPublicApiPath } from '@backend/middleware/publicEndpoints.js';
+import { hasSupplierAssuranceJudgeToken } from '@backend/middleware/supplierAssuranceJudgeToken.js';
 import { sharedSloMetrics } from '@backend/services/SloMetricsService.js';
 import { asyncHandler } from '@backend/shared/errors/ApiErrors.js';
 import type { Server } from 'node:http';
@@ -395,6 +396,13 @@ export class ApiModule extends BaseService {
     res: express.Response,
     next: express.NextFunction,
   ): void {
+    // The judge-token form of the supplier-assurance runner uses delegated
+    // endpoint-scoped auth. Other callers on the same route continue through
+    // the normal workspace-key/JWT path below.
+    if (hasSupplierAssuranceJudgeToken(req)) {
+      return next();
+    }
+
     // Skip API key check for public endpoints (per-resource auth is the
     // controller's responsibility, e.g. x-ows-scoped-access for /api/spend).
     if (isPublicApiPath(req.path)) {

@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   SUPPLIER_DILIGENCE_CASES,
   runSupplierAssuranceWorkflow,
@@ -7,6 +7,7 @@ import {
 } from '@backend/services/telegraph/supplierAssuranceRunner.js';
 import { signCreAttestationArtifact } from '@backend/services/telegraph/evidenceSigner.js';
 import { buildErc8004FeedbackFromAssurance } from '@backend/services/telegraph/erc8004AssuranceBridge.js';
+import { SUPPLIER_ASSURANCE_JUDGE_TOKEN_HEADER } from '@backend/middleware/supplierAssuranceJudgeToken.js';
 
 function selfBaseUrl(): string {
   const configured = process.env.COGNIVERN_SELF_BASE_URL?.replace(/\/$/, '');
@@ -39,6 +40,20 @@ function forwardedAuthHeaders(req: Request): Record<string, string> {
   return {};
 }
 
+function suppliedJudgeToken(req: Request): string | null {
+  const token = req.headers[SUPPLIER_ASSURANCE_JUDGE_TOKEN_HEADER];
+  return typeof token === 'string' && token.trim() ? token.trim() : null;
+}
+
+function secretMatches(supplied: string, expected: string): boolean {
+  const suppliedBuffer = Buffer.from(supplied);
+  const expectedBuffer = Buffer.from(expected);
+  return (
+    suppliedBuffer.length === expectedBuffer.length &&
+    timingSafeEqual(suppliedBuffer, expectedBuffer)
+  );
+}
+
 async function readJsonResponse(response: globalThis.Response): Promise<unknown> {
   const text = await response.text();
   try {
@@ -49,9 +64,10 @@ async function readJsonResponse(response: globalThis.Response): Promise<unknown>
 }
 
 /**
- * Authenticated bounded runner for the judge-facing supplier-assurance demo.
- * The caller's workspace credential authorizes the underlying compliant-call
- * purchases; this controller never exposes server credentials to the browser.
+ * Bounded runner for the judge-facing supplier-assurance demo. Judges can use
+ * an endpoint-specific access token while the backend keeps the workspace
+ * credential server-side; workspace callers may still use their own scoped
+ * credential directly.
  */
 export class SupplierAssuranceRunController {
   listCases(_req: Request, res: Response): void {
@@ -78,21 +94,54 @@ export class SupplierAssuranceRunController {
   async run(req: Request, res: Response): Promise<void> {
     res.setHeader('cache-control', 'no-store');
     try {
-      if (!req.workspaceId) {
-        res.status(401).json({ success: false, error: 'Workspace authentication required' });
+      const judgeToken = suppliedJudgeToken(req);
+      const configuredJudgeToken = process.env.SUPPLIER_ASSURANCE_JUDGE_TOKEN?.trim();
+      const usesJudgeToken = Boolean(
+        judgeToken && configuredJudgeToken && secretMatches(judgeToken, configuredJudgeToken),
+      );
+      if (judgeToken && !usesJudgeToken) {
+        res
+          .status(401)
+          .json({ success: false, error: 'Invalid supplier-assurance judge access token' });
         return;
       }
-      // Enforce the spend scope locally as well as in keyScopes: this endpoint
-      // is a convenience orchestrator over compliant-call, so a read-only key
-      // must not gain purchase authority merely because the runner is new.
-      if (req.apiKeyRecord && !req.apiKeyRecord.scopes.includes('spend:execute')) {
-        res.status(403).json({
-          success: false,
-          error: 'Insufficient scope: this key requires "spend:execute"',
-          required: 'spend:execute',
-        });
-        return;
+
+      let authHeaders: Record<string, string>;
+      if (usesJudgeToken) {
+        const serviceApiKey =
+          process.env.SUPPLIER_ASSURANCE_SERVICE_API_KEY?.trim() ||
+          process.env.COGNIVERN_SERVICE_API_KEY?.trim();
+        if (!serviceApiKey) {
+          res.status(503).json({
+            success: false,
+            error: 'Supplier-assurance judge access is not fully configured on this deployment',
+          });
+          return;
+        }
+        authHeaders = { 'x-api-key': serviceApiKey };
+      } else {
+        if (!req.workspaceId) {
+          res.status(401).json({ success: false, error: 'Workspace authentication required' });
+          return;
+        }
+        // Enforce the spend scope locally as well as in keyScopes: this endpoint
+        // is a convenience orchestrator over compliant-call, so a read-only key
+        // must not gain purchase authority merely because the runner is new.
+        if (req.apiKeyRecord && !req.apiKeyRecord.scopes.includes('spend:execute')) {
+          res.status(403).json({
+            success: false,
+            error: 'Insufficient scope: this key requires "spend:execute"',
+            required: 'spend:execute',
+          });
+          return;
+        }
+        authHeaders = forwardedAuthHeaders(req);
+        if (Object.keys(authHeaders).length === 0) {
+          res.status(401).json({ success: false, error: 'Workspace credential required' });
+          return;
+        }
       }
+
       const caseId = typeof req.body?.caseId === 'string' ? req.body.caseId.trim() : '';
       const modelLabel =
         typeof req.body?.modelLabel === 'string' && req.body.modelLabel.trim()
@@ -107,11 +156,6 @@ export class SupplierAssuranceRunController {
         return;
       }
 
-      const authHeaders = forwardedAuthHeaders(req);
-      if (Object.keys(authHeaders).length === 0) {
-        res.status(401).json({ success: false, error: 'Workspace credential required' });
-        return;
-      }
       const baseUrl = selfBaseUrl();
       const runNonce = randomUUID();
       const compliantCall = async (body: JsonObject, step: number): Promise<unknown> => {

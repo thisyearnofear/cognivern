@@ -27,14 +27,19 @@ or rejected.
 ## Interactive bounded runner
 
 `/supplier-assurance` also carries a controlled judge/evaluator runner. A
-caller supplies a workspace credential with `spend:execute`, selects one of
-the fixed canonical cases, and the backend orchestrates at most two
-compliant-call evidence purchases (each hard-capped at `$0.02` testnet) plus
-the configured model baseline comparison. Arbitrary supplier input is not
-accepted, the credential is never embedded in the public page, and the runner
-never executes the supplier payment. The response is a hash-linked artifact
-with evidence run IDs, payload hashes, gate reasons, model-alone versus
-governed decisions, cost, latency, escalation state, and explicit boundaries.
+judge supplies an endpoint-specific access token, selects one of the fixed
+canonical cases, and the backend orchestrates at most two compliant-call
+evidence purchases (each hard-capped at `$0.02` testnet) plus the configured
+model baseline comparison. The access token is not a workspace key and cannot
+be used outside this runner; the backend uses a server-side least-privilege
+service credential (`SUPPLIER_ASSURANCE_SERVICE_API_KEY`, falling back to
+`COGNIVERN_SERVICE_API_KEY`). Workspace callers can still authenticate
+directly with a `spend:execute` credential. Arbitrary supplier input is not
+accepted, the access token is never embedded in the public page, and the
+runner never executes the supplier payment. The response is a hash-linked
+artifact with evidence run IDs, payload hashes, gate reasons, model-alone
+versus governed decisions, cost, latency, escalation state, and explicit
+boundaries.
 
 ## Evidence available now
 

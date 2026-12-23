@@ -138,4 +138,78 @@ describe('SupplierAssuranceRunController', () => {
       /^supplier-assurance-.*-step-1$/,
     );
   });
+
+  it('uses the server-side service credential for a valid endpoint-scoped judge token', async () => {
+    vi.stubEnv('SUPPLIER_ASSURANCE_JUDGE_TOKEN', 'caj_test_judge_token_123456789');
+    vi.stubEnv('SUPPLIER_ASSURANCE_SERVICE_API_KEY', 'cvn_supplier_service_key');
+    vi.stubEnv('COGNIVERN_SERVICE_API_KEY', 'cvn_service_key');
+    vi.stubEnv('DILIGENCE_MODELS', 'groq');
+    vi.stubEnv('DILIGENCE_GROQ_BASE_URL', 'https://model.example/v1');
+    vi.stubEnv('DILIGENCE_GROQ_API_KEY', 'server-model-key');
+    vi.stubEnv('DILIGENCE_GROQ_MODEL', 'test-model');
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === 'http://127.0.0.1:3001/api/telegraph/compliant-call') {
+        return new Response(JSON.stringify(compliantPayload()), { status: 200 });
+      }
+      if (url === 'https://model.example/v1/chat/completions') {
+        return new Response(JSON.stringify(modelPayload('proceed')), { status: 200 });
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    });
+    vi.stubGlobal('fetch', fetchImpl);
+
+    const { res, state } = mockResponse();
+    await new SupplierAssuranceRunController().run(
+      mockRequest({
+        workspaceId: undefined,
+        apiKeyRecord: undefined,
+        headers: { 'x-supplier-assurance-judge-token': 'caj_test_judge_token_123456789' },
+      }),
+      res,
+    );
+
+    expect(state.statusCode).toBe(200);
+    const compliantCall = fetchImpl.mock.calls.find(([input]) =>
+      String(input).includes('/api/telegraph/compliant-call'),
+    );
+    const init = compliantCall?.[1] as RequestInit;
+    expect((init.headers as Record<string, string>)['x-api-key']).toBe('cvn_supplier_service_key');
+  });
+
+  it('rejects an invalid judge token before any evidence purchase', async () => {
+    vi.stubEnv('SUPPLIER_ASSURANCE_JUDGE_TOKEN', 'caj_test_judge_token_123456789');
+    const fetchImpl = vi.fn();
+    vi.stubGlobal('fetch', fetchImpl);
+    const { res, state } = mockResponse();
+    await new SupplierAssuranceRunController().run(
+      mockRequest({
+        workspaceId: undefined,
+        apiKeyRecord: undefined,
+        headers: { 'x-supplier-assurance-judge-token': 'wrong-token' },
+      }),
+      res,
+    );
+    expect(state.statusCode).toBe(401);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when a valid judge token has no server-side service credential', async () => {
+    vi.stubEnv('SUPPLIER_ASSURANCE_JUDGE_TOKEN', 'caj_test_judge_token_123456789');
+    vi.stubEnv('SUPPLIER_ASSURANCE_SERVICE_API_KEY', '');
+    vi.stubEnv('COGNIVERN_SERVICE_API_KEY', '');
+    const fetchImpl = vi.fn();
+    vi.stubGlobal('fetch', fetchImpl);
+    const { res, state } = mockResponse();
+    await new SupplierAssuranceRunController().run(
+      mockRequest({
+        workspaceId: undefined,
+        apiKeyRecord: undefined,
+        headers: { 'x-supplier-assurance-judge-token': 'caj_test_judge_token_123456789' },
+      }),
+      res,
+    );
+    expect(state.statusCode).toBe(503);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
 });

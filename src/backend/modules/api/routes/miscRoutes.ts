@@ -90,7 +90,7 @@ export function createMiscRoutes(
   );
   router.post(
     "/telegraph/supplier-assurance/run",
-    apiKeyRateLimit(12, 60 * 60 * 1000),
+    apiKeyRateLimit(12, 60 * 60 * 1000, { ipFallback: true }),
     (req, res) => supplierAssuranceRunController.run(req, res),
   );
   router.post("/telegraph/settlement/reconcile", (req, res) =>

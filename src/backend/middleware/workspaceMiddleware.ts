@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { getDb } from "@backend/db/index.js";
 import { isPublicApiPath } from "./publicEndpoints.js";
+import { hasSupplierAssuranceJudgeToken } from "./supplierAssuranceJudgeToken.js";
 
 export interface WorkspaceContext {
   workspaceId: string;
@@ -32,6 +33,13 @@ export async function workspaceMiddleware(
   res: Response,
   next: NextFunction,
 ): Promise<void> {
+  // Supplier-assurance judge tokens intentionally carry no workspace context;
+  // the controller uses a server-side service credential after validating them.
+  if (hasSupplierAssuranceJudgeToken(req)) {
+    next();
+    return;
+  }
+
   // Public endpoints (per-resource auth, see publicEndpoints.ts) do not
   // require a workspace tier. Skip without requiring req.workspaceId.
   if (isPublicApiPath(req.path)) {

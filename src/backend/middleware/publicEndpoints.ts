@@ -100,6 +100,12 @@ export const PUBLIC_API_PATHS: ReadonlySet<string> = new Set([
   '/mcp/telegraph-verification/:tool',
   '/mcp/telegraph-verification/monad-x402',
   '/mcp/telegraph-verification/monad-x402/evidence',
+  // The supplier-assurance case list is static canonical metadata already
+  // shown on the public demo page. The run endpoint is intentionally not in
+  // this list: workspace keys and JWTs must keep their normal auth context,
+  // while endpoint-scoped judge-token requests are bypassed conditionally by
+  // supplierAssuranceJudgeToken.ts and validated inside the controller.
+  '/telegraph/supplier-assurance/cases',
   // Canonical miner endpoints must be callable by Telegraph validators without
   // workspace credentials. They are deterministic and tenant-independent.
   '/telegraph-miner/health',

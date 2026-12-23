@@ -199,13 +199,13 @@ function Metric({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * Controlled judge runner. The credential is supplied privately through the
- * championship prototype-credentials field, never embedded in the public
- * page; the browser posts it only to the same-origin Next API proxy, which
- * forwards it to the backend for this one bounded workflow.
+ * Controlled judge runner. The endpoint-specific access code is supplied
+ * privately through the championship prototype-credentials field, never
+ * embedded in the public page; the browser posts it only to the same-origin
+ * Next API proxy, which forwards it to the backend for this bounded workflow.
  */
 export function SupplierAssuranceRunner() {
-  const [apiKey, setApiKey] = useState('');
+  const [judgeToken, setJudgeToken] = useState('');
   const [caseId, setCaseId] = useState<CaseId>('unregistered-supplier');
   const [modelLabel, setModelLabel] = useState('groq');
   const [running, setRunning] = useState(false);
@@ -217,7 +217,7 @@ export function SupplierAssuranceRunner() {
     () => CASES.find((item) => item.id === caseId) ?? CASES[0],
     [caseId],
   );
-  const canRun = apiKey.trim().length >= 12 && !running;
+  const canRun = judgeToken.trim().length >= 12 && !running;
 
   const runWorkflow = async () => {
     if (!canRun) return;
@@ -230,7 +230,7 @@ export function SupplierAssuranceRunner() {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          'x-api-key': apiKey.trim(),
+          'x-supplier-assurance-judge-token': judgeToken.trim(),
         },
         body: JSON.stringify({ caseId, modelLabel }),
       });
@@ -280,7 +280,11 @@ export function SupplierAssuranceRunner() {
     'mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
   return (
-    <section id="judge-runner" aria-labelledby="judge-runner-title" className="scroll-mt-8 border-y border-border py-10">
+    <section
+      id="judge-runner"
+      aria-labelledby="judge-runner-title"
+      className="scroll-mt-8 border-y border-border py-10"
+    >
       <div className="grid gap-6 lg:grid-cols-[0.82fr_1.18fr]">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-primary">
@@ -304,11 +308,10 @@ export function SupplierAssuranceRunner() {
               Controlled judging access
             </div>
             <p className="mt-2">
-              Use the scoped workspace key supplied in the submission’s private
-              prototype-credentials field. It is intentionally not embedded in this public page. The
-              key is held only in this browser session. This runner accepts only fixed canonical
-              cases and caps the evidence purchases it makes; treat the spend-scoped credential as
-              sensitive and revoke it after judging.
+              Use the judge access code supplied in the submission’s private prototype-credentials
+              field. It is intentionally not embedded in this public page and is held only in this
+              browser session. The code is not a wallet or workspace API key: it unlocks only this
+              fixed canonical runner, while workspace and provider credentials stay server-side.
             </p>
           </div>
         </div>
@@ -316,7 +319,7 @@ export function SupplierAssuranceRunner() {
         <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <FieldLabel htmlFor="runner-api-key">Scoped workspace API key</FieldLabel>
+              <FieldLabel htmlFor="runner-api-key">Judge access code</FieldLabel>
               <div className="relative">
                 <KeyRound
                   className="pointer-events-none absolute left-3 top-1/2 mt-1 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -327,9 +330,9 @@ export function SupplierAssuranceRunner() {
                   type="password"
                   autoComplete="off"
                   spellCheck={false}
-                  value={apiKey}
-                  onChange={(event) => setApiKey(event.target.value)}
-                  placeholder="cvn_… supplied privately to judges"
+                  value={judgeToken}
+                  onChange={(event) => setJudgeToken(event.target.value)}
+                  placeholder="caj_… supplied privately to judges"
                   className={`${inputClass} pl-9 font-mono`}
                 />
               </div>
