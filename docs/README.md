@@ -53,7 +53,7 @@ commit it or copy its contents into public docs.
 
 ## Program status
 
-Status as of **2026-12-22**. Update this table when a program changes state;
+Status as of **2026-12-24**. Update this table when a program changes state;
 never bake deadlines into `AGENTS.md` or rail docs.
 
 | Program | Type | Status | Reference |
@@ -74,7 +74,7 @@ never bake deadlines into `AGENTS.md` or rail docs.
 | Flare Summer Signal | Hackathon | Concluded Aug 14 2026 | [history submission](./history/FLARE_SUMMER_SIGNAL.md) |
 | Lexsi AI Safety & Alignment | Hackathon | Concluded — submission window closed Nov 15 2026; v7 adapter/results documented; no outcome recorded | [experiment log](./history/LEXSI_HACKATHON.md) · [product translation](./LEXSI_PRODUCT.md) |
 | Apart Swarm Alignment | Hackathon | Concluded Nov 8 2026 — Kernel v8 results final | [archived doc](./history/APART_SWARM_2026.md) · [durable constraints](./internals/population-governance.md) |
-| Telegraph Protocol S2 Part 2 / Cascade | Hackathon/commercial build | Active — Part 2 deadline Jan 1 2027; local deterministic `TASK_EXECUTION_QUALITY_GENERAL` miner implemented but not dependency-tested in-repo, deployed, registered, or independently consumed; official Cascade spec still unavailable publicly | [TELEGRAPH.md](./TELEGRAPH.md#part-2-implementation-state-2026-12-22) · [submission addendum](./HACKATHON_SUBMISSION_TELEGRAPH_S2.md#season-ii-part-2-addendum--local-miner-implementation-december-22-2026) |
+| Telegraph Protocol S2 Part 2 / Cascade | Hackathon/commercial build | Active — Part 2 deadline Jan 1 2027; **entry filed 2026-12-23** (miner 6898, entry `d95ec4fd-1445-4667-bdc4-49542f7d3108`) and edited same-day with receipted epoch-261 consumption evidence (faithful `satisfies` 9.8 vs deflection `fails` 2.1); network validation still pending — watch state, edit again if it clears before the deadline | [TELEGRAPH.md](./TELEGRAPH.md#part-2-implementation-state-2026-12-22) · [submission addendum](./HACKATHON_SUBMISSION_TELEGRAPH_S2.md#season-ii-part-2-addendum--local-miner-implementation-december-22-2026) |
 | Telegraph Protocol S2 | Hackathon | Development deadline Dec 3 23:59 UTC; early Anjoman submission `57548219-d7dd-4e58-a2f4-48dc89013485` exists, but the official final submission window is Dec 4 08:00–Dec 8 08:00 UTC and must still be checked/completed. Final evidence now includes the model-agnostic supplier-diligence report, fresh Siemens evidence chain, Monad x402 approved/fail-closed assurance artifacts, exact 0.01 USDC Solana devnet rehearsal at signature `41cvagX8…DfDX`, replay/held controls, worker teardown, final evidence manifest `/evidence/telegraph-s2-final-manifest.json`, and rebuilt unlisted demo <https://youtu.be/rGnSpgInzsw>. Evidence remains devnet/testnet rehearsal only, not production-grade compliance or a commercial payment | [submission](./HACKATHON_SUBMISSION_TELEGRAPH_S2.md) · [TELEGRAPH.md](./TELEGRAPH.md) · [SPONSORED_CREDITS.md](./SPONSORED_CREDITS.md) · [assurance brief](./TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md) |
 | Telegraph Protocol S1 Track 3 | Hackathon | Concluded Sep 7 2026 — no placement; [retrospective](./TELEGRAPH.md#season-i-retrospective) | [history submission](./history/HACKATHON_SUBMISSION_TELEGRAPH.md) |
 

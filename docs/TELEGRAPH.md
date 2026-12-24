@@ -778,6 +778,41 @@ parametric-cover contract).
 
 ## Season II direction
 
+### Part 2 implementation state (updated 2026-12-24)
+
+**Hackathon entry FILED 2026-12-23** — miner 6898, entry
+`d95ec4fd-1445-4667-bdc4-49542f7d3108` — and **edited the same day** with
+receipted consumption evidence after the quality fixes below landed. Network
+validation remains pending; if it clears before the 2027-01-01 deadline the
+entry should be edited again with consumability evidence.
+
+**Execution-quality fixes (commit `e05729c7`, live in production):** adversarial
+testing exposed three defects in the TEQ evaluator, all fixed deterministically:
+
+1. first-person inability detection — "I can't help with that" inside a *quoted
+   user message* no longer false-positives as the agent deflecting;
+2. verdict composition ignored topical relevance when format constraints
+   passed — a pure deflection scored `satisfies` 9.1; relevance now gates the
+   verdict;
+3. count-constraint recall — enumeration-aware count verification with extended
+   countable units; strict inequality semantics (`at most N` fails at N+1).
+
+Post-fix discrimination on the canonical pair: faithful execution `satisfies`
+**9.8** vs pure deflection `fails` **2.1** — the miner's core value proposition.
+**Receipted at epoch 261** through the Telegraph engine (both consumptions
+paid, evidence in the fourcast repo `docs/evidence/cascade-incidents/teq-*.json`).
+19/19 focused tests pass.
+
+Deployment note: the live dist file was hot-patched in place (hand-port of the
+three edits) because `/opt/cognivern` git has diverged — see `docs/OPS.md`
+(gitignored) before any redeploy; the source-of-truth fix is committed here, so
+any clean release build reproduces it.
+
+The sections below preserve the 2026-12-22 implementation detail for
+provenance — registration ("not yet done" there) **completed 2026-12-22/23**:
+miner registration **6898**, slug `cognivern-task-quality`, serving
+`TASK_EXECUTION_QUALITY_GENERAL` at the live backend.
+
 ### Part 2 implementation state (2026-12-22)
 
 Season II Part 2 is a separate opportunity from the main H2 submission:
