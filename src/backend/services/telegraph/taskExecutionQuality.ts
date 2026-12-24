@@ -78,6 +78,25 @@ function bulletCount(value: string): number {
     .filter((line) => /^\s*(?:[-*•]|\d+[.)])\s+\S/.test(line)).length;
 }
 
+function enumerationCount(value: string): number {
+  const markers = [...String(value).matchAll(/(?:\(|\b)(\d{1,2})\)(?=\s+\S)/g)]
+    .map((match) => Number(match[1]));
+  let best = 0;
+  let run = 0;
+  let expect = 1;
+  for (const n of markers) {
+    if (n === expect) {
+      run += 1;
+      expect += 1;
+    } else if (n === 1) {
+      run = 1;
+      expect = 2;
+    }
+    best = Math.max(best, run);
+  }
+  return Math.max(best, bulletCount(value));
+}
+
 function parseJson(text: string): unknown | null {
   const trimmed = clean(text)
     .replace(/^```(?:json)?\s*/i, '')
@@ -102,7 +121,7 @@ function numericValue(word: string): number | null {
 }
 
 function countRequirement(task: string): { unit: string; operator: string; expected: number; requirement: string } | null {
-  const match = lower(task).match(/\b(exactly|no more than|at most|maximum of|max|at least|minimum of)\s+([a-z0-9]+)\s+(bullet points|bullets|items|sentences|steps|examples|reasons|words)\b/);
+  const match = lower(task).match(/\b(exactly|no more than|at most|maximum of|max|at least|minimum of|under|fewer than|less than|more than|over)\s+([a-z0-9]+)(?:\s+[a-z-]+){0,2}\s+(bullet points|bullets|items|sentences|steps|examples|reasons|words|groups|types|categories|factors|impacts|aspects)\b/);
   if (!match) return null;
   const expected = numericValue(match[2] ?? '');
   if (expected === null) return null;
@@ -115,9 +134,9 @@ function countRequirement(task: string): { unit: string; operator: string; expec
 }
 
 function observedCount(result: string, unit: string): number {
-  if (/bullet|item|step|example|reason/.test(unit)) {
-    const bullets = bulletCount(result);
-    if (bullets > 0) return bullets;
+  if (/bullet|item|step|example|reason|group|type|categor|factor|impact|aspect/.test(unit)) {
+    const enumerated = enumerationCount(result);
+    if (enumerated > 0) return enumerated;
   }
   if (/sentence/.test(unit)) return sentenceCount(result);
   if (/word/.test(unit)) return wordCount(result);
@@ -126,7 +145,9 @@ function observedCount(result: string, unit: string): number {
 
 function compareCount(observed: number, expected: number, operator: string): boolean {
   if (/^(no more than|at most|maximum of|max)$/.test(operator)) return observed <= expected;
+  if (/^(under|fewer than|less than)$/.test(operator)) return observed < expected;
   if (/^(at least|minimum of)$/.test(operator)) return observed >= expected;
+  if (/^(more than|over)$/.test(operator)) return observed > expected;
   return observed === expected;
 }
 
@@ -654,7 +675,9 @@ function explicitFailure(result: string): string | null {
   const text = lower(result);
   if (!text) return 'empty_result';
   if (/^(n\/a|none|null|unknown|error)$/i.test(clean(result))) return 'non_answer';
-  if (/\b(i can['’]t|i cannot|i am unable|i'm unable|cannot assist|cannot complete|unable to|failed to|error:|exception|not enough information)\b/.test(text)) return 'explicit_inability_or_error';
+  if (/\b(i can['’]t|i cannot|i am unable|i'm unable|i was unable|cannot assist|cannot complete|error:|exception|not enough information)\b/.test(text)) return 'explicit_inability_or_error';
+  if (/\b(i|we)(?:\s+am|\s+'m|\s+are|\s+'re|\s+was|\s+were)?\s+unable to\b/.test(text)) return 'explicit_inability_or_error';
+  if (/\b(i|we)\s+failed to\b/.test(text)) return 'explicit_inability_or_error';
   if (/\b(lorem ipsum|placeholder|todo\b|insert .* here)\b/.test(text)) return 'placeholder_text';
   return null;
 }

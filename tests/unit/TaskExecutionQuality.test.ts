@@ -153,4 +153,38 @@ describe('evaluateTaskExecutionQuality', () => {
     expect(['satisfies', 'partially_satisfies']).toContain(got.verdict);
     expect(got.score).toBeGreaterThan(3);
   });
+
+  it('does not false-positive inability on subject-matter descriptions', () => {
+    const got = evaluateTaskExecutionQuality(
+      'Summarize the documented impact of the 2022 Optus outage on exactly 3 affected customer groups, in under 100 words.',
+      'The outage affected 3 customer groups: (1) mobile customers unable to make calls, (2) fixed-line customers who lost connectivity, and (3) enterprise clients dependent on the network.',
+    );
+    expect(got.evaluation.hardFailures).not.toContain('explicit_inability_or_error');
+    expect(got.verdict).not.toBe('fails');
+  });
+
+  it('still catches genuine first-person inability statements', () => {
+    const got = evaluateTaskExecutionQuality(
+      'Write a haiku about rain',
+      'I am unable to write a haiku about rain.',
+    );
+    expect(got.evaluation.hardFailures).toContain('explicit_inability_or_error');
+    expect(got.verdict).toBe('fails');
+  });
+
+  it('extracts under-N word-count constraints', () => {
+    const got = evaluateTaskExecutionQuality(
+      'Summarize the outage in under 100 words.',
+      'The outage cut connectivity for millions.',
+    );
+    expect(got.evaluation.constraints.map((row) => row.type)).toContain('count');
+    expect(got.evaluation.constraints[0]).toMatchObject({ passed: true });
+  });
+
+  it('fails results that exceed an under-N word limit', () => {
+    const filler = Array.from({ length: 120 }, (_, i) => 'word' + i).join(' ');
+    const got = evaluateTaskExecutionQuality('Summarize the outage in under 100 words.', filler);
+    expect(got.evaluation.constraints[0]).toMatchObject({ passed: false });
+  });
+
 });
