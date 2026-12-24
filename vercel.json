@@ -3,5 +3,6 @@
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile --filter cognivern-frontend...",
   "buildCommand": "pnpm --filter cognivern-frontend build && rm -rf src/frontend/dist/cache",
-  "outputDirectory": "src/frontend/dist"
+  "outputDirectory": "src/frontend/dist",
+  "ignoredBuildStep": "if [ \"$VERCEL_TARGET_ENV\" != \"production\" ]; then exit 1; fi; FILES=$(git diff --name-only ${VERCEL_GIT_PREVIOUS_SUCCESSFUL_COMMIT:-HEAD~1} $VERCEL_GIT_COMMIT_SHA 2>/dev/null); [ -z \"$FILES\" ] && exit 1; echo \"$FILES\" | grep -qvE '\\.md$' && exit 1; echo \"$FILES\" | grep -qE '^src/frontend/public/' && exit 1; exit 0"
 }

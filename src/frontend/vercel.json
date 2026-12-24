@@ -2,5 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile --filter cognivern-frontend...",
-  "buildCommand": "pnpm build"
+  "buildCommand": "pnpm build",
+  "ignoredBuildStep": "if [ \"$VERCEL_TARGET_ENV\" != \"production\" ]; then exit 1; fi; FILES=$(git diff --name-only ${VERCEL_GIT_PREVIOUS_SUCCESSFUL_COMMIT:-HEAD~1} $VERCEL_GIT_COMMIT_SHA 2>/dev/null); [ -z \"$FILES\" ] && exit 1; echo \"$FILES\" | grep -qvE '\\.md$' && exit 1; echo \"$FILES\" | grep -qE '^src/frontend/public/' && exit 1; exit 0"
 }

@@ -58,3 +58,6 @@ uploads
 
 # Heavy / unused doc & media blobs (source docs stay small; skip generated)
 docs/OPS.md
+docs
+lexsi
+videos
