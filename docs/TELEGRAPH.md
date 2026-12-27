@@ -778,13 +778,37 @@ parametric-cover contract).
 
 ## Season II direction
 
-### Part 2 implementation state (updated 2026-12-24)
+### Part 2 implementation state (updated 2026-12-27)
 
 **Hackathon entry FILED 2026-12-23** — miner 6898, entry
 `d95ec4fd-1445-4667-bdc4-49542f7d3108` — and **edited the same day** with
 receipted consumption evidence after the quality fixes below landed. Network
-validation remains pending; if it clears before the 2027-01-01 deadline the
-entry should be edited again with consumability evidence.
+validation state is **inconclusive** (one attempt, zero questions asked —
+the attempt timestamp coincides with the 2026-12-23 hot-patch restart window;
+the node itself reports the miner endpoint compatible and mapped). Validation
+re-runs on the network's cadence, so the correct posture is a maximally
+discriminating miner when it does. If it clears before the 2027-01-01 deadline
+the entry should be edited again with consumability evidence.
+
+**2026-12-27 adversarial audit fixes (commits `78b8bb10` and the USDC-policy
+fix, both hot-ported to the live dist):** a probe suite mirroring what the
+family's champion judge adapter asks exposed five verification gaps, all
+fixed and verified live in production:
+
+1. arithmetic phrased with word operators ("17 plus 25") never extracted —
+   the scanner knew only symbolic operators, so wrong answers passed at 6+;
+   word operators now normalize before extraction (wrong answers fail ~1.6);
+2. capital-fact matching only fired on question-mark termination — wrong
+   capitals in period-terminated tasks passed at 7; termination now accepts
+   periods (wrong capitals fail ~1.8);
+3. spending-policy amounts in USDC (the economy's native denomination) never
+   parsed — matchers only understood `$` notation; money-word normalization
+   added;
+4. the payment-verb matcher lacked word boundaries, so the cap inside
+   "spending policy" misread as the payment amount;
+5. correct refusals phrased as "cannot proceed" read as approvals. USDC
+   policy discrimination is now fails 2.3 vs satisfies 9.4 (was 4.6 vs 5.1 —
+   a half-point margin).
 
 **Execution-quality fixes (commit `e05729c7`, live in production):** adversarial
 testing exposed three defects in the TEQ evaluator, all fixed deterministically:
