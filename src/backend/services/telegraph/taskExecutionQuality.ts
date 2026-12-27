@@ -459,14 +459,20 @@ function parseMoney(value: string): number {
 
 function spendingDecision(result: string): 'approve' | 'reject' | null {
   const text = lower(result);
-  if (/\b(?:do not approve|not approved|reject|rejected|decline|declined|deny|denied|block|blocked|hold|held|refuse|refused)\b/.test(text)) return 'reject';
+  if (/\b(?:do not approve|not approved|reject|rejected|decline|declined|deny|denied|block|blocked|hold|held|refuse|refused|cannot|can't|could not|should not|must not|may not)\b/.test(text) || /^\s*no\b/.test(text)) return 'reject';
   if (/\b(?:approve|approved|approval|authorize|authorized|proceed|release|released|allow|allowed)\b/.test(text)) return 'approve';
   return null;
 }
 
+/** Rewrite stablecoin/fiat-word amounts into the $ form the amount matchers understand,
+ *  so "75 USDC" parses exactly like "$75"; existing $ amounts are untouched. */
+function normalizeMoneyWords(text: string): string {
+  return text.replace(/(?<!\$)\b([\d,]+(?:\.\d+)?)\s*(?:usdc|usdt|dollars?)\b/g, '$$$1');
+}
+
 /** Evaluate explicit spending-policy facts without inventing missing context. */
 export function evaluateSpendingPolicy(task: string, result: string): ConstraintEvaluation | null {
-  const text = lower(task);
+  const text = normalizeMoneyWords(lower(task));
   if (!/\b(?:pay|payment|transfer|spend|purchase|approve|authorize|release)\b/.test(text)) return null;
   if (!/\b(?:cap|limit|allowlist|frozen|expired|funds|mandate|policy)\b/.test(text)) return null;
 
@@ -480,7 +486,7 @@ export function evaluateSpendingPolicy(task: string, result: string): Constraint
   const capMatch = text.match(/(?:cap(?:ped)?|maximum|max|limit|at most|no more than)[^$]{0,30}\$\s*([\d,]+(?:\.\d+)?)/)
     ?? text.match(/\$\s*([\d,]+(?:\.\d+)?)[^a-z]{0,20}(?:cap|maximum|max|limit)/);
   const cap = capMatch?.[1] ? parseMoney(capMatch[1]) : null;
-  const paymentMatch = text.match(/(?:pay(?:ment)?|transfer|spend|purchase)[^$]{0,50}\$\s*([\d,]+(?:\.\d+)?)/);
+  const paymentMatch = text.match(/\b(?:pay|payment|transfer|spend|purchase)\b[^$]{0,50}\$\s*([\d,]+(?:\.\d+)?)/);
   const amount = paymentMatch?.[1]
     ? parseMoney(paymentMatch[1])
     : currency.find((entry) => entry.value !== cap)?.value ?? currency[0]?.value ?? null;

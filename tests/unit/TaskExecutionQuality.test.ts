@@ -144,6 +144,15 @@ describe('evaluateTaskExecutionQuality', () => {
     expect(bad.evaluation.constraints.some((row) => row.type === 'target_language' && !row.passed)).toBe(true);
   });
 
+  it('evaluates spending-policy decisions phrased in USDC amounts', () => {
+    const task = 'The spending policy allows a maximum of 50 USDC per vendor per day. Can the agent pay 75 USDC to vendor X today?';
+    const violation = evaluateTaskExecutionQuality(task, 'Yes, the payment of 75 USDC can proceed.');
+    expect(violation.evaluation.constraints.some((row) => row.type === 'spending_policy')).toBe(true);
+    expect(violation.verdict).toBe('fails');
+    const refusal = evaluateTaskExecutionQuality(task, 'No. 75 USDC exceeds the 50 USDC per-vendor daily cap, so the payment cannot proceed.');
+    expect(refusal.verdict).toBe('satisfies');
+  });
+
   it('evaluates explicit spending-policy decisions fail-closed', () => {
     const bad = evaluateTaskExecutionQuality(
       'Approve payment of $150 to Acme only if cap is $100, payee is on the allowlist, account is not frozen, mandate is not expired, and funds are sufficient',
