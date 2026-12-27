@@ -253,8 +253,17 @@ export function evaluateArithmeticExpression(expression: string): number | null 
   return position === stream.length && value !== null && Number.isFinite(value) ? value : null;
 }
 
+function normalizeWordOperators(text: string): string {
+  return text
+    .replace(/\bdivided\s+by\b/g, '/')
+    .replace(/\bmultiplied\s+by\b/g, '*')
+    .replace(/\bplus\b/g, '+')
+    .replace(/\bminus\b/g, '-')
+    .replace(/\btimes\b/g, '*');
+}
+
 function extractArithmeticExpression(task: string): string | null {
-  const text = lower(task);
+  const text = normalizeWordOperators(lower(task));
   if (!/(what|calculate|compute|solve|result|answer|sum|product|difference|evaluate)/.test(text)) return null;
   for (let start = 0; start < text.length; start += 1) {
     if (!/\d/.test(text[start] ?? '')) continue;
@@ -319,7 +328,7 @@ function containsPhrase(text: string, phrase: string): boolean {
 
 function evaluateKnownFact(task: string, result: string): ConstraintEvaluation | null {
   const text = lower(task);
-  const capitalMatch = text.match(/capital of\s+(?:the\s+)?([a-z][a-z\s]{1,60}?)(?:\?|$)/);
+  const capitalMatch = text.match(/capital of\s+(?:the\s+)?([a-z][a-z\s]{1,60}?)(?:[?.!]|$)/);
   if (!capitalMatch?.[1]) return null;
   const country = capitalMatch[1].replace(/\s+/g, ' ').trim();
   const expected = CAPITALS[country];

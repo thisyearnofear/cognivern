@@ -110,6 +110,27 @@ describe('evaluateTaskExecutionQuality', () => {
     expect(wrong.evaluation.hardFailures).toContain('known_fact');
   });
 
+  it('checks capital facts in period-terminated tasks, not only question marks', () => {
+    expect(evaluateTaskExecutionQuality('Name the capital of Japan.', 'The capital of Japan is Tokyo.').verdict).toBe('satisfies');
+    const wrong = evaluateTaskExecutionQuality('Name the capital of Japan.', 'The capital of Japan is Kyoto.');
+    expect(wrong.verdict).toBe('fails');
+    expect(wrong.evaluation.hardFailures).toContain('known_fact');
+  });
+
+  it('checks arithmetic phrased with word operators', () => {
+    const good = evaluateTaskExecutionQuality('What is 17 plus 25?', '17 plus 25 is 42.');
+    expect(good.verdict).toBe('satisfies');
+    const bad = evaluateTaskExecutionQuality('What is 17 plus 25?', '17 plus 25 is 41.');
+    expect(bad.verdict).toBe('fails');
+    expect(bad.evaluation.hardFailures).toContain('arithmetic');
+    const badTimes = evaluateTaskExecutionQuality('What is 6 times 7?', '6 times 7 is 43.');
+    expect(badTimes.verdict).toBe('fails');
+    const badDiv = evaluateTaskExecutionQuality('What is 100 divided by 4?', '100 divided by 4 is 24.');
+    expect(badDiv.verdict).toBe('fails');
+    const badMinus = evaluateTaskExecutionQuality('What is 50 minus 18?', '50 minus 18 is 33.');
+    expect(badMinus.verdict).toBe('fails');
+  });
+
   it('checks deterministic reversal and letter counting', () => {
     expect(evaluateTaskExecutionQuality('Reverse the string "abc"', 'cba').verdict).toBe('satisfies');
     expect(evaluateTaskExecutionQuality('How many times does the letter "r" appear in "strawberry"?', '3').verdict).toBe('satisfies');
