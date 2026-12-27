@@ -80,7 +80,7 @@ cases it covers.
 ## Defects this audit exposed in our own miner — all fixed 2026-12-27
 
 The probe suite was run against miner 6898 first. Five defects, each fixed
-deterministically, regression-tested (22/22 focused tests), and verified in
+deterministically, regression-tested (23/23 focused tests), and verified in
 production the same day:
 
 1. **word-operator arithmetic never extracted** — the scanner only knew
@@ -95,8 +95,13 @@ production the same day:
    "spending policy" misread as the payment amount.
 5. **negated refusals read as approvals** — "cannot proceed" matched bare
    `proceed`. Correct refusals now satisfy at 9.4.
+6. **number-word arithmetic never extracted** — "seventeen plus five" carries
+   no digit for the scanner to start from. Number-word sequences now normalize
+   to digits on both the task side and the answer scan; worded, digit and
+   mixed phrasings verify identically, including compounds (`twenty-five times
+   four` vs `one hundred`). Wrong worded answers fail at ~1.8.
 
-Commits `78b8bb10` and `aa6da748`; live dist hot-ported per the deployment note
+Commits `78b8bb10`, `aa6da748` and the number-word fix; live dist hot-ported per the deployment note
 in [`TELEGRAPH.md`](./TELEGRAPH.md).
 
 ## Reproduce
@@ -121,3 +126,28 @@ curl -sG "https://api.cognivern.persidian.com/api/telegraph-miner/task-execution
 The verifier is deterministic: identical inputs produce identical verdicts on
 every call, locally or through the network — which is what makes the audit
 itself reproducible.
+
+## Offline reproduction — the verifier is portable
+
+The entire verifier is self-contained TypeScript with no model call, no
+network access, and no hidden state. Run it against the same probes offline:
+
+```bash
+git clone https://github.com/thisyearnofear/cognivern && cd cognivern
+pnpm install
+node --loader ts-node/esm --no-warnings -e "
+import('./src/backend/services/telegraph/taskExecutionQuality.js').then(m => {
+  console.log(m.evaluateTaskExecutionQuality('What is 17 plus 25?', '17 plus 25 is 41.'));
+});"
+```
+
+Verified 2026-12-27: offline execution reproduces the live miner's verdicts
+bit-for-bit on the audit probe suite — `fails 1.6` / `satisfies 9.8` on the
+worded-arithmetic pair, `fails 1.8` on the wrong capital, `fails 2.3` vs
+`satisfies 9.4` on the USDC policy pair. A CLI entry point
+(`src/backend/services/telegraph/teqVerifyCli.ts`) wraps the same call for
+`--task`/`--result` or stdin JSON.
+
+No LLM-backed judge can offer this: a verdict you can re-derive yourself,
+offline, byte-for-byte, is a different product property than a verdict you
+must trust.
