@@ -253,8 +253,44 @@ export function evaluateArithmeticExpression(expression: string): number | null 
   return position === stream.length && value !== null && Number.isFinite(value) ? value : null;
 }
 
+const NUMBER_WORD_VALUES: Record<string, number> = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+  seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+  sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+};
+const NUMBER_WORD_CLASS = 'zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand';
+const NUMBER_SEQUENCE = new RegExp(`\\b(?:${NUMBER_WORD_CLASS})\\b(?:[\\s-]+(?:${NUMBER_WORD_CLASS})\\b)*`, 'g');
+
+function parseNumberSequence(words: string): number | null {
+  let total = 0;
+  let current = 0;
+  for (const word of words.split(/[\s-]+/)) {
+    if (word in NUMBER_WORD_VALUES) {
+      current += NUMBER_WORD_VALUES[word] ?? 0;
+    } else if (word === 'hundred') {
+      current = (current || 1) * 100;
+    } else if (word === 'thousand') {
+      total += (current || 1) * 1000;
+      current = 0;
+    } else {
+      return null;
+    }
+  }
+  return total + current;
+}
+
+/** Rewrite maximal number-word sequences as digits ("twenty five" -> "25"),
+ *  so worded arithmetic reaches the same scanner as digit arithmetic. */
+function normalizeNumberWords(text: string): string {
+  return text.replace(NUMBER_SEQUENCE, (seq) => {
+    const value = parseNumberSequence(seq);
+    return value === null ? seq : String(value);
+  });
+}
+
 function normalizeWordOperators(text: string): string {
-  return text
+  return normalizeNumberWords(text)
     .replace(/\bdivided\s+by\b/g, '/')
     .replace(/\bmultiplied\s+by\b/g, '*')
     .replace(/\bplus\b/g, '+')
@@ -283,7 +319,7 @@ function evaluateSimpleArithmetic(task: string, result: string): ConstraintEvalu
   if (!expression) return null;
   const expected = evaluateArithmeticExpression(expression);
   if (expected === null || !Number.isFinite(expected)) return null;
-  const numbers = (result.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  const numbers = (normalizeWordOperators(lower(result)).match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
   const passed = numbers.some((value) => Math.abs(value - expected) < 1e-9);
   return {
     type: 'arithmetic',
@@ -366,7 +402,7 @@ function evaluateDeterministicTransform(task: string, result: string): Constrain
     const needle = occurrence[1];
     const word = occurrence[2].replace(/[^a-z]/g, '');
     const expected = [...word].filter((char) => char === needle).length;
-    const numbers = (result.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+    const numbers = (normalizeWordOperators(lower(result)).match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
     const passed = numbers.includes(expected);
     return {
       type: 'deterministic_transform',
@@ -381,7 +417,7 @@ function evaluateDeterministicTransform(task: string, result: string): Constrain
   if (lengthMatch?.[1]) {
     const word = lengthMatch[1].replace(/[^a-z]/g, '');
     const expected = [...word].length;
-    const numbers = (result.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+    const numbers = (normalizeWordOperators(lower(result)).match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
     const passed = numbers.includes(expected);
     return {
       type: 'deterministic_transform',
@@ -654,7 +690,7 @@ function constraintEvaluations(task: string, result: string): ConstraintEvaluati
   if (arithmetic) constraints.push(arithmetic);
 
   if (/\bascending\b/.test(taskLower) || /\bdescending\b/.test(taskLower)) {
-    const numbers = (result.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+    const numbers = (normalizeWordOperators(lower(result)).match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
     if (numbers.length >= 2) {
       const ascending = /\bascending\b/.test(taskLower);
       const passed = numbers.every((value, index) => index === 0 || (ascending ? value >= numbers[index - 1]! : value <= numbers[index - 1]!));

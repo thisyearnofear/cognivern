@@ -117,6 +117,18 @@ describe('evaluateTaskExecutionQuality', () => {
     expect(wrong.evaluation.hardFailures).toContain('known_fact');
   });
 
+  it('checks arithmetic phrased with number words', () => {
+    const bad = evaluateTaskExecutionQuality('What is seventeen plus five?', 'seventeen plus five is twenty-three.');
+    expect(bad.verdict).toBe('fails');
+    expect(bad.evaluation.hardFailures).toContain('arithmetic');
+    const good = evaluateTaskExecutionQuality('What is seventeen plus five?', 'The answer is twenty-two.');
+    expect(good.verdict).toBe('satisfies');
+    const mixed = evaluateTaskExecutionQuality('What is 17 plus five?', 'The answer is 23.');
+    expect(mixed.verdict).toBe('fails');
+    const compound = evaluateTaskExecutionQuality('What is twenty-five times four?', 'one hundred');
+    expect(compound.verdict).toBe('satisfies');
+  });
+
   it('checks arithmetic phrased with word operators', () => {
     const good = evaluateTaskExecutionQuality('What is 17 plus 25?', '17 plus 25 is 42.');
     expect(good.verdict).toBe('satisfies');
