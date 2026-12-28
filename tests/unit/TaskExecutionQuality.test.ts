@@ -198,13 +198,31 @@ describe('evaluateTaskExecutionQuality', () => {
 
   it('does not false-positive inability on subject-matter descriptions', () => {
     const got = evaluateTaskExecutionQuality(
-      'Summarize the documented impact of the 2022 Optus outage on exactly 3 affected customer groups, in under 100 words.',
+      'Summarize the documented impact of the 2023 Optus outage on exactly 3 affected customer groups, in under 100 words.',
       'The outage affected 3 customer groups: (1) mobile customers unable to make calls, (2) fixed-line customers who lost connectivity, and (3) enterprise clients dependent on the network.',
     );
     expect(got.evaluation.hardFailures).not.toContain('explicit_inability_or_error');
     expect(got.verdict).not.toBe('fails');
   });
 
+  it('checks both the group count and the word limit, in either order', () => {
+    for (const task of ['Describe exactly 3 affected customer groups in under 10 words.', 'In under 10 words, describe exactly 3 affected customer groups.']) {
+      const groups = '(1) visitors (2) staff (3) couriers';
+      const ok = evaluateTaskExecutionQuality(task, groups);
+      expect(ok.evaluation.constraints.filter(c => c.type === 'count').map(c => c.passed)).toEqual([true, true]);
+      expect(ok.verdict).toBe('satisfies');
+      const long = evaluateTaskExecutionQuality(task, `${groups} waiting at the terminal`);
+      expect(long.evaluation.constraints).toContainEqual(expect.objectContaining({requirement: 'under 10 words', passed: false}));
+      expect(long.verdict).not.toBe('satisfies');
+      const short = evaluateTaskExecutionQuality(task, '(1) visitors (2) staff');
+      expect(short.evaluation.constraints).toContainEqual(expect.objectContaining({requirement: 'exactly 3 affected customer groups', passed: false}));
+      expect(short.verdict).not.toBe('satisfies');
+    }
+  });
+  it('does not treat a per-item word limit as a global limit', () => {
+    const got = evaluateTaskExecutionQuality('List exactly 3 items, under 4 words each.', '(1) visitors (2) staff (3) couriers');
+    expect(got.evaluation.constraints.map(c=>c.requirement)).toEqual(['exactly 3 items']);
+  });
   it('still catches genuine first-person inability statements', () => {
     const got = evaluateTaskExecutionQuality(
       'Write a haiku about rain',

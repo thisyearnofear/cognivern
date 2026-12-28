@@ -815,17 +815,10 @@ testing exposed three defects in the TEQ evaluator, all fixed deterministically:
 
 1. first-person inability detection — "I can't help with that" inside a *quoted
    user message* no longer false-positives as the agent deflecting;
-2. verdict composition ignored topical relevance when format constraints
-   passed — a pure deflection scored `satisfies` 9.1; relevance now gates the
-   verdict;
-3. count-constraint recall — enumeration-aware count verification with extended
-   countable units; strict inequality semantics (`at most N` fails at N+1).
+2. the original deflection example no longer passes the explicit enumeration check;
+3. enumeration-aware counts and strict inequality semantics distinguish an exact count from an upper bound.
 
-Post-fix discrimination on the canonical pair: faithful execution `satisfies`
-**9.8** vs pure deflection `fails` **2.1** — the miner's core value proposition.
-**Receipted at epoch 261** through the Telegraph engine (both consumptions
-paid, evidence in the fourcast repo `docs/evidence/cascade-incidents/teq-*.json`).
-19/19 focused tests pass.
+At epoch 261 two paid examples returned `satisfies` **9.8** and `fails` **2.1** (Fourcast's `docs/evidence/cascade-incidents/teq-*.json`). These historical receipts test the three-group count, not factual accuracy. The original task misdates a network outage as 2022; the [national outage was on 8 November 2023](https://www.infrastructure.gov.au/media-communications/phone/review-optus-outage-8-november-2023). The recorded verifier also checked only the first count, not the word limit. The source now checks multiple explicit whole-answer counts together; it does not evaluate per-item word limits. This does not change past verdicts or establish that the described impacts occurred.
 
 Deployment note: the live dist file was hot-patched in place (hand-port of the
 three edits) because `/opt/cognivern` git has diverged — see `docs/OPS.md`

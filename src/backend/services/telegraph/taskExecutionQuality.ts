@@ -120,17 +120,19 @@ function numericValue(word: string): number | null {
   return NUMBER_WORDS[normalized] ?? null;
 }
 
-function countRequirement(task: string): { unit: string; operator: string; expected: number; requirement: string } | null {
-  const match = lower(task).match(/\b(exactly|no more than|at most|maximum of|max|at least|minimum of|under|fewer than|less than|more than|over)\s+([a-z0-9]+)(?:\s+[a-z-]+){0,2}\s+(bullet points|bullets|items|sentences|steps|examples|reasons|words|groups|types|categories|factors|impacts|aspects)\b/);
-  if (!match) return null;
-  const expected = numericValue(match[2] ?? '');
-  if (expected === null) return null;
-  return {
-    operator: match[1] ?? 'exactly',
-    expected,
-    unit: match[3] ?? 'items',
-    requirement: match[0],
-  };
+function* countRequirements(task: string) {
+  const pattern = /\b(exactly|no more than|at most|maximum of|max|at least|minimum of|under|fewer than|less than|more than|over)\s+([a-z0-9]+)(?:\s+[a-z-]+){0,2}?\s+(bullet points|bullets|items|sentences|steps|examples|reasons|words|groups|types|categories|factors|impacts|aspects)\b/g;
+  const text = lower(task);
+  let lastEnd = 0;
+  for (const match of text.matchAll(pattern)) {
+    const expected = numericValue(match[2] ?? '');
+    if (typeof expected !== 'number' || !Number.isFinite(expected)) continue;
+    // Only combine requirements for the whole response, not alternatives or per-item limits.
+    if (lastEnd && /\bor\b/.test(text.slice(lastEnd, match.index))) break;
+    lastEnd = (match.index ?? 0) + match[0].length;
+    if (/^\s+(?:each|per\b|apiece|for each\b)/.test(text.slice(lastEnd))) continue;
+    yield { operator: match[1] ?? 'exactly', expected, unit: match[3] ?? 'items', requirement: match[0] };
+  }
 }
 
 function observedCount(result: string, unit: string): number {
@@ -555,8 +557,7 @@ function constraintEvaluations(task: string, result: string): ConstraintEvaluati
   const taskLower = lower(task);
   const resultLower = lower(result);
 
-  const count = countRequirement(task);
-  if (count) {
+  for (const count of countRequirements(task)) {
     const observed = observedCount(result, count.unit);
     const passed = compareCount(observed, count.expected, count.operator);
     constraints.push({
