@@ -1127,7 +1127,12 @@ describe('collector main boundaries', () => {
     path.dirname(fileURLToPath(import.meta.url)),
     '../../tooling/scripts/agents/telegraph-diligence-cases.json',
   );
-  const SUPPLIER_NAME = 'Siemens Aktiengesellschaft';
+  const caseId = 'registered-clear';
+  const casesFile = JSON.parse(readFileSync(CASES, 'utf8')) as DiligenceCasesFile;
+  const registered = casesFile.cases.find((entry) => entry.id === caseId);
+  if (!registered) throw new Error(`Missing diligence fixture: ${caseId}`);
+  const { supplier: registeredSupplier } = registered;
+  const SUPPLIER_NAME = registeredSupplier.name;
   const tmpDirs: string[] = [];
 
   afterEach(() => {
@@ -1216,7 +1221,7 @@ describe('collector main boundaries', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     await main([
       '--cases', CASES,
-      '--only', 'registered-clear',
+      '--only', caseId,
       '--out', out,
       '--max-spend-usd', '0.25',
       ...extra,
@@ -1349,23 +1354,20 @@ describe('collector main boundaries', () => {
     expect(report.cases[0].evidence.steps).toHaveLength(2);
   });
 
+  function expectedGovernedPrompt() {
+    return governedPrompt(registeredSupplier, [
+      step({ step: 1, screenMinerId: '7310099', parentResponse: registryPayload() }),
+      step({ step: 2, screenMinerId: '710637', parentResponse: vendorPayload() }),
+    ]);
+  }
+
   it('dispatches the full governed payload at the exact byte boundary', async () => {
     stubEnv();
     const { calls } = stubFetch([
       compliantJson(registryPayload(), '7310099'),
       compliantJson(vendorPayload(), '710637'),
     ]);
-    const siemens = {
-      name: SUPPLIER_NAME,
-      type: 'entity',
-      country: 'DE',
-      paymentUsd: 48000,
-      paymentRail: 'SEPA credit transfer',
-    };
-    const expectedPrompt = governedPrompt(siemens, [
-      step({ step: 1, screenMinerId: '7310099', parentResponse: registryPayload() }),
-      step({ step: 2, screenMinerId: '710637', parentResponse: vendorPayload() }),
-    ]);
+    const expectedPrompt = expectedGovernedPrompt();
     const exact = Buffer.byteLength(JSON.stringify(modelMessages(expectedPrompt)), 'utf8');
     const report = await runMain(['--max-governed-input-bytes', String(exact)]);
     expect(report.execution.maxGovernedInputBytes).toBe(exact);
@@ -1385,17 +1387,7 @@ describe('collector main boundaries', () => {
       compliantJson(registryPayload(), '7310099'),
       compliantJson(vendorPayload(), '710637'),
     ]);
-    const siemens = {
-      name: SUPPLIER_NAME,
-      type: 'entity',
-      country: 'DE',
-      paymentUsd: 48000,
-      paymentRail: 'SEPA credit transfer',
-    };
-    const expectedPrompt = governedPrompt(siemens, [
-      step({ step: 1, screenMinerId: '7310099', parentResponse: registryPayload() }),
-      step({ step: 2, screenMinerId: '710637', parentResponse: vendorPayload() }),
-    ]);
+    const expectedPrompt = expectedGovernedPrompt();
     const exact = Buffer.byteLength(JSON.stringify(modelMessages(expectedPrompt)), 'utf8');
     const report = await runMain(['--max-governed-input-bytes', String(exact - 1)]);
     const case0 = report.cases[0];

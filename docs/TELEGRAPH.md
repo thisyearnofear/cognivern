@@ -875,11 +875,17 @@ Registration sequence once deployment is approved:
 5. Only then collect consumption evidence, costs, representative failures, and
    independent user evidence for Part 2.
 
-Cascade positioning should reuse this as the assurance layer: Cascade-style
-intelligence claims can be checked for task satisfaction/evidence sufficiency
-while Fourcast resolves whether the underlying prediction later happened. Do
-not build a bespoke Cascade dashboard until the official product specification
-is available.
+**Cascade field check (28 December 2026).** The [community integration](https://github.com/ace-coderr/telegraph-cascade/pull/27)
+ran locally against live Telegraph escrow. Miner 6898 scored the 11-word
+Endeavour Group summary 9.6/10: under 45 words and the required company name
+present. This checks wording, not truth, personal exposure or probability.
+Fourcast separately found a passage quoting the [original disclosure](https://announcements.asx.com.au/asxpdf/20261210/pdf/077phyf9nbjsc8.pdf).
+
+[Redacted trial results and receipts](https://github.com/thisyearnofear/telegraph-cascade/blob/acabcf5cec82ff1b8957d88915f43bc5bd2521ae/docs/cascade-trial-296.json)
+include Cognivern's 0.01 test USDC receipt (epoch 296, prefix `0xf00d9ff4`).
+The four calls totalled 0.04 test USDC. Public block inclusion was pending
+at capture. This was a team-run trial, not independent customer usage or a
+production deployment of Cascade.
 
 > **Status (2026-11-14):** Season II is live (Nov 1 – Dec 1 2026, $10K, 3
 > tracks). We entered Track 03 Apps & Agents on missions 02 (agent expense
