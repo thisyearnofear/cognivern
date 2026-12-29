@@ -114,20 +114,54 @@ describe('what the agent may do', () => {
 
   it('cannot buy past the cap', () => {
     const spent = { ...state, checks: [registryOk], committedUsd: 0.04 };
-    const { tools } = allowedActions(spent, DEFAULT_AGENT_CONFIG);
-    expect(tools).not.toContain('verify_vendor');
-    expect(tools).toContain('finish');
+    expect(allowedActions(spent, DEFAULT_AGENT_CONFIG).tools).toEqual([
+      'ask_person',
+      'draft_request',
+    ]);
+  });
+
+  it('closes a payment that is not cleared only once a request is drafted', () => {
+    const spent = { ...state, checks: [registryOk], committedUsd: 0.04 };
+    const drafted = { ...spent, draft: { to: 'procurement' as const, message: 'x' } };
+    expect(allowedActions(drafted, DEFAULT_AGENT_CONFIG).tools).toContain('finish');
+  });
+
+  it('must ask for the legal name before giving up on identity', () => {
+    const failed = check('c1', 'registry', '5298', stubStep(1, 'clear', 'not_found'));
+    const after = { ...state, checks: [failed], committedUsd: 0.02 };
+    expect(allowedActions(after, DEFAULT_AGENT_CONFIG).tools).toEqual(['ask_person']);
+  });
+
+  it('does not search again when the person has nothing new, or with a name already searched', () => {
+    const failed = check('c1', 'registry', '5298', stubStep(1, 'clear', 'not_found'));
+    const asked = {
+      ...state,
+      checks: [failed],
+      committedUsd: 0.02,
+      question: { who: 'procurement' as const, question: 'name?' },
+    };
+    const nothing = withReply(asked, 'no', true);
+    expect(allowedActions(nothing, DEFAULT_AGENT_CONFIG).tools).not.toContain('check_registry');
+    const allowed = allowedActions(withReply(asked, 'Acme Ltd'), DEFAULT_AGENT_CONFIG);
+    const action = {
+      tool: 'check_registry',
+      why: '',
+      searchName: PAYEE.name.toUpperCase(),
+      screenProvider: '4860',
+    } as const;
+    expect(validateAction(action, allowed)).toBeNull();
+    expect(validateAction({ ...action, searchName: 'Acme Ltd' }, allowed)).not.toBeNull();
   });
 
   it('cannot buy after a possible match', () => {
     const review = check('c1', 'registry', '5298', stubStep(1, 'review', 'accepted'));
     const { tools } = allowedActions({ ...state, checks: [review] }, DEFAULT_AGENT_CONFIG);
-    expect(tools).toEqual(['ask_person', 'draft_request', 'finish']);
+    expect(tools).toEqual(['ask_person', 'draft_request']);
   });
 
   it('offers no question or draft while the next step is still a check', () => {
     const early = { ...state, checks: [registryOk], committedUsd: 0.02 };
-    expect(allowedActions(early, DEFAULT_AGENT_CONFIG).tools).toEqual(['verify_vendor', 'finish']);
+    expect(allowedActions(early, DEFAULT_AGENT_CONFIG).tools).toEqual(['verify_vendor']);
   });
 
   it('refuses unlisted tools, providers and unsafe search names', () => {
@@ -186,6 +220,7 @@ describe('agent loop', () => {
       state: withReply(first.outcome.state, 'Northwind Meridian Holdings Limited'),
       planner: scripted([
         registry('4860', 'Northwind Meridian Holdings Limited'),
+        { tool: 'draft_request', why: 'confirm the name', to: 'procurement', message: 'Confirm.' },
         { tool: 'finish', why: 'name differs', recommendation: 'proceed', reasons: [] },
       ]),
       executor: stubExecutor(world),
@@ -257,11 +292,17 @@ describe('agent loop', () => {
 
   it('falls back to rule mode when the planner is unavailable, still holding', async () => {
     const broken: Planner = { next: async () => Promise.reject(new Error('down')) };
-    const { outcome, events } = await run(
-      { screens: CLEAR, registry: 'not_found', vendor: 'accepted' },
-      broken,
-    );
-    expect(outcome.state.mode).toBe('rules');
+    const world: World = { screens: CLEAR, registry: 'not_found', vendor: 'accepted' };
+    const first = await run(world, broken);
+    expect(first.outcome).toMatchObject({ status: 'waiting', state: { mode: 'rules' } });
+
+    const events: AgentEvent[] = [];
+    const outcome = await runSupplierAgent({
+      state: withReply(first.outcome.state, 'Only the invoice name.'),
+      planner: broken,
+      executor: stubExecutor(world),
+      emit: (event) => events.push(event),
+    });
     expect(outcome).toMatchObject({ status: 'finished', result: { decision: 'hold' } });
     expect(outcome.state.draft).not.toBeNull();
     expect(events.at(-1)).toMatchObject({ type: 'run.finished', mode: 'rules' });

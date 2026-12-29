@@ -45,6 +45,7 @@ interface EvalCase {
   expected: Decision;
   providers?: string[];
   reply?: string;
+  replyEmpty?: boolean;
 }
 
 const CASES: EvalCase[] = [
@@ -72,6 +73,7 @@ const CASES: EvalCase[] = [
     caseId: 'unregistered-supplier',
     expected: 'hold',
     reply: 'We only have the name on the invoice.',
+    replyEmpty: true,
     world: { screens: clear, registry: 'not_found', vendor: 'not_found' },
   },
   {
@@ -136,7 +138,11 @@ async function runCase(model: string, testCase: EvalCase) {
   if (outcome.status === 'waiting') {
     asked = true;
     outcome = await runSupplierAgent({
-      state: withReply(outcome.state, testCase.reply ?? 'No further information.'),
+      state: withReply(
+        outcome.state,
+        testCase.reply ?? 'No further information.',
+        testCase.replyEmpty,
+      ),
       planner,
       executor,
       emit,

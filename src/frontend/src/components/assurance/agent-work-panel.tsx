@@ -164,7 +164,7 @@ function InterruptCard({
   recordedAnswer: string | null;
   replayed: boolean;
   expired: boolean;
-  onSend: (reply: string) => void;
+  onSend: (reply: string, noInformation?: boolean) => void;
 }) {
   const [text, setText] = useState('');
   const areaRef = useRef<HTMLTextAreaElement>(null);
@@ -204,7 +204,7 @@ function InterruptCard({
             <button
               type="button"
               className={styles.ghost}
-              onClick={() => onSend('We only have the name on the invoice.')}
+              onClick={() => onSend('We only have the name on the invoice.', true)}
             >
               We don’t have it
             </button>
@@ -260,7 +260,7 @@ export function AgentWorkPanel({
   paymentUsd: number;
   replayedAt: string | null;
   expired: boolean;
-  onSendAnswer: (reply: string) => void;
+  onSendAnswer: (reply: string, noInformation?: boolean) => void;
 }) {
   const listRef = useRef<HTMLUListElement>(null);
   const settled = phase === 'finished' && view.finished !== null;

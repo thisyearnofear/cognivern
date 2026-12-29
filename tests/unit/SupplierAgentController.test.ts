@@ -76,6 +76,7 @@ describe('SupplierAgentController', () => {
         screenProvider: '5298',
       }),
       toolCall('ask_person', { why: 'need the name', who: 'procurement', question: 'Legal name?' }),
+      toolCall('draft_request', { why: 'get the name', to: 'procurement', message: 'Please confirm.' }),
       toolCall('finish', { why: 'still unknown', recommendation: 'hold', reasons: [] }),
     ];
     vi.stubEnv('SUPPLIER_ASSURANCE_JUDGE_TOKEN', 'judge-secret');
@@ -158,8 +159,15 @@ describe('SupplierAgentController', () => {
 
   it('runs the fixed checklist when no planner model is configured', async () => {
     vi.stubEnv('SUPPLIER_AGENT_MODEL', '');
+    const controller = new SupplierAgentController();
+    const first = mockResponse();
+    await controller.start(request({ caseId: 'unregistered-supplier' }), first.res);
+    const runId = first.events()[0].runId;
     const { res, events } = mockResponse();
-    await new SupplierAgentController().start(request({ caseId: 'unregistered-supplier' }), res);
+    await controller.reply(
+      request({ reply: 'No.', noInformation: true }, { params: { runId } }),
+      res,
+    );
     const record = events().find((event) => event.type === 'run.record').record;
     expect(record.agent).toMatchObject({ mode: 'rules', model: null });
     expect(record.result.decision).toBe('hold');

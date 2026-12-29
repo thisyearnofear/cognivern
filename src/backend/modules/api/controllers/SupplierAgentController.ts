@@ -138,7 +138,8 @@ export class SupplierAgentController {
     }
     // Claimed before any await, so one answer resumes a run exactly once.
     this.paused.delete(runId);
-    await this.stream(res, authHeaders, runId, { ...run, state: withReply(run.state, reply) });
+    const state = withReply(run.state, reply, req.body?.noInformation === true);
+    await this.stream(res, authHeaders, runId, { ...run, state });
   }
 
   private takeDailyRun(): boolean {

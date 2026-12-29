@@ -33,7 +33,10 @@ const TOOL_SPECS: Record<
     description:
       'Screen the payee for sanctions, then look up a legal entity in a corporate registry. Costs up to $0.02.',
     properties: (allowed) => ({
-      searchName: { type: 'string', description: 'Legal name to search for in the registry.' },
+      searchName: {
+        type: 'string',
+        description: 'Legal name to search for. It must differ from every name already searched.',
+      },
       screenProvider: { type: 'string', enum: allowed.screenProviders },
     }),
   },
@@ -108,6 +111,9 @@ export function plannerView(state: AgentState, config: AgentConfig) {
     policyNow: decide(state.checks).decision,
     budgetLeftUsd: Number((config.spendCapUsd - state.committedUsd).toFixed(4)),
     checks: state.checks.map(summarize),
+    namesSearched: state.checks
+      .filter((check) => check.kind === 'registry')
+      .map((check) => check.searchName),
     questionAsked: state.question,
     personReply: state.reply,
     draftSaved: state.draft !== null,

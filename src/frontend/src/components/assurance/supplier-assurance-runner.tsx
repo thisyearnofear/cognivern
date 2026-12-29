@@ -208,7 +208,7 @@ export function SupplierAssuranceRunner() {
     }
   };
 
-  const sendAnswer = async (reply: string) => {
+  const sendAnswer = async (reply: string, noInformation = false) => {
     if (!runIdRef.current) return;
     const waiting = viewRef.current.interrupted;
     setView((current) => ({ ...current, sentAnswer: reply, interrupted: null }));
@@ -217,7 +217,7 @@ export function SupplierAssuranceRunner() {
       const response = await fetch(`${RUN_URL}/${runIdRef.current}/replies`, {
         method: 'POST',
         headers: headers(),
-        body: JSON.stringify({ reply }),
+        body: JSON.stringify({ reply, noInformation }),
       });
       const terminal = await consume(response);
       if (terminal === 'failed') {

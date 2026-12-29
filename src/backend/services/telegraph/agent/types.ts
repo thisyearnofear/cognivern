@@ -39,6 +39,8 @@ export interface AgentState {
   committedUsd: number;
   question: { who: Person; question: string } | null;
   reply: string | null;
+  /** The person said they have nothing new, so searching again would be wasted spend. */
+  replyEmpty: boolean;
   draft: { to: Person; message: string } | null;
   turns: number;
   invalidActions: number;
@@ -96,6 +98,7 @@ export interface Planner {
 export interface AllowedActions {
   tools: ToolName[];
   screenProviders: string[];
+  searchedNames: string[];
 }
 
 export interface CheckExecutor {

@@ -42,6 +42,7 @@ export function newAgentState(caseId: string, supplier: Supplier): AgentState {
     committedUsd: 0,
     question: null,
     reply: null,
+    replyEmpty: false,
     draft: null,
     turns: 0,
     invalidActions: 0,
@@ -49,8 +50,8 @@ export function newAgentState(caseId: string, supplier: Supplier): AgentState {
   };
 }
 
-export function withReply(state: AgentState, reply: string): AgentState {
-  return { ...state, reply: reply.replace(/\s+/g, ' ').trim().slice(0, MAX_REPLY) };
+export function withReply(state: AgentState, reply: string, replyEmpty = false): AgentState {
+  return { ...state, reply: reply.replace(/\s+/g, ' ').trim().slice(0, MAX_REPLY), replyEmpty };
 }
 
 export function allowedActions(state: AgentState, config: AgentConfig): AllowedActions {
@@ -78,22 +79,46 @@ export function allowedActions(state: AgentState, config: AgentConfig): AllowedA
       return false;
     }
     // Retry only when the specialist never answered, or a person supplied new information.
-    return !answered(last.step) || (kind === 'registry' && state.reply !== null);
+    return (
+      !answered(last.step) || (kind === 'registry' && state.reply !== null && !state.replyEmpty)
+    );
   };
 
   const tools: AllowedActions['tools'] = [];
   if (mayCheck('registry')) tools.push('check_registry');
   if (mayCheck('vendor')) tools.push('verify_vendor');
-  if (state.checks.length > 0) {
-    // Ask only when evidence has come up short, and draft only once buying is not the next step.
-    const stuck =
-      requirements.legal_identity === 'failed' || requirements.sanctions_clear === 'failed';
-    const exhausted = tools.length === 0;
-    if (!hit && !cleared && !state.question && (stuck || exhausted)) tools.push('ask_person');
-    if (!cleared && !state.draft && (stuck || exhausted || hit)) tools.push('draft_request');
-    tools.push('finish');
-  }
-  return { tools, screenProviders };
+  // Names the registry has already answered for; asking again buys the same answer.
+  const searchedNames = state.checks
+    .filter((check) => check.kind === 'registry' && answered(check.step))
+    .map((check) => check.searchName.toLowerCase());
+  const offer = (names: AllowedActions['tools']) => ({
+    tools: names,
+    screenProviders,
+    searchedNames,
+  });
+
+  if (state.checks.length === 0) return offer(tools);
+  if (cleared) return offer([...tools, 'finish']);
+
+  // Ask only when evidence has come up short, and draft only once buying is not the next step.
+  const stuck =
+    requirements.legal_identity === 'failed' || requirements.sanctions_clear === 'failed';
+  const exhausted = tools.length === 0;
+  const askable = !hit && !state.question;
+  // Only a person can supply what the registry lacks, so ask while an answer can still be used.
+  const mustAsk =
+    askable &&
+    requirements.legal_identity === 'failed' &&
+    requirements.sanctions_clear !== 'failed' &&
+    screenProviders.length > 0 &&
+    state.checks.filter((check) => check.kind === 'registry').length < config.maxChecksPerKind &&
+    state.committedUsd + config.perCallMaxUsd <= config.spendCapUsd + 1e-9;
+  if (mustAsk) return offer([...tools, 'ask_person']);
+  if (askable && (stuck || exhausted)) tools.push('ask_person');
+  if (!state.draft && (stuck || exhausted || hit)) tools.push('draft_request');
+  // A payment that is not cleared cannot be closed without leaving the next person something to do.
+  if (state.draft) tools.push('finish');
+  return offer(tools);
 }
 
 function cleanText(value: unknown, max: number): string {
@@ -111,6 +136,7 @@ export function validateAction(
     if (!allowed.screenProviders.includes(action.screenProvider)) return null;
     if (action.tool === 'verify_vendor') return { ...action, why };
     const searchName = cleanText(action.searchName, 120);
+    if (allowed.searchedNames.includes(searchName.toLowerCase())) return null;
     return SEARCH_NAME.test(searchName) ? { ...action, why, searchName } : null;
   }
   if (action.tool === 'ask_person') {
@@ -140,12 +166,17 @@ export const rulePlanner: Planner = {
   async next(state, _config, allowed) {
     const why = 'Following the fixed release checklist.';
     const screenProvider = allowed.screenProviders[0];
-    if (allowed.tools.includes('check_registry')) {
+    const searched = allowed.searchedNames.includes(state.supplier.name.toLowerCase());
+    if (allowed.tools.includes('check_registry') && !searched) {
       return { tool: 'check_registry', why, searchName: state.supplier.name, screenProvider };
     }
     const identity = requirementsOf(state.checks).legal_identity;
     if (allowed.tools.includes('verify_vendor') && identity === 'met') {
       return { tool: 'verify_vendor', why, screenProvider };
+    }
+    if (allowed.tools.includes('ask_person')) {
+      const question = `What is the exact registered legal name of ${state.supplier.name}?`;
+      return { tool: 'ask_person', why, who: 'procurement', question };
     }
     if (allowed.tools.includes('draft_request')) {
       const message = `Please review the first payment to ${state.supplier.name}. It is not cleared.`;
