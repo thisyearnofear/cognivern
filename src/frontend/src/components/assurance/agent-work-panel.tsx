@@ -172,12 +172,13 @@ function InterruptCard({
     if (!sentAnswer && !recordedAnswer && !replayed) areaRef.current?.focus();
   }, [sentAnswer, recordedAnswer, replayed]);
   const answer = recordedAnswer ?? sentAnswer;
+  const whoLabel = who.charAt(0).toUpperCase() + who.slice(1);
   return (
     <li className={`${styles.workItem} ${styles.askCard}`}>
       <div className={styles.workTitle}>Asking {who}</div>
       <p className={styles.askQuestion}>{question}</p>
       {replayed ? (
-        answer ? <p className={styles.askAnswer}>You answered: {answer}</p> : null
+        answer ? <p className={styles.askAnswer}>{whoLabel} answered: {answer}</p> : null
       ) : answer ? (
         <p className={styles.askAnswer}>You answered: {answer}</p>
       ) : (
@@ -284,7 +285,7 @@ export function AgentWorkPanel({
           Goal: can we release ${paymentUsd.toLocaleString('en-US')} to {payee}?
         </div>
         <div className={styles.workHeadRow}>
-          {phase !== 'before' ? (
+          {phase === 'running' || phase === 'interrupted' ? (
             <span className={styles.workMeta} aria-label="elapsed">
               {elapsed}s
             </span>
@@ -406,7 +407,7 @@ export function AgentWorkPanel({
                         <span className={styles.citeChips}>
                           {reason.cites.map((cite) => (
                             <span key={cite} className={styles.checkChip}>
-                              {citeLabel(cite)}
+                              {citeLabel(cite, replayedAt !== null)}
                             </span>
                           ))}
                         </span>
@@ -426,7 +427,7 @@ export function AgentWorkPanel({
                         <span className={styles.citeChips}>
                           {reason.cites.map((cite) => (
                             <span key={cite} className={styles.checkChip}>
-                              {citeLabel(cite)}
+                              {citeLabel(cite, replayedAt !== null)}
                             </span>
                           ))}
                         </span>

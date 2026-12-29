@@ -248,6 +248,9 @@ export function SupplierAssuranceRunner() {
     setError(null);
     setFace('front');
     setReplayedAt(availableRecording.recordedAt.slice(0, 10));
+    const recordedReply =
+      availableRecording.events.find((event) => event.type === 'run.record')?.record
+        .personReply ?? null;
     let lastAt = 0;
     let latest = viewRef.current;
     for (const event of availableRecording.events) {
@@ -258,6 +261,12 @@ export function SupplierAssuranceRunner() {
       if (replayTokenRef.current !== token) return;
       latest = applyEvent(latest, event);
       setView(latest);
+      if (event.type === 'run.interrupted' && recordedReply) {
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        if (replayTokenRef.current !== token) return;
+        latest = { ...latest, sentAnswer: recordedReply };
+        setView(latest);
+      }
     }
     setPhase(latest.finished ? 'finished' : latest.failed ? 'failed' : 'running');
   };

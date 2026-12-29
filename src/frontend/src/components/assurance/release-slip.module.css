@@ -255,11 +255,13 @@
 }
 .sigLine em {
   display: block;
+  width: max-content;
   height: 30px;
   border-bottom: 1.5px solid var(--ink);
   margin-bottom: 6px;
   font: 400 italic 17px var(--serif);
   color: var(--held);
+  white-space: nowrap;
 }
 
 /* ---- stub --------------------------------------------------------------- */
@@ -736,6 +738,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
 }
 .slipCol { grid-area: 1 / 2; min-width: 0; }
 
@@ -746,6 +749,7 @@
   padding: 16px 18px 12px;
   color: #cfd8ea;
   flex: 1;
+  min-height: 0;
   max-height: calc(100vh - 96px);
   display: flex;
   flex-direction: column;

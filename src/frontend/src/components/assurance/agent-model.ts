@@ -441,8 +441,8 @@ export function toolTitle(item: ToolItem): string {
   return 'Finishing';
 }
 
-export function citeLabel(cite: string): string {
-  if (cite === 'reply') return 'your answer';
+export function citeLabel(cite: string, replayed = false): string {
+  if (cite === 'reply') return replayed ? 'their answer' : 'your answer';
   const match = /^c(\d+)$/.exec(cite);
   return match ? `check ${match[1]}` : cite;
 }

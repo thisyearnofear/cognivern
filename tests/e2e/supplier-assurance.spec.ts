@@ -507,6 +507,26 @@ async function stampBox(page: Page) {
   });
 }
 
+/** Text-range geometry of the signature line: lines=1 means no wrap. */
+async function sigLineInfo(page: Page) {
+  return page.evaluate(() => {
+    const em = document.querySelector<HTMLElement>('[class*="sigLine"] em');
+    if (!em) return null;
+    const range = document.createRange();
+    range.selectNodeContents(em);
+    const rects = [...range.getClientRects()];
+    const box = em.getBoundingClientRect();
+    return {
+      lines: rects.length,
+      right: rects.length ? Math.max(...rects.map((r) => r.right)) : box.right,
+      x: box.x,
+      y: box.y,
+      width: box.width,
+      height: box.height,
+    };
+  });
+}
+
 test.describe('Supplier agent release screen', () => {
   test('before state: heading, goal, no outcome text, primary button in viewport', async ({
     page,
@@ -573,6 +593,10 @@ test.describe('Supplier agent release screen', () => {
       await result.getByText('waiting for a person').boundingBox(),
     ];
     const valueCount = await result.locator('[class*="check"] [class*="value"]').count();
+    const sig = await sigLineInfo(page);
+    expect(sig).not.toBeNull();
+    expect(sig!.lines).toBe(1);
+    expect(sig!.right).toBeLessThanOrEqual(stamp.x + 0.5);
     for (let i = 0; i < valueCount; i += 1) {
       clearBoxes.push(
         await result.locator('[class*="check"] [class*="value"]').nth(i).boundingBox(),
@@ -864,6 +888,40 @@ test.describe('Supplier agent release screen', () => {
     await expect(page.locator('svg[aria-label^="Decision:"]')).toHaveCount(0);
   });
 
+  test('1600x900: work panel stays inside the viewport, signature fits one line', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    const { stream1, stream2 } = holdEvents();
+    await mockAgentRun(page, stream1, stream2);
+    await page.goto('/supplier-assurance');
+    await startRun(page);
+
+    const panel = page.locator('[class*="workPanel"]');
+    await expect(panel).toBeVisible();
+    const viewportH = await page.evaluate(() => window.innerHeight);
+    const pbox = await panel.boundingBox();
+    expect(pbox).not.toBeNull();
+    expect(pbox!.y + pbox!.height).toBeLessThanOrEqual(viewportH + 1);
+    const newest = panel.locator('[class*="workItem"]').last();
+    const newestBox = await newest.boundingBox();
+    expect(newestBox).not.toBeNull();
+    expect(newestBox!.y + newestBox!.height).toBeLessThanOrEqual(
+      pbox!.y + pbox!.height + 1,
+    );
+    expect(newestBox!.y).toBeGreaterThanOrEqual(pbox!.y - 1);
+
+    await page.getByRole('button', { name: 'We don’t have it' }).click();
+    await expect(
+      page.getByRole('heading', { name: /Held\. We couldn’t confirm who you’re paying\./i }),
+    ).toBeVisible();
+    const stamp = await stampBox(page);
+    const sig = await sigLineInfo(page);
+    expect(sig).not.toBeNull();
+    expect(sig!.lines).toBe(1);
+    expect(sig!.right).toBeLessThanOrEqual(stamp!.x + 0.5);
+  });
+
   test('recorded replay shows badge and recorded answer, no live call', async ({ page }) => {
     let liveCalled = false;
     await page.route(AGENT_RUNS, (route) => {
@@ -883,8 +941,13 @@ test.describe('Supplier agent release screen', () => {
     await expect(
       page.getByRole('heading', { name: /Held\. We couldn’t confirm who you’re paying\./i }),
     ).toBeVisible({ timeout: 30000 });
-    await expect(page.getByText('You answered: We only have the name on the invoice.')).toBeVisible();
+    await expect(
+      page.getByText('Procurement answered: We only have the name on the invoice.'),
+    ).toBeVisible();
     await expect(page.getByRole('textbox', { name: /Answer as/ })).toHaveCount(0);
+    await page.locator('summary', { hasText: 'Why' }).click();
+    await expect(page.getByText('their answer', { exact: true })).toBeVisible();
+    await expect(page.getByText('your answer', { exact: true })).toHaveCount(0);
     expect(liveCalled).toBe(false);
   });
 
@@ -922,6 +985,9 @@ test.describe('Supplier agent release screen', () => {
         box!.y < mStamp!.y + mStamp!.height;
       expect(mOverlap).toBe(false);
     }
+    const mSig = await sigLineInfo(page);
+    expect(mSig).not.toBeNull();
+    expect(mSig!.lines).toBe(1);
 
     await page.getByRole('button', { name: 'Turn the slip over' }).click();
     await expect(page.getByText('How we decided')).toBeVisible();
