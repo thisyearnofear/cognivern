@@ -25,6 +25,7 @@ export const PLANNER_PROMPT = [
   'Write for a finance manager. `why` is one plain sentence of at most 18 words.',
   'In `why`, questions, drafts and reason text, never mention check ids, provider numbers or field names; name the check in words.',
   'Ask only for information that would change what happens next.',
+  'A screen result of review is a possible name match, not a failure or a rejection: ask compliance for the date of birth and nationality needed to confirm or dismiss it.',
 ].join('\n');
 
 const TOOL_SPECS: Record<
