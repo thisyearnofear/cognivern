@@ -181,11 +181,27 @@ function verdictFor(state: AgentState, action: AgentAction | null) {
   return { result, reasons };
 }
 
+/** Opening words that announce a verdict. */
+const VERDICT_WORD = {
+  proceed: /^(proceed|clear)/i,
+  hold: /^(hold|held)/i,
+  reject: /^(reject|stop)/i,
+} as const;
+
+function announcesOtherVerdict(text: string, decision: keyof typeof VERDICT_WORD): boolean {
+  return Object.entries(VERDICT_WORD).some(
+    ([other, pattern]) => other !== decision && pattern.test(text),
+  );
+}
+
 /** Replaces closing text that argues for another verdict, so the screen never contradicts itself. */
 function alignWithPolicy(state: AgentState, action: AgentAction): AgentAction {
   if (action.tool !== 'finish') return action;
   const { result } = verdictFor(state, action);
-  if (action.recommendation === result.decision) return action;
+  const agrees =
+    action.recommendation === result.decision &&
+    !announcesOtherVerdict(action.why, result.decision);
+  if (agrees) return action;
   return { ...action, why: POLICY_CLOSE[result.decidedBy], recommendation: result.decision, reasons: [] };
 }
 

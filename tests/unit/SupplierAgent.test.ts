@@ -361,6 +361,16 @@ describe('agent loop', () => {
     );
     expect(outcome).toMatchObject({ result: { decision: 'proceed' }, reasons: [] });
     expect(JSON.stringify(events)).not.toContain('Hold: vendor open.');
+
+    const rejected = await run(
+      { screens: { '5298': 'hit' }, registry: 'accepted', vendor: 'accepted' },
+      scripted([
+        registry('5298'),
+        { tool: 'draft_request', why: 'x', to: 'compliance', message: 'x' },
+        { tool: 'finish', why: 'Hold this one.', recommendation: 'reject', reasons: [] },
+      ]),
+    );
+    expect(JSON.stringify(rejected.events)).not.toContain('Hold this one.');
   });
 
   it('never exceeds the turn limit', async () => {
