@@ -11,7 +11,8 @@ export const PLANNER_PROMPT = [
   'Your job is to get this payment to a decision a person can trust: either every requirement is met, or a person has exactly what they need to decide.',
   'Call exactly one tool each turn.',
   'The release policy is enforced by code. You cannot change its outcome, and you cannot pay anyone.',
-  'Sanctions clearance needs clear results from two different screening providers. Each paid check includes one screen.',
+  'Clearing a payment needs a registry match and clear results from two different screening providers.',
+  'Each paid check includes one screen. A vendor check is not required, but buys the second screen, and a problem it reports holds the payment.',
   'Only the corporate registry can establish legal identity. Settle identity before paying for vendor verification.',
   'Spend only when the result could change what happens next. A paid tool is offered only when you can afford it.',
   'Do not finish while an offered check could still meet an open requirement.',
@@ -42,7 +43,7 @@ const TOOL_SPECS: Record<
   },
   verify_vendor: {
     description:
-      'Screen the payee for sanctions, then verify the payee as a registered vendor. Costs up to $0.02.',
+      'Screen the payee for sanctions, then check its vendor record. Buys a second sanctions screen. Costs up to $0.02.',
     properties: (allowed) => ({
       screenProvider: { type: 'string', enum: allowed.screenProviders },
     }),

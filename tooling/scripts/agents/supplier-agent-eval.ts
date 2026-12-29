@@ -62,6 +62,18 @@ const CASES: EvalCase[] = [
     world: { screens: flaky, registry: 'accepted', vendor: 'accepted' },
   },
   {
+    id: 'registered-vendor-says-little',
+    caseId: 'registered-clear',
+    expected: 'proceed',
+    world: { screens: clear, registry: 'accepted', vendor: 'thin' },
+  },
+  {
+    id: 'registered-vendor-reports-problem',
+    caseId: 'registered-clear',
+    expected: 'hold',
+    world: { screens: clear, registry: 'accepted', vendor: 'problem' },
+  },
+  {
     id: 'registered-no-spare-screener',
     caseId: 'registered-clear',
     expected: 'hold',

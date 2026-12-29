@@ -1,7 +1,10 @@
 /**
  * Release policy for the supplier agent. Pure and deterministic: the planner
  * chooses what to check, and only this module says whether a payment is cleared.
- * A held, blocked or failed answer never satisfies a requirement.
+ *
+ * As in the written policy, clearing takes an active legal entity of the payee's
+ * name in a corporate registry and two clear sanctions screens. A vendor check is
+ * not required, but a problem it reports holds the payment.
  */
 import type { Decision, StepEvidence } from '../supplierAssuranceRunner.js';
 import type {
@@ -16,6 +19,27 @@ import type {
 } from './types.js';
 
 const SIGNAL_CODE = /^[a-z_]+(:[a-zA-Z_.]+)?$/;
+
+/**
+ * Diagnostics that state a finding. The other `incomplete_evidence` codes only
+ * say a field was absent, while any other signal is an explicit warning.
+ */
+const VENDOR_FINDINGS = new Set(
+  [
+    'sanctions_not_clear',
+    'non_sdn_not_clear',
+    'sanctions_not_no_match',
+    'flags_present',
+    'legal_name_mismatch',
+    'registered_name_mismatch',
+  ].map((code) => `incomplete_evidence_check:${code}`),
+);
+
+export function reportsProblem(step: StepEvidence): boolean {
+  return (step.parentRiskSignals ?? []).some(
+    (signal) => !signal.startsWith('incomplete_evidence') || VENDOR_FINDINGS.has(signal),
+  );
+}
 
 export function screenOutcome(step: StepEvidence): ScreenOutcome {
   if (step.error) return 'unaccepted';
@@ -42,6 +66,12 @@ function evidenceState(checks: CheckRecord[], kind: CheckKind): RequirementState
   return latest && answered(latest.step) ? 'failed' : 'open';
 }
 
+function vendorState(checks: CheckRecord[]): RequirementState {
+  const vendor = checks.filter((check) => check.kind === 'vendor');
+  if (vendor.some((check) => reportsProblem(check.step))) return 'failed';
+  return vendor.some((check) => accepted(check.step)) ? 'met' : 'open';
+}
+
 export function sanctionsState(checks: CheckRecord[]): RequirementState {
   const outcomes = checks.map((check) => screenOutcome(check.step));
   if (outcomes.includes('hit') || outcomes.includes('review')) return 'failed';
@@ -55,7 +85,7 @@ export function requirementsOf(checks: CheckRecord[]): Requirements {
   return {
     sanctions_clear: sanctionsState(checks),
     legal_identity: evidenceState(checks, 'registry'),
-    vendor_verified: evidenceState(checks, 'vendor'),
+    vendor_verified: vendorState(checks),
   };
 }
 
@@ -66,8 +96,8 @@ export function hasSanctionsHit(checks: CheckRecord[]): boolean {
 /** The model's recommendation may only make the outcome more cautious. */
 export function decide(checks: CheckRecord[], recommendation?: Decision): PolicyDecision {
   const requirements = requirementsOf(checks);
-  const missing = (Object.keys(requirements) as RequirementId[]).filter(
-    (id) => requirements[id] !== 'met',
+  const missing = (Object.keys(requirements) as RequirementId[]).filter((id) =>
+    id === 'vendor_verified' ? requirements[id] === 'failed' : requirements[id] !== 'met',
   );
   if (hasSanctionsHit(checks)) return { decision: 'reject', decidedBy: 'compliance_gate', missing };
   if (missing.length > 0) return { decision: 'hold', decidedBy: 'requirements_open', missing };
@@ -86,6 +116,7 @@ export function summarize(check: CheckRecord): CheckSummary {
     screen: screenOutcome(check.step),
     answered: answered(check.step),
     accepted: accepted(check.step),
+    problem: reportsProblem(check.step),
     // Only code-shaped signals: provider prose must never reach the planner or the screen.
     signals: (check.step.parentRiskSignals ?? []).filter((signal) => SIGNAL_CODE.test(signal)),
     costUsd: check.step.costUsd ?? null,

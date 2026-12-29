@@ -75,6 +75,8 @@ export function allowedActions(state: AgentState, config: AgentConfig): AllowedA
     const reserve = kind === 'vendor' && requirements.legal_identity !== 'met' ? 2 : 1;
     if (state.committedUsd + reserve * config.perCallMaxUsd > config.spendCapUsd + 1e-9) return false;
     if (!last) return true;
+    // A vendor check is also how the second sanctions screen is bought.
+    if (kind === 'vendor' && requirements.sanctions_clear === 'open') return true;
     if (requirements[kind === 'registry' ? 'legal_identity' : 'vendor_verified'] === 'met') {
       return false;
     }

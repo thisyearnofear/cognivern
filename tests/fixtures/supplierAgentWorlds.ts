@@ -10,7 +10,7 @@ import {
 import type { CheckExecutor, CheckKind } from '../../src/backend/services/telegraph/agent/types.js';
 
 export type ScreenBehaviour = 'clear' | 'hit' | 'review' | 'unaccepted';
-export type ParentBehaviour = 'accepted' | 'not_found' | 'timeout_once' | 'timeout';
+export type ParentBehaviour = 'accepted' | 'not_found' | 'thin' | 'problem' | 'timeout_once' | 'timeout';
 
 export interface World {
   screens: Record<string, ScreenBehaviour>;
@@ -27,6 +27,13 @@ const NOT_FOUND = [
   'incomplete_evidence',
   'incomplete_evidence_check:registry_lookup_not_found',
   'incomplete_evidence_field:legal_name',
+];
+
+/** An answer that only says the vendor was found: nothing verified, nothing flagged. */
+const THIN = [
+  'incomplete_evidence',
+  'incomplete_evidence_check:entity_status_not_active',
+  'incomplete_evidence_check:review_flag_not_clear',
 ];
 
 export function stubStep(
@@ -83,7 +90,13 @@ export function stubExecutor(world: World): CheckExecutor & { calls: string[] } 
         step,
         world.screens[screenProvider] ?? 'unaccepted',
         mismatch ? 'not_found' : parent === 'timeout_once' ? 'accepted' : parent,
-        mismatch ? ['incomplete_evidence', 'incomplete_evidence_field:legal_name'] : NOT_FOUND,
+        mismatch
+          ? ['incomplete_evidence', 'incomplete_evidence_field:legal_name']
+          : parent === 'thin'
+            ? THIN
+            : parent === 'problem'
+              ? ['parent_unverified']
+              : NOT_FOUND,
       );
     },
   };

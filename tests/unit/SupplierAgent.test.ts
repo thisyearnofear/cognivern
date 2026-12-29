@@ -44,7 +44,9 @@ function scripted(actions: AgentAction[]): Planner {
 }
 
 describe('release policy', () => {
-  it('clears only with two screens, an accepted identity and an accepted vendor', () => {
+  const vendorWith = (step: CheckRecord['step']) => check('c2', 'vendor', '4860', step);
+
+  it('clears with an accepted identity and two clear screens', () => {
     expect(decide([registryOk, vendorOk])).toMatchObject({ decision: 'proceed', missing: [] });
     expect(decide([registryOk]).decision).toBe('hold');
     expect(decide([]).decision).toBe('hold');
@@ -59,12 +61,43 @@ describe('release policy', () => {
   it.each([
     ['unaccepted screen', stubStep(2, 'unaccepted', 'accepted')],
     ['possible match', stubStep(2, 'review', 'accepted')],
-    ['held answer', stubStep(2, 'clear', 'not_found')],
     ['provider error', { step: 2, parentPurchased: false, error: 'timeout' }],
-    ['accepted flag with signals', { ...stubStep(2, 'clear', 'accepted'), parentRiskSignals: ['x'] }],
-    ['accepted flag without an answer', { ...stubStep(2, 'clear', 'accepted'), parentRiskSignals: undefined }],
-  ])('does not release on a %s', (_label, step) => {
-    expect(decide([registryOk, check('c2', 'vendor', '4860', step)]).decision).toBe('hold');
+  ])('does not release on a second %s', (_label, step) => {
+    expect(decide([registryOk, vendorWith(step)]).decision).toBe('hold');
+  });
+
+  it.each([
+    ['held answer', stubStep(1, 'clear', 'not_found')],
+    ['provider error', { step: 1, parentPurchased: false, error: 'timeout' }],
+    ['accepted flag with signals', { ...stubStep(1, 'clear', 'accepted'), parentRiskSignals: ['x'] }],
+    ['accepted flag without an answer', { ...stubStep(1, 'clear', 'accepted'), parentRiskSignals: undefined }],
+  ])('never takes identity from a registry %s', (_label, step) => {
+    const registry = check('c1', 'registry', '5298', step);
+    expect(decide([registry, vendorOk]).decision).toBe('hold');
+  });
+
+  it('does not require a vendor answer that merely says little', () => {
+    const thin = vendorWith(stubStep(2, 'clear', 'thin', [
+      'incomplete_evidence',
+      'incomplete_evidence_check:entity_status_not_active',
+      'incomplete_evidence_check:review_flag_not_clear',
+    ]));
+    expect(requirementsOf([registryOk, thin]).vendor_verified).toBe('open');
+    expect(decide([registryOk, thin]).decision).toBe('proceed');
+  });
+
+  it.each([
+    'parent_unverified',
+    'parent_review_required_at:payload',
+    'source_unavailable',
+    'incomplete_evidence_check:sanctions_not_clear',
+    'incomplete_evidence_check:legal_name_mismatch',
+  ])('holds when a vendor check reports %s', (signal) => {
+    const flagged = vendorWith(stubStep(2, 'clear', 'problem', ['incomplete_evidence', signal]));
+    expect(decide([registryOk, flagged])).toMatchObject({
+      decision: 'hold',
+      missing: ['vendor_verified'],
+    });
   });
 
   it('keeps a possible match blocking even when two other screens are clear', () => {

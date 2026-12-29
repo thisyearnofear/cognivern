@@ -19,6 +19,7 @@ export interface CheckSummary {
   screen: ScreenOutcome;
   answered: boolean;
   accepted: boolean;
+  problem?: boolean;
   signals: string[];
   costUsd: number | null;
 }
@@ -271,9 +272,11 @@ export function identityRow(view: AgentView): { text: string; tone: SlipTone } {
 export function vendorRow(view: AgentView): { text: string; tone: SlipTone } {
   if (view.requirements.vendor_verified === 'met') return { text: 'verified', tone: 'good' };
   if (view.requirements.vendor_verified === 'failed') {
-    return { text: 'NOT VERIFIED', tone: 'bad' };
+    return { text: 'PROBLEM REPORTED', tone: 'bad' };
   }
-  const unanswered = finishedChecks(view).find((c) => c.kind === 'vendor' && !c.answered);
+  const vendor = finishedChecks(view).filter((c) => c.kind === 'vendor');
+  if (vendor.some((c) => c.answered)) return { text: 'no problem reported', tone: 'neutral' };
+  const unanswered = vendor.at(0);
   if (unanswered) {
     return { text: unanswered.screen !== 'clear' ? 'not bought' : 'no answer', tone: 'neutral' };
   }
@@ -388,6 +391,8 @@ export function headlineOf(phase: RunPhase, view: AgentView, elapsed: number): [
 
 const SCREEN_NAMES: Record<string, string> = {
   '5298': 'Counterproof screener',
+  '6785': 'Praman Sanctions Desk',
+  '7061': 'Plumbline Sanctions',
   '4860': 'Sanctions Name Evidence',
   '5433': 'OFAC SDN Entity Screen',
 };
@@ -411,9 +416,11 @@ export function checkChips(check: CheckSummary): { text: string; tone: SlipTone 
       text: check.kind === 'registry' ? 'registered and active' : 'vendor verified',
       tone: 'good',
     });
+  } else if (check.answered && check.kind === 'vendor' && !check.problem) {
+    chips.push({ text: 'no problem reported', tone: 'neutral' });
   } else if (check.answered) {
     chips.push({
-      text: check.kind === 'registry' ? 'not confirmed' : 'not verified',
+      text: check.kind === 'registry' ? 'not confirmed' : 'problem reported',
       tone: 'bad',
     });
   } else {
@@ -445,7 +452,7 @@ export function citeLabel(cite: string): string {
 const RULE_TEXT: Record<string, string> = {
   compliance_gate: 'Rule: a sanctions match stops the payment',
   requirements_open: 'Rule: a requirement is not met, so hold for a person',
-  requirements_met: 'All three requirements are met',
+  requirements_met: 'Registry identity and two sanctions screens are clear',
   agent_caution: 'Rule: your answer raised a concern, so hold',
 };
 
@@ -468,7 +475,7 @@ export function backRows(view: AgentView): BackRow[] {
   for (const id of ['sanctions_clear', 'legal_identity', 'vendor_verified'] as RequirementId[]) {
     rows.push({
       text: `${REQUIREMENT_LABELS[id]}: ${rowByKey.get(id) ?? record.requirements[id]}`,
-      right: 'requirement',
+      right: id === 'vendor_verified' ? 'optional' : 'required',
     });
   }
   for (const check of record.checks) {

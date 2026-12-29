@@ -87,6 +87,8 @@ export interface CheckSummary {
   screen: ScreenOutcome;
   answered: boolean;
   accepted: boolean;
+  /** The specialist stated a finding, as opposed to leaving fields out. */
+  problem: boolean;
   signals: string[];
   costUsd: number | null;
 }
