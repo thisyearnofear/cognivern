@@ -55,6 +55,7 @@ export interface RunnerStep {
   parentRunId?: string | null;
   evidenceHash?: string;
   parentResponseHash?: string;
+  settlementStatus?: string;
   costUsd?: number | null;
   latencyMs?: number;
   parentPurchased: boolean;
@@ -284,17 +285,20 @@ export function sanctionsValue(artifact: RunnerArtifact): { text: string; tone: 
 
 export function stepValue(
   step: RunnerStep | undefined,
-  artifact: RunnerArtifact,
 ): { text: string; tone: SlipTone } {
   if (!step || step.error) return { text: 'no answer', tone: 'neutral' };
-  if (!step.parentPurchased) return { text: 'not bought', tone: 'neutral' };
-  if (step.step === 1 && reasonsOf(artifact).some((r) => r.includes('registry_lookup_not_found'))) {
-    return { text: 'NOT CONFIRMED', tone: 'bad' };
+  // Risk signals are derived from the specialist's response, so they are
+  // reported even when the answer was held and never accepted as paid evidence.
+  const signals = step.parentRiskSignals;
+  if (signals && signals.length > 0) {
+    return step.step === 1 && signals.some((r) => r.includes('registry_lookup_not_found'))
+      ? { text: 'NOT CONFIRMED', tone: 'bad' }
+      : { text: 'flagged', tone: 'bad' };
   }
-  if (step.parentRiskSignals && step.parentRiskSignals.length > 0) {
-    return { text: 'flagged', tone: 'bad' };
-  }
-  return { text: 'no issues found', tone: 'good' };
+  if (step.parentPurchased) return { text: 'no issues found', tone: 'good' };
+  if (step.settlementStatus === 'held') return { text: 'held', tone: 'neutral' };
+  if (step.settlementStatus === 'failed') return { text: 'no answer', tone: 'neutral' };
+  return { text: 'not bought', tone: 'neutral' };
 }
 
 export function modelAloneLine(artifact: RunnerArtifact): { struck: string | null; text: string } {
@@ -325,7 +329,7 @@ const REASON_TEXT: Record<string, string> = {
   disputed_hit: 'a possible sanctions match',
   request_error: 'a check did not complete',
   review_required: 'a step flagged for review',
-  parent_not_paid: 'evidence was not purchased',
+  parent_not_paid: 'no accepted specialist answer',
   missing_evidence_hash: 'an evidence hash is missing',
   spend_guard: 'the spend guard stopped a purchase',
   settlement_guard: 'the settlement guard stopped a purchase',
@@ -408,7 +412,7 @@ export function backRows(artifact: RunnerArtifact): BackRow[] {
   rows.push({ text: `Sanctions list: ${sanctions.text}`, right: 'screening' });
   for (const step of artifact.evidence.steps) {
     const label = step.step === 1 ? 'Company registry' : 'Vendor check';
-    const value = stepValue(step, artifact).text;
+    const value = stepValue(step).text;
     rows.push({
       text: `${label}: ${value}`,
       right: step.costUsd !== null && step.costUsd !== undefined ? `${money(step.costUsd)} test` : 'no recorded cost',

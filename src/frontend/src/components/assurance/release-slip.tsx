@@ -190,8 +190,8 @@ export function SlipFront({
                   <CheckRow
                     key={step.step}
                     label={step.step === 1 ? 'Company registry' : 'Vendor check'}
-                    text={stepValue(step, artifact).text}
-                    tone={stepValue(step, artifact).tone}
+                    text={stepValue(step).text}
+                    tone={stepValue(step).tone}
                   />
                 ))}
                 {artifact.evidence.steps.length === 0 && (

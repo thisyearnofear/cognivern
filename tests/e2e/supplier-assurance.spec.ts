@@ -56,8 +56,14 @@ function baseArtifact(overrides: Record<string, unknown> = {}) {
           parentResponseHash: 'cd'.repeat(32),
           costUsd: 0.02,
           latencyMs: 4210,
-          parentPurchased: true,
-          parentRiskSignals: [],
+          settlementStatus: 'held',
+          parentPurchased: false,
+          parentRiskSignals: [
+            'incomplete_evidence',
+            'incomplete_evidence_check:registry_lookup_not_found',
+            'incomplete_evidence_field:entity_status',
+            'incomplete_evidence_field:legal_name',
+          ],
         },
       ],
       step2Expected: false,
@@ -67,7 +73,14 @@ function baseArtifact(overrides: Record<string, unknown> = {}) {
     gate: {
       decision: 'hold',
       decidedBy: 'review_hold',
-      reasons: ['incomplete_evidence_check:registry_lookup_not_found'],
+      reasons: [
+        'incomplete_evidence',
+        'incomplete_evidence_check:registry_lookup_not_found',
+        'incomplete_evidence_field:entity_status',
+        'incomplete_evidence_field:legal_name',
+        'review_required',
+        'parent_not_paid',
+      ],
     },
     comparison: {
       model: {
@@ -196,7 +209,9 @@ test.describe('Supplier assurance release slip', () => {
             step: 2,
             status: 'completed',
             reviewRequired: false,
+            settlementStatus: 'settled',
             parentPurchased: true,
+            parentRiskSignals: [],
             costUsd: 0.02,
           },
         ],
@@ -337,7 +352,9 @@ test.describe('Supplier assurance release slip', () => {
             ...original.evidence.steps[0],
             verdict: 'hit',
             status: 'blocked',
+            settlementStatus: 'not_attempted',
             parentPurchased: false,
+            parentRiskSignals: undefined,
           },
         ],
       },
@@ -371,6 +388,7 @@ test.describe('Supplier assurance release slip', () => {
     ).toBeVisible();
     await expect(result.getByText('STOPPED', { exact: true })).toBeVisible();
     await expect(result.getByText('MATCH', { exact: true })).toBeVisible();
+    await expect(result.getByText('not bought', { exact: true })).toBeVisible();
     await expect(result.getByText('release refused')).toBeVisible();
 
     await page.getByRole('button', { name: 'Copy note for compliance' }).click();
@@ -402,7 +420,9 @@ test.describe('Supplier assurance release slip', () => {
           ...original.evidence.steps[0],
           step,
           status: 'completed',
+          settlementStatus: 'settled',
           parentPurchased: true,
+          parentRiskSignals: [],
         })),
       },
       comparison: {
