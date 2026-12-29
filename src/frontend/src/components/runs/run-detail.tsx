@@ -39,6 +39,12 @@ import {
   type ProofAnchorReceipt,
 } from '@cognivern/shared';
 import { SpendPathStrip } from '@/components/ui/spend-path-strip';
+import {
+  AgentRunTimeline,
+  JsonTreeViewer,
+  type DecisionRunStep,
+  type DecisionStepStatus,
+} from '@/components/primitives/decision-ops';
 
 type ApprovalResult = Awaited<ReturnType<typeof apiClient.submitRunApproval>>;
 type ReconciliationResult = Awaited<ReturnType<typeof apiClient.getRunReconciliation>>;
@@ -138,12 +144,35 @@ const statusConfig = {
 };
 
 const eventLabels: Record<string, string> = {
+  run_started: 'Run Started',
+  approval_requested: 'Approval Requested',
+  action_executed: 'Action Executed',
+  run_completed: 'Run Completed',
+  run_failed: 'Run Failed',
   policy_loaded: 'Policy Loaded',
   action_parsed: 'Action Parsed',
   policy_evaluated: 'Policy Evaluated',
   decision_made: 'Decision Made',
   audit_logged: 'Audit Logged',
 };
+
+function terminalEventStatus(status: string): DecisionStepStatus {
+  switch (status) {
+    case 'completed':
+      return 'done';
+    case 'failed':
+      return 'failed';
+    case 'paused_for_approval':
+      return 'held';
+    case 'cancelled':
+      return 'skipped';
+    case 'running':
+    case 'queued':
+      return 'running';
+    default:
+      return 'failed';
+  }
+}
 
 interface SourceProvenance {
   sources: Array<{
@@ -201,6 +230,7 @@ export function RunDetail({ runId }: { runId: string }) {
   const [approval, setApproval] = useState<ApprovalResult | null>(null);
   const [reconciliation, setReconciliation] = useState<ReconciliationResult | null>(null);
   const [reconciling, setReconciling] = useState<'check' | 'resolve' | null>(null);
+  const [activityDetailsOpen, setActivityDetailsOpen] = useState(false);
 
   const uncertainExecution = getUncertainExecution(run);
 
@@ -287,6 +317,31 @@ export function RunDetail({ runId }: { runId: string }) {
   const runState = deriveRunState(run);
   const StatusIcon = status.icon;
   const events = run.events || [];
+  const runEventSteps: DecisionRunStep[] = events.map((event, index) => {
+    const terminal = index === events.length - 1;
+    const hasPayload = event.data && Object.keys(event.data).length > 0;
+    return {
+      id: `${event.type}-${event.timestamp}-${index}`,
+      title: eventLabels[event.type] || event.type.replaceAll('_', ' '),
+      status: terminal ? terminalEventStatus(run.status) : 'done',
+      detail: terminal
+        ? `Current run state: ${run.status.replaceAll('_', ' ')}`
+        : 'Recorded execution event',
+      meta: new Date(event.timestamp).toLocaleTimeString(),
+      content: hasPayload ? (
+        <details className="rounded-xl border border-border bg-background/70 px-3 py-2.5">
+          <summary className="cursor-pointer text-xs font-medium text-primary">
+            Inspect event payload
+          </summary>
+          <JsonTreeViewer
+            data={event.data}
+            label={`${eventLabels[event.type] || event.type} payload`}
+            className="mt-3"
+          />
+        </details>
+      ) : undefined,
+    };
+  });
   const sourceContext = getSpendSourceContext(run);
   const traceId = run.evidence?.traceId;
   const proofAnchors = getProofAnchors(run);
@@ -486,51 +541,22 @@ export function RunDetail({ runId }: { runId: string }) {
         <details
           className="rounded-xl border bg-card p-5"
           onToggle={(event) => {
-            if (event.currentTarget.open) trackUxEvent('disclosure_opened', 'run_activity_details');
+            const open = event.currentTarget.open;
+            setActivityDetailsOpen(open);
+            if (open) trackUxEvent('disclosure_opened', 'run_activity_details');
           }}
         >
           <summary className="cursor-pointer font-semibold flex items-center gap-2">
             <Activity className="h-4 w-4 text-primary" />
             Activity details
           </summary>
-          <div className="space-y-0 mt-4">
-            {events.map((event, idx) => (
-              <div key={idx} className="flex gap-4">
-                <div className="flex flex-col items-center">
-                  <div
-                    className={`w-3 h-3 rounded-full border-2 ${
-                      idx === events.length - 1 && run.status === 'completed'
-                        ? 'bg-emerald-500 border-emerald-500'
-                        : run.status === 'failed' && idx === events.length - 1
-                          ? 'bg-red-500 border-red-500'
-                          : 'bg-background border-muted-foreground/30'
-                    }`}
-                    aria-label={
-                      idx === events.length - 1 && run.status === 'completed'
-                        ? 'Completed'
-                        : run.status === 'failed' && idx === events.length - 1
-                          ? 'Failed'
-                          : 'Pending'
-                    }
-                  />
-                  {idx < events.length - 1 && <div className="w-0.5 flex-1 bg-border/60 my-1" />}
-                </div>
-                <div className="flex-1 pb-4">
-                  <div className="flex items-center justify-between">
-                    <div className="font-medium text-sm">
-                      {eventLabels[event.type] || event.type}
-                    </div>
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(event.timestamp).toLocaleTimeString()}
-                    </span>
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-0.5 font-mono">
-                    {JSON.stringify(event.data, null, 1)}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          {activityDetailsOpen && (
+            <AgentRunTimeline
+              heading="Execution events"
+              steps={runEventSteps}
+              className="mt-4"
+            />
+          )}
         </details>
       )}
 

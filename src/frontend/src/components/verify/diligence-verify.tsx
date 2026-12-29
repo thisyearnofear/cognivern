@@ -12,7 +12,6 @@ import {
   FileSearch,
   Pause,
   Play,
-  ShieldAlert,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -26,13 +25,21 @@ import {
   whyLabel,
   type DiligenceDecision,
   type PublicDiligenceReport,
+  type PublicStep,
 } from "@/lib/diligence-report";
-import { ProofSummary, ReceiptRow } from "./proof-replay";
+import { ProofSummary } from "./proof-replay";
 import { proofFromDiligenceReport } from "@/lib/proof";
 import { SegmentedControl } from "@/components/primitives/segmented-control";
 import { AnimatedValue } from "@/components/primitives/animated-value";
 import { playStamp, primeTactileSound } from "@/lib/tactile-sound";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
+import {
+  AgentRunTimeline,
+  DecisionDelta,
+  ToolCallCard,
+  type DecisionRunStep,
+  type DecisionStepStatus,
+} from "@/components/primitives/decision-ops";
 
 /**
  * Public, login-free replay of a published supplier-diligence report.
@@ -115,6 +122,51 @@ function parentLabel(intent: string | undefined): string {
     : intent === "VENDOR_VERIFY"
       ? "vendor verification"
       : (intent ?? "specialist call").toLowerCase();
+}
+
+function evidenceStepStatus(step: PublicStep): DecisionStepStatus {
+  if (step.errored || step.status === "failed" || step.settlementStatus === "failed") {
+    return "failed";
+  }
+  if (
+    step.reviewRequired ||
+    step.status === "held" ||
+    step.settlementStatus === "held" ||
+    step.pendingAction
+  ) {
+    return "held";
+  }
+  if (step.status === "denied" || step.settlementStatus === "blocked") {
+    return "rejected";
+  }
+  if (step.parentPurchased || step.status === "approved" || step.settlementStatus === "settled") {
+    return "done";
+  }
+  return "skipped";
+}
+
+function specialistToolName(step: PublicStep, report: PublicDiligenceReport): string {
+  const parent = step.step === 1 ? report.specialists.registry : report.specialists.vendorVerify;
+  return parent?.intent === "VENDOR_VERIFY"
+    ? "vendor_verification.lookup"
+    : parent?.intent === "CORPORATE_REGISTRY_LOOKUP"
+      ? "corporate_registry.lookup"
+      : `specialist_step_${step.step}`;
+}
+
+function evidenceStepOutput(step: PublicStep, parentIntent: string | undefined): string {
+  const outcome = step.parentPurchased
+    ? `${parentLabel(parentIntent)} purchased`
+    : step.settlementStatus === "held" || step.status === "held"
+      ? "follow-up evidence held for review"
+      : step.status === "denied"
+        ? "follow-up evidence not purchased — screening stopped the path"
+        : "follow-up evidence not purchased";
+  return [
+    `screening ${step.verdict ?? step.providerVerdict ?? "not reported"}`,
+    `step ${step.status ?? "not reported"}`,
+    outcome,
+  ].join(" · ");
 }
 
 function money(value: number | null | undefined): string {
@@ -333,6 +385,104 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
     ? null
     : (perModel?.alone.decision ?? null);
   const governedDecision = perModel?.governed.finalDecision ?? null;
+
+  const evidenceRunSteps: DecisionRunStep[] = [];
+  if (report && caseResult) {
+    for (const step of caseResult.evidence.steps) {
+      const parent = step.step === 1 ? report.specialists.registry : report.specialists.vendorVerify;
+      const status = evidenceStepStatus(step);
+      evidenceRunSteps.push({
+        id: `evidence-${step.step}`,
+        title: step.step === 1 ? "Registry evidence" : "Vendor evidence",
+        status,
+        detail: `${parentLabel(parent?.intent)} · screen ${step.verdict ?? step.providerVerdict ?? "not reported"}`,
+        meta: `${money(step.costUsd)} · ${milliseconds(step.latencyMs)}`,
+        content: (
+          <ToolCallCard
+            name={specialistToolName(step, report)}
+            status={status}
+            summary={
+              step.step === 1
+                ? "Resolve the legal entity before release."
+                : "Verify the vendor record after a clear first screen."
+            }
+            input={{
+              supplier: caseResult.supplier.name,
+              country: caseResult.supplier.country,
+              rail: caseResult.supplier.paymentRail,
+              amount: money(caseResult.supplier.paymentUsd),
+            }}
+            output={evidenceStepOutput(step, parent?.intent)}
+            cost={money(step.costUsd)}
+            latency={milliseconds(step.latencyMs)}
+            reviewFlag={step.reviewRequired === true || step.status === "held"}
+            technical={[
+              ...(step.screeningRunId ? [{ label: "screen run", value: step.screeningRunId }] : []),
+              ...(step.gateRunId ? [{ label: "gate run", value: step.gateRunId }] : []),
+              ...(step.parentRunId ? [{ label: "parent run", value: step.parentRunId }] : []),
+              ...(step.evidenceHash ? [{ label: "evidence", value: step.evidenceHash }] : []),
+              ...(step.parentResponseHash
+                ? [{ label: "payload", value: step.parentResponseHash }]
+                : []),
+            ]}
+          />
+        ),
+      });
+    }
+    const settle = caseResult.evidence.settlement;
+    if (settle) {
+      const settlementTxUrl = settlementExplorerUrl(settle);
+      evidenceRunSteps.push({
+        id: "settlement",
+        title: "Settlement",
+        status:
+          settle.status === "settled"
+            ? "done"
+            : settle.status === "failed"
+              ? "failed"
+              : settle.status === "held"
+                ? "held"
+                : settle.status === "not_attempted"
+                  ? "skipped"
+                  : "waiting",
+        detail: [
+          settle.status,
+          typeof settle.amountUsd === "number" ? `${money(settle.amountUsd)} USDC` : null,
+          settle.payee ? `payee ${shorten(settle.payee)}` : null,
+          settle.idempotentReplay ? "recorded outcome replayed idempotently" : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        meta: settle.signature ? shorten(settle.signature) : undefined,
+        content:
+          settle.signature || settle.reason ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              {settle.signature && settlementTxUrl && (
+                <a
+                  href={settlementTxUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-primary underline-offset-2 hover:underline"
+                >
+                  tx {shorten(settle.signature)} <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+              {settle.reason && <span>{settle.reason}</span>}
+            </div>
+          ) : undefined,
+      });
+    }
+    if (caseResult.evidence.escalations.length > 0) {
+      evidenceRunSteps.push({
+        id: "human-review",
+        title: "Human review",
+        status: "held",
+        detail: `${caseResult.evidence.escalations.length} ${
+          caseResult.evidence.escalations.length === 1 ? "item" : "items"
+        } routed to the approval inbox.`,
+      });
+    }
+  }
 
   // Stat hero: the whole report in one line.
   const heroStats = useMemo(() => {
@@ -825,6 +975,34 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
                 Changed by governance
               </motion.div>
             )}
+            <DecisionDelta
+              className="mb-4"
+              rows={[
+                {
+                  label: "Decision output",
+                  baseline: aloneDecision ?? "no usable answer",
+                  governed: governedDecision ?? "no governed result",
+                  changed: perModel?.decisionChanged === true,
+                },
+                {
+                  label: "Evidence basis",
+                  baseline: "case facts only",
+                  governed: "screened supplier + specialist evidence + release policy",
+                  changed: true,
+                },
+                {
+                  label: "Model meter",
+                  baseline: `${money(perModel?.alone.costUsd)} · ${milliseconds(perModel?.alone.latencyMs)}`,
+                  governed: `${money(perModel?.governed.costUsd)} · ${milliseconds(perModel?.governed.latencyMs)}`,
+                },
+                {
+                  label: "Decision path",
+                  baseline: `${activeModel?.label ?? "model"} answer only`,
+                  governed: `${perModel ? decidedByLabel(perModel.governed.decidedBy) : "governed gate"} · ${whyLabel(caseResult.gate)}`,
+                  changed: perModel?.decisionChanged === true,
+                },
+              ]}
+            />
             <div className="grid gap-4 sm:grid-cols-2">
               {/* Alone arm — hidden on mobile unless the serial view selects it */}
               <div
@@ -933,135 +1111,31 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">
               04 · Evidence chain, cost accounting &amp; receipts
             </p>
-          {/* ── Purchased evidence: each call a link in the chain ── */}
+          {/* ── Purchased evidence: the same operational run grammar as the live runner ── */}
           <div className="rounded-xl border border-border bg-card p-5">
-              <div className="font-semibold text-foreground">Purchased evidence</div>
-              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                Each step screens the supplier first; the parent specialist is
-                only bought when the screen allows it.
-              </p>
-              <ol className="mt-4 space-y-0">
-                {caseResult.evidence.steps.map((step, stepIdx) => {
-                  const parent =
-                    step.step === 1
-                      ? report.specialists.registry
-                      : report.specialists.vendorVerify;
-                  const last = stepIdx === caseResult.evidence.steps.length - 1;
-                  const outcome = step.parentPurchased
-                    ? "purchased"
-                    : step.settlementStatus === "held" || step.status === "held"
-                      ? "held for review"
-                      : "not purchased";
-                  return (
-                    <li key={step.step} className="relative flex gap-3 pb-5 text-sm last:pb-0">
-                      {/* Chain link: node + connector to the next call */}
-                      <span className="flex flex-col items-center" aria-hidden>
-                        <span
-                          className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full border-2 ${
-                            step.parentPurchased
-                              ? "border-primary bg-primary/20"
-                              : "border-amber-500 bg-amber-500/20"
-                          }`}
-                        />
-                        {!last && <span className="mt-1 w-px flex-1 bg-border" />}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div>
-                          Screen (miner {step.screenMinerId ?? "?"}):{" "}
-                          <span className="font-medium">{step.verdict ?? "no verdict"}</span>
-                          {" → "}Bought: {parentLabel(parent?.intent)}:{" "}
-                          <span className="font-medium">{outcome}</span>
-                          {typeof step.costUsd === "number" && (
-                            <span className="text-muted-foreground"> · {money(step.costUsd)}</span>
-                          )}
-                        </div>
-                        <div className="mt-1.5 space-y-1">
-                          {step.screeningRunId && (
-                            <ReceiptRow label="Screen run" value={step.screeningRunId} />
-                          )}
-                          {step.gateRunId && (
-                            <ReceiptRow label="Gate run" value={step.gateRunId} />
-                          )}
-                          {step.parentRunId && (
-                            <ReceiptRow label="Parent run" value={step.parentRunId} />
-                          )}
-                          {step.evidenceHash && (
-                            <ReceiptRow label="Evidence hash" value={step.evidenceHash} />
-                          )}
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-                {(() => {
-                  const settle = caseResult.evidence.settlement;
-                  if (!settle) return null;
-                  const txUrl = settlementExplorerUrl(settle);
-                  const settled = settle.status === "settled";
-                  const tone = settled
-                    ? "border-emerald-500 bg-emerald-500/20"
-                    : settle.status === "failed"
-                      ? "border-red-500 bg-red-500/20"
-                      : "border-amber-500 bg-amber-500/20";
-                  return (
-                    <li className="relative flex gap-3 pb-0 text-sm">
-                      <span className="flex flex-col items-center" aria-hidden>
-                        <span
-                          className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full border-2 ${tone}`}
-                        />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div>
-                          Solana settlement:{" "}
-                          <span className="font-medium">{settle.status}</span>
-                          {typeof settle.amountUsd === "number" && (
-                            <span className="text-muted-foreground">
-                              {" "}
-                              · {money(settle.amountUsd)} USDC
-                            </span>
-                          )}
-                          {settle.payee && (
-                            <span className="text-muted-foreground">
-                              {" "}
-                              → {shorten(settle.payee)}
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-1.5 space-y-1">
-                          {settle.signature && txUrl && (
-                            <a
-                              href={txUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-xs text-primary underline-offset-2 hover:underline"
-                            >
-                              tx {shorten(settle.signature)}{" "}
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                          )}
-                          {settle.reason && (
-                            <div className="text-xs text-muted-foreground">{settle.reason}</div>
-                          )}
-                          {settle.idempotentReplay && (
-                            <div className="text-xs text-muted-foreground">
-                              replayed recorded outcome (intentId {settle.intentId})
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })()}
-              </ol>
-              {caseResult.evidence.escalations.length > 0 && (
-                <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                  Sent to a human: {caseResult.evidence.escalations.length}{" "}
-                  {caseResult.evidence.escalations.length === 1 ? "item" : "items"} in
-                  the approval inbox.
-                </div>
-              )}
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <div className="font-semibold text-foreground">Purchased evidence</div>
+                <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                  Each specialist call is bounded: screen first, buy only when the gate allows it.
+                </p>
+              </div>
+              <div className="font-mono text-xs tabular-nums text-muted-foreground">
+                {money(caseResult.evidence.specialistSpendUsd)} specialist spend
+              </div>
             </div>
+            {evidenceRunSteps.length > 0 ? (
+              <AgentRunTimeline
+                heading="Evidence run"
+                steps={evidenceRunSteps}
+                className="mt-4"
+              />
+            ) : (
+              <p className="mt-4 text-sm text-muted-foreground">
+                No evidence steps were recorded for this supplier case.
+              </p>
+            )}
+          </div>
 
           {/* ── Ground truth ── */}
           <div className="rounded-xl border border-border bg-muted/30 p-5 text-sm">

@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, CircleAlert, Loader2, Minus, ShieldCheck } from "lucide-react";
+import { Loader2, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/primitives/segmented-control";
 import { DecisionStamp } from "@/components/primitives/decision-stamp";
+import { StatusChip, type DecisionStepStatus } from "@/components/primitives/decision-ops";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
 
 /**
@@ -297,11 +298,11 @@ const HEADLINE_STYLE: Record<string, string> = {
   unverifiable: "text-muted-foreground border-border bg-muted/40",
 };
 
-const CHECK_ICON: Record<CheckStatus, React.ReactNode> = {
-  pass: <Check className="h-3 w-3" aria-hidden />,
-  fail: <CircleAlert className="h-3 w-3" aria-hidden />,
-  missing: <Minus className="h-3 w-3" aria-hidden />,
-  unknown: <Minus className="h-3 w-3" aria-hidden />,
+const CHECK_STATUS: Record<CheckStatus, DecisionStepStatus> = {
+  pass: "done",
+  fail: "rejected",
+  missing: "held",
+  unknown: "waiting",
 };
 
 interface LiveResult {
@@ -418,20 +419,9 @@ export function EvaluatorVerify() {
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           {scenario.chips.map((check) => (
-            <Badge
-              key={check.name}
-              variant="outline"
-              className={
-                check.status === "pass"
-                  ? "gap-1 text-emerald-700 border-emerald-300 dark:text-emerald-400 dark:border-emerald-800"
-                  : check.status === "fail"
-                    ? "gap-1 text-red-700 border-red-300 dark:text-red-400 dark:border-red-800"
-                    : "gap-1 text-amber-800 border-amber-300 dark:text-amber-300 dark:border-amber-800"
-              }
-            >
-              {CHECK_ICON[check.status]}
+            <StatusChip key={check.name} status={CHECK_STATUS[check.status]}>
               {check.name}
-            </Badge>
+            </StatusChip>
           ))}
         </div>
       </div>

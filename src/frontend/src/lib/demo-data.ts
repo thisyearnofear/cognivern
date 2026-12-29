@@ -238,6 +238,12 @@ function hoursAgo(h: number): string {
   return new Date(Date.now() - h * 3600_000).toISOString();
 }
 
+function plusSeconds(iso: string, seconds: number): string {
+  return new Date(Date.parse(iso) + seconds * 1000).toISOString();
+}
+
+const DEMO_RUN_001_START = hoursAgo(2);
+
 export const DEMO_WORKSPACE: Workspace = {
   id: "demo-ws-001",
   name: "Demo Treasury",
@@ -558,7 +564,38 @@ export const DEMO_RUNS = [
     steps: 5,
     duration: "12s",
     artifacts: 2,
-    timestamp: hoursAgo(2),
+    timestamp: DEMO_RUN_001_START,
+    events: [
+      {
+        type: "run_started",
+        timestamp: DEMO_RUN_001_START,
+        data: {
+          mode: "autonomous",
+          workflow: "Alpha Trader — Market Scan + Execute",
+          mandate: "demo-market-scan",
+        },
+      },
+      {
+        type: "policy_loaded",
+        timestamp: plusSeconds(DEMO_RUN_001_START, 2),
+        data: { policyCount: 3, spendLimitUsd: 250 },
+      },
+      {
+        type: "policy_evaluated",
+        timestamp: plusSeconds(DEMO_RUN_001_START, 6),
+        data: { result: "approved", reason: "within daily mandate" },
+      },
+      {
+        type: "action_executed",
+        timestamp: plusSeconds(DEMO_RUN_001_START, 10),
+        data: { action: "market_scan", chain: "0g-mainnet", costUsd: 0.012 },
+      },
+      {
+        type: "run_completed",
+        timestamp: plusSeconds(DEMO_RUN_001_START, 12),
+        data: { artifacts: 2, proofAnchors: 2 },
+      },
+    ],
     // Real mainnet probe proofs (docs/GOVERNANCE_PROOFS.md, run
     // bcebcdef-43f5-44f9-b03c-ff1a635f7f2c) so demo-mode explorer links
     // resolve to genuine, verifiable transactions.

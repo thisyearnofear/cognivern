@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { SegmentedControl } from "@/components/primitives/segmented-control";
+import { EvidenceFlow } from "@/components/primitives/evidence-flow";
 import { DecisionStamp } from "@/components/primitives/decision-stamp";
 import { primeTactileSound, playStamp } from "@/lib/tactile-sound";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion-tokens";
@@ -50,13 +51,6 @@ const GATE_STATES: Record<
   },
 };
 
-const PIPELINE_STEPS = [
-  { step: "01", label: "Mandate" },
-  { step: "02", label: "Evidence ($0.04)" },
-  { step: "03", label: "Gate" },
-  { step: "04", label: "Artifact" },
-];
-
 function shortHash(value: string): string {
   return `${value.slice(0, 8)}…${value.slice(-6)}`;
 }
@@ -73,7 +67,6 @@ export function AssuranceGateExplorer() {
   const state = GATE_STATES[gate];
   const held = gate === "absent";
   const tone = held ? "text-amber-700 dark:text-amber-300" : "text-emerald-700 dark:text-emerald-300";
-  const toneBorder = held ? "border-amber-500/40" : "border-emerald-500/40";
 
   return (
     <section
@@ -100,56 +93,21 @@ export function AssuranceGateExplorer() {
         />
       </div>
 
-      {/* Pipeline rail: mandate → evidence → gate → artifact */}
-      <div className="relative mt-6">
-        <svg
-          aria-hidden
-          className="pointer-events-none absolute left-0 right-0 top-1/2 hidden h-px w-full sm:block"
-          preserveAspectRatio="none"
-          viewBox="0 0 100 1"
-        >
-          <motion.path
-            d="M0 0.5 H100"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1"
-            vectorEffect="non-scaling-stroke"
-            className={held ? "text-amber-500/60" : "text-emerald-500/60"}
-            initial={reduceMotion ? false : { pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: MOTION_DURATION.flow, ease: MOTION_EASE.inOut }}
-            key={gate}
-          />
-        </svg>
-        <ol className="relative grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {PIPELINE_STEPS.map((s, i) => {
-            const terminal = i === PIPELINE_STEPS.length - 1;
-            return (
-              <li
-                key={s.step}
-                className={`rounded-xl border bg-card px-3 py-2.5 ${
-                  terminal ? toneBorder : "border-border"
-                }`}
-              >
-                <span
-                  className={`font-mono text-[11px] ${
-                    terminal ? tone : "text-primary"
-                  }`}
-                >
-                  {s.step}
-                </span>
-                <div
-                  className={`mt-0.5 text-sm font-semibold ${
-                    terminal ? tone : "text-foreground"
-                  }`}
-                >
-                  {s.label}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+      <EvidenceFlow
+        variant="gate"
+        governed
+        phase="decided"
+        outcome={held ? "held" : "approved"}
+        intentLabel="Siemens release"
+        amountLabel="$48,000"
+        terminalLabels={{
+          approved: { decision: "Proceed", action: "Eligible", receipt: "Artifact" },
+          held: { decision: "Held", action: "Review" },
+          denied: { decision: "Rejected", detail: "not released" },
+        }}
+        subscript={held ? "operator approval absent" : "operator approval signed"}
+        className="mt-6 hidden sm:block"
+      />
 
       {/* Proof readout */}
       <AnimatePresence mode="wait" initial={false}>
@@ -162,7 +120,7 @@ export function AssuranceGateExplorer() {
           className="mt-5 rounded-2xl border border-border bg-card p-5"
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <DecisionStamp decision={state.decision} />
+            <DecisionStamp decision={state.decision} label={state.decision === "approved" ? "ELIGIBLE" : undefined} />
             <div>
               <div className="text-sm font-semibold text-foreground">{state.label}</div>
               <span

@@ -111,6 +111,12 @@ function outcomeFromUnknown(outcome: string | null | undefined): GateOutcome | n
 
 /* ─── Gate variant ──────────────────────────────────────────── */
 
+export interface GateTerminalLabels {
+  approved?: { decision?: string; action?: string; receipt?: string };
+  held?: { decision?: string; action?: string };
+  denied?: { decision?: string; detail?: string };
+}
+
 export interface EvidenceFlowGateProps {
   variant: "gate";
   /** When false the shield gate dims to a dashed outline and the packet
@@ -126,6 +132,9 @@ export interface EvidenceFlowGateProps {
   /** Compact text for real progress steps that have no visual analog —
    *  never used to fake progress. */
   subscript?: string | null;
+  /** Optional terminal wording for decision-only flows. Defaults preserve the
+   *  execution-oriented Approved → Execute → Receipt rail. */
+  terminalLabels?: GateTerminalLabels;
   className?: string;
 }
 
@@ -142,12 +151,28 @@ function GateSchematic({
   intentLabel = "Agent intent",
   amountLabel,
   subscript = null,
+  terminalLabels,
   className,
 }: Omit<EvidenceFlowGateProps, "variant">) {
   const reduceMotion = useReducedMotion();
   const traveling = phase === "travel" || phase === "evaluate" || phase === "decided";
   const evaluating = phase === "evaluate";
   const decided = phase === "decided" && outcome !== null;
+  const labels = {
+    approved: {
+      decision: terminalLabels?.approved?.decision ?? "Approved",
+      action: terminalLabels?.approved?.action ?? "Execute",
+      receipt: terminalLabels?.approved?.receipt ?? "Receipt",
+    },
+    held: {
+      decision: terminalLabels?.held?.decision ?? "Held",
+      action: terminalLabels?.held?.action ?? "Operator inbox",
+    },
+    denied: {
+      decision: terminalLabels?.denied?.decision ?? "Stopped",
+      detail: terminalLabels?.denied?.detail ?? "never executes",
+    },
+  };
 
   return (
     <div className={cn("w-full overflow-x-auto", className)}>
@@ -298,18 +323,18 @@ function GateSchematic({
                   />
                   {branch === "approved" && (
                     <g opacity={active || !decided ? 1 : 0.6}>
-                      <TerminalNode x={432} y={BRANCH_Y.approved} tone={tone} label="Approved" active={active} glyph="check" />
+                      <TerminalNode x={432} y={BRANCH_Y.approved} tone={tone} label={labels.approved.decision} active={active} glyph="check" />
                       <Connector x1={452} x2={488} y={BRANCH_Y.approved} active={active} toneClass={tone.stroke} />
-                      <TerminalNode x={508} y={BRANCH_Y.approved} tone={tone} label="Execute" active={active} glyph="zap" />
+                      <TerminalNode x={508} y={BRANCH_Y.approved} tone={tone} label={labels.approved.action} active={active} glyph="zap" />
                       <Connector x1={528} x2={564} y={BRANCH_Y.approved} active={active} toneClass={tone.stroke} />
-                      <TerminalNode x={584} y={BRANCH_Y.approved} tone={tone} label="Receipt" active={active} glyph="receipt" />
+                      <TerminalNode x={584} y={BRANCH_Y.approved} tone={tone} label={labels.approved.receipt} active={active} glyph="receipt" />
                     </g>
                   )}
                   {branch === "held" && (
                     <g opacity={active || !decided ? 1 : 0.6}>
-                      <TerminalNode x={432} y={BRANCH_Y.held} tone={tone} label="Held" active={active} glyph="clock" />
+                      <TerminalNode x={432} y={BRANCH_Y.held} tone={tone} label={labels.held.decision} active={active} glyph="clock" />
                       <Connector x1={452} x2={488} y={BRANCH_Y.held} active={active} toneClass={tone.stroke} />
-                      <TerminalNode x={508} y={BRANCH_Y.held} tone={tone} label="Operator inbox" active={active} glyph="inbox" wide />
+                      <TerminalNode x={508} y={BRANCH_Y.held} tone={tone} label={labels.held.action} active={active} glyph="inbox" wide />
                     </g>
                   )}
                   {branch === "denied" && (
@@ -317,10 +342,10 @@ function GateSchematic({
                       {/* Solid stop-bar terminates the denied rail. */}
                       <rect x="432" y={BRANCH_Y.denied - 16} width="6" height="32" rx="1.5" className={active ? "fill-red-500" : "fill-muted-foreground/40"} />
                       <text x="452" y={BRANCH_Y.denied + 3} fontSize="10" className={active ? tone.text : "fill-muted-foreground"}>
-                        Stopped
+                        {labels.denied.decision}
                       </text>
                       <text x="452" y={BRANCH_Y.denied + 16} fontSize="8.5" fill="currentColor" opacity="0.7">
-                        never executes
+                        {labels.denied.detail}
                       </text>
                     </g>
                   )}

@@ -26,6 +26,14 @@ test.describe('Run detail — governance proof anchors', () => {
 
     // The decision receipt lists the anchors as evidence.
     await expect(page.getByText('On-chain proof anchors')).toBeVisible();
+
+    // Activity disclosure uses the shared execution-step grammar rather than
+    // a raw JSON wall.
+    await page.getByText('Activity details', { exact: true }).click();
+    await expect(page.getByText('Execution events', { exact: true })).toBeVisible();
+    await expect(page.getByText('Run Started', { exact: true })).toBeVisible();
+    await expect(page.getByText('Run Completed', { exact: true })).toBeVisible();
+    await expect(page.getByText('Inspect event payload').first()).toBeVisible();
   });
 
   test('run detail for a run without anchors does not show the proof card', async ({ page }) => {

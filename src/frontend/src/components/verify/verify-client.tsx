@@ -154,8 +154,11 @@ export function VerifyClient({
   return (
     <div className="min-h-screen bg-background app-surface">
       <header className="border-b border-border">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-6">
-          <Link href="/" className="text-sm font-semibold text-foreground">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+          <Link href="/" className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
+            </span>
             Cognivern
           </Link>
           <div className="flex items-center gap-3">
@@ -176,7 +179,7 @@ export function VerifyClient({
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 py-12">
+      <main className="mx-auto max-w-5xl px-6 py-12">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
           <ShieldCheck className="h-4 w-4" /> Public verification
         </div>

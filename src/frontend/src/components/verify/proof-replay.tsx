@@ -5,6 +5,7 @@ import { Check, Copy, ExternalLink } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { PublicProof } from "@cognivern/shared";
 import { formatUsd } from "@/lib/budget-format";
+import { MandateReservoir } from "@/components/primitives/mandate-reservoir";
 
 /**
  * Shared primitives for the /verify "replay" surfaces — the controls and
@@ -174,6 +175,8 @@ const PROOF_KIND_LABELS: Record<PublicProof["kind"], string> = {
 
 const RECEIPTS_PREVIEW = 4;
 
+const formatProofUsd = (value: number) => formatUsd(value, 4);
+
 /**
  * The shared proof-envelope header every /verify mode opens with: what was
  * asked, under which mandate, what it cost, what was decided, the receipts,
@@ -224,7 +227,7 @@ export function ProofSummary({ proof }: { proof: PublicProof }) {
           <dd className="mt-0.5 text-sm text-foreground">
             {proof.spent.usd !== null ? (
               <>
-                {formatUsd(proof.spent.usd)}
+                {formatProofUsd(proof.spent.usd)}
                 {proof.spent.note && (
                   <span className="text-muted-foreground"> · {proof.spent.note}</span>
                 )}
@@ -235,20 +238,14 @@ export function ProofSummary({ proof }: { proof: PublicProof }) {
             {proof.spent.capUsd != null &&
               proof.spent.capUsd > 0 &&
               proof.spent.usd !== null && (
-                <span className="mt-1.5 block" title={`Spend cap ${formatUsd(proof.spent.capUsd)}`}>
-                  <span className="block h-1.5 w-40 overflow-hidden rounded-full bg-muted">
-                    <span
-                      className="block h-full rounded-full bg-primary/70"
-                      style={{
-                        width: `${Math.min(100, (proof.spent.usd / proof.spent.capUsd) * 100)}%`,
-                      }}
-                    />
-                  </span>
-                  <span className="mt-1 block text-xs text-muted-foreground">
-                    {Math.round((proof.spent.usd / proof.spent.capUsd) * 100)}% of{" "}
-                    {formatUsd(proof.spent.capUsd)} cap
-                  </span>
-                </span>
+                <MandateReservoir
+                  compact
+                  className="mt-2 max-w-[12rem]"
+                  capacity={proof.spent.capUsd}
+                  consumed={proof.spent.usd}
+                  subject="proof spend cap"
+                  formatValue={formatProofUsd}
+                />
               )}
           </dd>
         </div>

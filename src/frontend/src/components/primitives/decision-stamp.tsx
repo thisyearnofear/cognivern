@@ -25,9 +25,12 @@ const STAMP_STYLE: Record<DecisionStampDecision, { label: string; className: str
  *  governance decision landed; under reduced motion it renders settled. */
 export function DecisionStamp({
   decision,
+  label,
   className,
 }: {
   decision: DecisionStampDecision;
+  /** Optional domain-specific wording; defaults to the canonical stamp label. */
+  label?: string;
   className?: string;
 }) {
   const reduceMotion = useReducedMotion();
@@ -40,7 +43,7 @@ export function DecisionStamp({
       animate={{ opacity: 1, scale: 1, rotate: -6 }}
       transition={reduceMotion ? { duration: 0 } : MOTION_SPRING.stamp}
       role="img"
-      aria-label={`Decision: ${style.label}`}
+      aria-label={`Decision: ${label ?? style.label}`}
       className={cn(
         "inline-flex items-center rounded-md border-2 px-2.5 py-1 shadow-sm",
         style.className,
@@ -48,7 +51,7 @@ export function DecisionStamp({
       )}
     >
       <span className="rounded-sm border border-current px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
-        {style.label}
+        {label ?? style.label}
       </span>
     </motion.div>
   );

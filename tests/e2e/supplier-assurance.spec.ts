@@ -127,6 +127,15 @@ async function gotoRunner(page: Page) {
   await page.locator('#runner-api-key').fill(JUDGE_TOKEN);
 }
 
+
+async function chooseCase(page: Page, label: string) {
+  await page.locator('#judge-runner').getByText(label, { exact: true }).click();
+}
+
+async function chooseModel(page: Page, label: 'Groq' | 'Qwen') {
+  await page.locator('#judge-runner').getByRole('button', { name: label, exact: true }).click();
+}
+
 async function submitRun(page: Page) {
   await page.getByRole('button', { name: /Run supplier assurance/i }).click();
   await expect(
@@ -157,9 +166,12 @@ test.describe('Supplier assurance runner', () => {
     await expect(result.getByText('Human review required')).toBeVisible();
     await expect(result.getByText('No supplier payment executed')).toBeVisible();
     await expect(result.getByText('Model decision corrected')).toBeVisible();
+    await expect(page.getByText('Evidence budget', { exact: true })).toBeVisible();
+    await expect(result.getByText('Decision basis')).toBeVisible();
+    await expect(result.getByText('Evidence basis')).toBeVisible();
 
-    await expect(result.getByText('$48,000.00')).toBeVisible();
-    await expect(result.getByText(/SWIFT wire/)).toBeVisible();
+    await expect(result.getByText('$48,000.00', { exact: true })).toBeVisible();
+    await expect(result.getByText('SWIFT wire', { exact: true })).toBeVisible();
 
     await expect(result.getByText('Model alone', { exact: true })).toBeVisible();
     await expect(result.getByText('Cognivern governed')).toBeVisible();
@@ -168,7 +180,7 @@ test.describe('Supplier assurance runner', () => {
     await expect(
       result.getByText('Supplier identity could not be confirmed.', { exact: false }),
     ).toBeVisible();
-    await expect(result.getByText('registry_lookup_not_found')).toBeVisible();
+    await expect(result.getByText('registry lookup not found')).toBeVisible();
 
     await expect(result.getByText('review not required')).toHaveCount(0);
     await expect(result.getByText('Step flagged for review')).toBeVisible();
@@ -184,7 +196,12 @@ test.describe('Supplier assurance runner', () => {
       result.getByText('The workflow stopped after the first check. No second check was requested.'),
     ).toBeVisible();
 
-    await page.locator('#runner-case').selectOption('listed-entity');
+    await result.getByText('Inspect artifact JSON').click();
+    await expect(
+      result.getByRole('button', { name: 'supplier assurance artifact' }),
+    ).toBeVisible();
+
+    await chooseCase(page, 'Listed entity');
     await expect(result).toHaveCount(0);
   });
 
@@ -223,7 +240,7 @@ test.describe('Supplier assurance runner', () => {
     });
     await mockRun(page, { success: true, data: fixture });
     await gotoRunner(page);
-    await page.locator('#runner-model').selectOption('qwen');
+    await chooseModel(page, 'Qwen');
     await submitRun(page);
 
     const result = page.getByRole('region', { name: 'Supplier assurance result' });
@@ -240,7 +257,7 @@ test.describe('Supplier assurance runner', () => {
     );
     expect(overflow).toBeLessThanOrEqual(1);
 
-    await page.locator('#runner-model').selectOption('groq');
+    await chooseModel(page, 'Groq');
     await expect(result).toHaveCount(0);
   });
 
@@ -293,7 +310,7 @@ test.describe('Supplier assurance runner', () => {
     };
     await mockRun(page, { success: true, data });
     await gotoRunner(page);
-    await page.locator('#runner-case').selectOption('registered-clear');
+    await chooseCase(page, 'Registered clear supplier');
     await submitRun(page);
     const result = page.getByRole('region', { name: 'Supplier assurance result' });
     await expect(result.getByText('Eligible, not executed')).toBeVisible();
@@ -315,7 +332,7 @@ test.describe('Supplier assurance runner', () => {
       }),
     ).toBeVisible();
     await expect(page.getByText('Controlled supplier case')).toBeVisible();
-    await expect(page.getByText('supplier identity unconfirmed')).toBeVisible();
+    await expect(page.getByText('supplier identity unconfirmed').first()).toBeVisible();
     await expect(page.getByText('$0 moved')).toBeVisible();
 
     const positions = await page.evaluate(() => ({
@@ -325,7 +342,12 @@ test.describe('Supplier assurance runner', () => {
     expect(positions.runner).toBeGreaterThan(0);
     expect(positions.runner).toBeLessThan(positions.evidence);
 
-    await expect(page.getByText('Approval missing → release stopped')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Approval missing → release stopped' }),
+    ).toBeVisible();
+    await page.locator('#evidence').getByText('Inspect artifact JSON').click();
+    await expect(page.getByRole('tree', { name: 'Fail-closed control' })).toBeVisible();
+
     await expect(page.locator('table')).toBeHidden();
     await page.getByText('Verify the artifacts yourself').click();
     await expect(page.locator('table')).toBeVisible();

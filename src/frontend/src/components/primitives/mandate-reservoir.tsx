@@ -107,6 +107,8 @@ export interface MandateReservoirProps {
   softCap?: number;
   /** Leading label, e.g. the asset or program name. */
   label?: string;
+  /** Accessible noun for the meter, e.g. "Evidence budget". */
+  subject?: string;
   formatValue?: (value: number) => string;
   /** Reserve space for the before→after readout even without a delta. */
   showLegend?: boolean;
@@ -138,6 +140,7 @@ export function MandateReservoir({
   proposedDelta = 0,
   softCap,
   label,
+  subject = "Treasury",
   formatValue = defaultFormat,
   showLegend = false,
   compact = false,
@@ -179,7 +182,7 @@ export function MandateReservoir({
       <div
         className={cn("relative mt-1.5 flex w-full overflow-visible rounded-full bg-muted", heightClass)}
         role="img"
-        aria-label={`Treasury ${Math.round(segments.beforeRatio * 100)}% committed${
+        aria-label={`${subject} ${Math.round(segments.beforeRatio * 100)}% committed${
           hasDelta ? `, rising to ${Math.round(segments.afterRatio * 100)}% if approved` : ""
         }`}
       >
