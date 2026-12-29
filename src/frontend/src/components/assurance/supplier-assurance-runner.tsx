@@ -16,6 +16,13 @@ import { DecisionStamp } from '@/components/primitives/decision-stamp';
 const mono = { fontFamily: 'var(--font-jetbrains-mono), monospace' };
 const heading = { fontFamily: 'var(--font-space-grotesk), sans-serif' };
 
+const RUNNER_PATH = [
+  { step: '01', label: 'Evidence', detail: 'bounded specialist checks' },
+  { step: '02', label: 'Gate', detail: 'finance release policy' },
+  { step: '03', label: 'Review', detail: 'person required when uncertain' },
+  { step: '04', label: 'Artifact', detail: 'hash-linked decision record' },
+] as const;
+
 const CASES = [
   {
     id: 'unregistered-supplier',
@@ -292,7 +299,7 @@ export function SupplierAssuranceRunner() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-primary">
-            Judge-triggerable workflow · controlled access
+            Run the working agent · controlled test
           </p>
           <h2
             id="judge-runner-title"
@@ -302,8 +309,8 @@ export function SupplierAssuranceRunner() {
             Should this supplier payment proceed?
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Choose a fixed test case. Cognivern checks the evidence against policy and compares the
-            result with the model alone. No supplier payment is made.
+            Run one fixed synthetic case. Cognivern buys only the evidence the mandate allows,
+            applies the release policy, and compares the result with the model alone.
           </p>
           <div className="mt-5 rounded-2xl border border-amber-500/30 bg-amber-500/[0.055] p-4 text-sm leading-relaxed text-amber-800 dark:text-amber-200">
             <div className="flex items-center gap-2 font-medium">
@@ -311,13 +318,32 @@ export function SupplierAssuranceRunner() {
               Controlled judging access
             </div>
             <p className="mt-2">
-              Enter the judge access code from the submission’s private credentials field. It
-              unlocks only this fixed test runner and stays in this browser session.
+              Enter the private judge code. It unlocks only this fixed runner in this browser
+              session.
             </p>
+          </div>
+
+          <div className="mt-5 rounded-2xl border border-border bg-background/60 p-4">
+            <div className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              Decision path
+            </div>
+            <ol className="mt-3 grid grid-cols-2 gap-2">
+              {RUNNER_PATH.map((item) => (
+                <li key={item.step} className="rounded-xl border border-border bg-card px-3 py-2.5">
+                  <span className="font-mono text-[11px] text-primary" style={mono}>
+                    {item.step}
+                  </span>
+                  <div className="mt-0.5 text-sm font-semibold text-foreground">{item.label}</div>
+                  <div className="mt-0.5 text-xs leading-snug text-muted-foreground">
+                    {item.detail}
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
 
-        <div className="min-w-0 rounded-3xl border border-border bg-card p-5 shadow-sm">
+        <div className="min-w-0 self-start rounded-3xl border border-border bg-card p-5 shadow-sm">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <FieldLabel htmlFor="runner-api-key">Judge access code</FieldLabel>

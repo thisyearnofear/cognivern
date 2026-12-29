@@ -303,6 +303,44 @@ test.describe('Supplier assurance runner', () => {
     await expect(result.getByText(/Supplier identity could not be confirmed/)).toHaveCount(0);
   });
 
+  test('landing leads with the decision and discloses technical detail progressively', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/supplier-assurance');
+
+    await expect(
+      page.getByRole('heading', {
+        name: 'No sanctions warning. No verified supplier. Would you release $48,000?',
+      }),
+    ).toBeVisible();
+    await expect(page.getByText('Controlled supplier case')).toBeVisible();
+    await expect(page.getByText('supplier identity unconfirmed')).toBeVisible();
+    await expect(page.getByText('$0 moved')).toBeVisible();
+
+    const positions = await page.evaluate(() => ({
+      runner: document.querySelector('#judge-runner')?.getBoundingClientRect().top ?? 0,
+      evidence: document.querySelector('#evidence')?.getBoundingClientRect().top ?? 0,
+    }));
+    expect(positions.runner).toBeGreaterThan(0);
+    expect(positions.runner).toBeLessThan(positions.evidence);
+
+    await expect(page.getByText('Approval missing → release stopped')).toBeVisible();
+    await expect(page.locator('table')).toBeHidden();
+    await page.getByText('Verify the artifacts yourself').click();
+    await expect(page.locator('table')).toBeVisible();
+    await expect(page.getByText('Open-model matrix')).toBeVisible();
+
+    await expect(page.locator('#evaluate-surface')).toBeHidden();
+    await page.getByText('Add context (optional)').click();
+    await expect(page.locator('#evaluate-surface')).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
   test('failed run shows saved-examples fallback, not a result', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockRun(page, { success: false, error: 'unauthorized' }, 401);

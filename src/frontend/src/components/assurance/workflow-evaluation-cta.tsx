@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Check, ClipboardCopy, Download, FileSearch } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, ClipboardCopy, Download, FileSearch } from "lucide-react";
 import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING } from "@/lib/motion-tokens";
 
 const ROLES = [
@@ -152,44 +152,59 @@ export function WorkflowEvaluationCta() {
           value={workflow}
           onChange={setWorkflow}
         />
-        <div>
-          <label htmlFor="evaluate-surface" className="text-xs font-medium text-background/90">
-            Where the decision lives (optional)
-          </label>
-          <input
-            id="evaluate-surface"
-            type="text"
-            value={surface}
-            onChange={(e) => setSurface(e.target.value)}
-            placeholder="NetSuite, SAP, Stripe, Slack, or API"
-            className={`mt-1.5 ${inputClass}`}
-          />
-        </div>
-        <div>
-          <label htmlFor="evaluate-contact" className="text-xs font-medium text-background/90">
-            Contact (optional)
-          </label>
-          <input
-            id="evaluate-contact"
-            type="text"
-            value={contact}
-            onChange={(e) => setContact(e.target.value)}
-            placeholder="Work email or GitHub/X handle"
-            className={`mt-1.5 ${inputClass}`}
-          />
-        </div>
         <div className="sm:col-span-2">
-          <label htmlFor="evaluate-notes" className="text-xs font-medium text-background/90">
-            What should we compare? (optional)
-          </label>
-          <textarea
-            id="evaluate-notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            rows={2}
-            placeholder="Where does supplier release review stall or lack audit evidence today?"
-            className={`mt-1.5 ${inputClass}`}
-          />
+          <details className="group rounded-xl border border-background/25 bg-background/[0.04]">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-3 text-left [&::-webkit-details-marker]:hidden">
+              <span>
+                <span className="block text-sm font-medium text-background">Add context (optional)</span>
+                <span className="mt-0.5 block text-xs text-background/75">
+                  Decision surface, contact and current review bottleneck
+                </span>
+              </span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-background/75 transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <div className="grid gap-4 border-t border-background/20 px-3.5 py-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="evaluate-surface" className="text-xs font-medium text-background/90">
+                  Where the decision lives
+                </label>
+                <input
+                  id="evaluate-surface"
+                  type="text"
+                  value={surface}
+                  onChange={(e) => setSurface(e.target.value)}
+                  placeholder="NetSuite, SAP, Stripe, Slack, or API"
+                  className={`mt-1.5 ${inputClass}`}
+                />
+              </div>
+              <div>
+                <label htmlFor="evaluate-contact" className="text-xs font-medium text-background/90">
+                  Contact
+                </label>
+                <input
+                  id="evaluate-contact"
+                  type="text"
+                  value={contact}
+                  onChange={(e) => setContact(e.target.value)}
+                  placeholder="Work email or GitHub/X handle"
+                  className={`mt-1.5 ${inputClass}`}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="evaluate-notes" className="text-xs font-medium text-background/90">
+                  What should we compare?
+                </label>
+                <textarea
+                  id="evaluate-notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  rows={2}
+                  placeholder="Where does supplier release review stall or lack audit evidence today?"
+                  className={`mt-1.5 ${inputClass}`}
+                />
+              </div>
+            </div>
+          </details>
         </div>
       </div>
 
