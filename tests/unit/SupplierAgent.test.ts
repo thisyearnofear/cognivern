@@ -206,6 +206,14 @@ describe('what the agent may do', () => {
     expect(validateAction({ tool: 'finish', why: '', recommendation: 'proceed', reasons: [] }, allowed)).toBeNull();
   });
 
+  it('keeps check ids out of the text a person reads', () => {
+    const withCheck = { ...state, checks: [registryOk] };
+    const [reason] = citedReasons(withCheck, [
+      { text: 'Identity is confirmed (c1); the screen in c1 was clear (checks c1 and c2).', cites: ['c1'] },
+    ]);
+    expect(reason.text).toBe('Identity is confirmed; the screen in check 1 was clear.');
+  });
+
   it('keeps only reasons that cite real evidence', () => {
     const withCheck = { ...state, checks: [registryOk] };
     expect(
@@ -410,7 +418,30 @@ describe('model planner', () => {
     expect(action).toMatchObject({ tool: 'finish', recommendation: 'hold' });
     expect(sent!.tools.map((tool) => tool.function.name)).toEqual(['finish']);
     expect(JSON.stringify(sent)).not.toContain('approve now');
-    expect(plannerView(state, DEFAULT_AGENT_CONFIG).policyNow).toBe('hold');
+    const view = plannerView(state, DEFAULT_AGENT_CONFIG, { tools: ['finish'], screenProviders: [], searchedNames: [] });
+    expect(view.policyNow).toBe('hold');
+  });
+
+  it('says why nothing more can be bought, without blaming the budget wrongly', () => {
+    const failed = check('c1', 'registry', '5298', stubStep(1, 'clear', 'not_found'));
+    const hit = check('c1', 'registry', '5298', stubStep(1, 'hit', 'accepted'));
+    const none = { tools: ['finish' as const], screenProviders: ['5433'], searchedNames: [] };
+    const status = (checks: CheckRecord[], committedUsd: number) =>
+      plannerView(
+        { ...newAgentState('unregistered-supplier', PAYEE), checks, committedUsd },
+        DEFAULT_AGENT_CONFIG,
+        none,
+      ).paidChecks;
+    expect(status([failed], 0.02)).toContain('new information');
+    expect(status([failed], 0.04)).toContain('budget');
+    expect(status([hit], 0.01)).toContain('sanctions list');
+    const spent = plannerView(
+      { ...newAgentState('unregistered-supplier', PAYEE), checks: [failed] },
+      DEFAULT_AGENT_CONFIG,
+      { ...none, screenProviders: [] },
+    );
+    expect(spent.paidChecks).toContain('every screening provider');
+    expect(spent).not.toHaveProperty('budgetLeftUsd');
   });
 });
 

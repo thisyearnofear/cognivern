@@ -123,8 +123,17 @@ export function allowedActions(state: AgentState, config: AgentConfig): AllowedA
   return offer(tools);
 }
 
+const BRACKETED_IDS = /\s*\((?:checks?\s+)?c\d+(?:\s*(?:,|and|&)\s*c\d+)*\)/gi;
+
+/** Check ids are for citations; on screen they would read as noise. */
 function cleanText(value: unknown, max: number): string {
-  return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(BRACKETED_IDS, '')
+    .replace(/\b(?:checks?\s+)?c(\d+)\b/gi, 'check $1')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
 }
 
 /** Returns a sanitized action, or null when the planner asked for something it may not do. */
