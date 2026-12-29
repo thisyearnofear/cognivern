@@ -8,11 +8,14 @@ export const SUPPLIER_ASSURANCE_JUDGE_TOKEN_HEADER = 'x-supplier-assurance-judge
  * Workspace keys and JWTs on the same route continue through the normal auth
  * middleware so existing callers do not lose workspace context.
  */
+const JUDGE_PATHS =
+  /^\/telegraph\/supplier-assurance\/(run|agent-runs|agent-runs\/[0-9a-f-]{36}\/replies)$/;
+
 export function hasSupplierAssuranceJudgeToken(req: Request): boolean {
   const token = req.headers[SUPPLIER_ASSURANCE_JUDGE_TOKEN_HEADER];
   return (
     req.method === 'POST' &&
-    req.path === '/telegraph/supplier-assurance/run' &&
+    JUDGE_PATHS.test(req.path) &&
     typeof token === 'string' &&
     token.trim().length > 0
   );

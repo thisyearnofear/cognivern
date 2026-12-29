@@ -1,29 +1,25 @@
 'use client';
 
+import type { RefObject } from 'react';
 import { RecordSeal } from '@/components/primitives/record-seal';
 import { JsonTreeViewer } from '@/components/primitives/decision-ops';
 import {
-  COUNTRY_NAMES,
   attestationLine,
   backRows,
-  humanReason,
-  isFullyPriced,
   modelAloneLine,
   money,
-  reasonsOf,
-  sanctionsValue,
   serialOf,
-  signatureOf,
+  signatureLine,
+  slipRows,
   stampOf,
-  stepValue,
-  stubStatusOf,
+  stubStatus,
   wholeMoney,
-  type RunnerArtifact,
+  type AgentView,
+  type RunPhase,
   type SlipTone,
-} from './slip-model';
+} from './agent-model';
+import { COUNTRY_NAMES } from './slip-model';
 import styles from './release-slip.module.css';
-
-export type FrontMode = 'before' | 'running' | 'failed' | 'result';
 
 function valueClass(tone: SlipTone): string {
   if (tone === 'good') return `${styles.value} ${styles.valueGood}`;
@@ -59,8 +55,8 @@ function SlipBand() {
   );
 }
 
-function Stamp({ artifact }: { artifact: RunnerArtifact }) {
-  const stamp = stampOf(artifact);
+function Stamp({ decision }: { decision: 'hold' | 'reject' | 'proceed' }) {
+  const stamp = stampOf(decision);
   const toneClass =
     stamp.tone === 'stopped'
       ? styles.stampStopped
@@ -127,30 +123,33 @@ function Stamp({ artifact }: { artifact: RunnerArtifact }) {
   );
 }
 
-export function SlipFront({
-  artifact,
-  mode,
+export function AgentSlipFront({
+  view,
+  phase,
   pending,
   regionRef,
 }: {
-  artifact: RunnerArtifact | null;
-  mode: FrontMode;
+  view: AgentView;
+  phase: RunPhase;
   pending: { name: string; country: string; paymentUsd: number; paymentRail: string };
-  regionRef?: React.RefObject<HTMLDivElement | null>;
+  regionRef?: RefObject<HTMLDivElement | null>;
 }) {
-  const checking = mode === 'running';
-  const result = mode === 'result' && artifact;
-  const failed = mode === 'failed';
-  const supplier = artifact?.case.supplier ?? pending;
+  const running = phase === 'running' || phase === 'interrupted';
+  const result = phase === 'finished' && view.finished;
+  const failed = phase === 'failed';
+  const record = view.record;
+  const supplier = record?.case.supplier ?? pending;
   const country = COUNTRY_NAMES[supplier.country] ?? supplier.country;
-  const torn = result && stubStatusOf(artifact) === 'Cleared · not sent';
-  const alone = result ? modelAloneLine(artifact) : null;
+  const torn = Boolean(result && view.finished?.decision === 'proceed');
+  const alone = result ? modelAloneLine(view) : null;
+  const rows = slipRows(view);
+  const signature = signatureLine(phase, view);
 
   return (
     <div
-      className={`${styles.face} ${styles.front} ${checking ? styles.checking : ''} ${result ? styles.result : ''}`}
+      className={`${styles.face} ${styles.front} ${running ? styles.checking : ''} ${result ? styles.result : ''}`}
       ref={regionRef}
-      {...(result
+      {...(result || failed
         ? { role: 'region' as const, 'aria-label': 'Supplier assurance result', tabIndex: -1 }
         : {})}
     >
@@ -162,58 +161,29 @@ export function SlipFront({
               Payment release slip · {supplier.paymentRail.replace(/\s+wire$/i, '')} · first payment
             </div>
             <div className={styles.label} style={{ whiteSpace: 'nowrap' }}>
-              {serialOf(result ? artifact : null)}
+              {serialOf(record)}
             </div>
           </div>
           <div className={styles.label}>Pay to</div>
           <div className={styles.payee}>
-            {supplier.name}
+            <span className={styles.payeeName}>{supplier.name}</span>
             <small>{country}</small>
           </div>
 
           <div className={styles.sum}>
             <div className={styles.words}>Forty-eight thousand US dollars</div>
-            <div className={styles.figure}>
-              {wholeMoney(supplier.paymentUsd)}
-            </div>
+            <div className={styles.figure}>{wholeMoney(supplier.paymentUsd)}</div>
           </div>
 
           <div className={styles.checks}>
-            {result ? (
-              <>
-                <CheckRow
-                  label="Sanctions list"
-                  text={sanctionsValue(artifact).text}
-                  tone={sanctionsValue(artifact).tone}
-                />
-                {artifact.evidence.steps.map((step) => (
-                  <CheckRow
-                    key={step.step}
-                    label={step.step === 1 ? 'Company registry' : 'Vendor check'}
-                    text={stepValue(step).text}
-                    tone={stepValue(step).tone}
-                  />
-                ))}
-                {artifact.evidence.steps.length === 0 && (
-                  <CheckRow label="Company registry" text="no answer" />
-                )}
-              </>
-            ) : failed ? (
-              <>
-                <CheckRow label="Sanctions list" text="no answer" />
-                <CheckRow label="Company registry" text="no answer" />
-              </>
-            ) : checking ? (
-              <>
-                <CheckRow label="Sanctions list" text="checking" />
-                <CheckRow label="Company registry" text="checking" />
-              </>
-            ) : (
-              <>
-                <CheckRow label="Sanctions list" text="not checked" />
-                <CheckRow label="Company registry" text="not checked" />
-              </>
-            )}
+            {rows.map((row) => (
+              <CheckRow
+                key={`${row.key}:${row.text}`}
+                label={row.label}
+                text={row.text}
+                tone={row.tone}
+              />
+            ))}
           </div>
 
           {alone ? (
@@ -230,21 +200,21 @@ export function SlipFront({
 
           <div className={styles.sign}>
             <div className={styles.sigLine}>
-              <em>{result ? signatureOf(artifact) : ''}</em>
+              <em key={signature}>{signature}</em>
               <div className={styles.label}>Released by</div>
             </div>
           </div>
 
-          {result ? <Stamp artifact={artifact} /> : null}
+          {result ? <Stamp decision={view.finished!.decision} /> : null}
         </div>
       </div>
 
       <div className={`${styles.stub} ${torn ? styles.torn : ''}`}>
         <div className={styles.label}>Release stub</div>
         <div className={styles.figure}>{wholeMoney(supplier.paymentUsd)}</div>
-        {result ? (
+        {record ? (
           <RecordSeal
-            hash={artifact.evidenceHash}
+            hash={record.evidenceHash}
             className={styles.seal}
             title="Record seal drawn from this slip's hash"
           />
@@ -254,10 +224,10 @@ export function SlipFront({
           </svg>
         )}
         <div className={`${styles.status} ${torn ? styles.statusCleared : ''}`}>
-          {result ? stubStatusOf(artifact) : failed ? 'Not released' : checking ? 'Checking' : 'Unchecked'}
+          {stubStatus(phase, view)}
         </div>
         <p className={styles.note}>
-          {result
+          {record
             ? 'Seal drawn from this record’s hash.'
             : failed
               ? 'No record was produced.'
@@ -270,35 +240,35 @@ export function SlipFront({
   );
 }
 
-export function SlipBack({
-  artifact,
+export function AgentSlipBack({
+  view,
   copied,
   onCopyHash,
   onCopyJson,
   onDownload,
 }: {
-  artifact: RunnerArtifact;
+  view: AgentView;
   copied: 'hash' | 'json' | null;
   onCopyHash: () => void;
   onCopyJson: () => void;
   onDownload: () => void;
 }) {
-  const hash = artifact.evidenceHash;
-  const attestation = attestationLine(artifact);
-  const reasons = reasonsOf(artifact);
-  const priced = isFullyPriced(artifact);
-  const modelCost = priced ? money(artifact.costAccounting.modelCostUsd) : 'Incomplete';
-  const totalLabel = priced ? 'Measured total' : 'Known subtotal';
+  const record = view.record;
+  if (!record) return null;
+  const attestation = attestationLine(record);
+  const fullyPriced = record.costAccounting.coverage === 'all_priced';
+  const modelCost = fullyPriced ? money(record.costAccounting.modelCostUsd) : 'Incomplete';
+  const totalLabel = fullyPriced ? 'Measured total' : 'Known subtotal';
 
   return (
     <div className={`${styles.face} ${styles.back}`}>
       <div className={styles.backTitle}>
         <span>How we decided</span>
-        <span className={styles.label}>Back of slip · {serialOf(artifact).replace('No. ', 'No. ')}</span>
+        <span className={styles.label}>Back of slip · {serialOf(record)}</span>
       </div>
 
       <ol className={styles.backList}>
-        {backRows(artifact).map((row, i) => (
+        {backRows(view).map((row, i) => (
           <li key={i}>
             <b>{String(i + 1).padStart(2, '0')}</b>
             <span>{row.text}</span>
@@ -307,11 +277,11 @@ export function SlipBack({
         ))}
       </ol>
 
-      {reasons.length > 0 ? (
-        <div className={styles.chips} aria-label="Recorded reasons">
-          {reasons.map((reason) => (
-            <span key={reason} className={styles.chip}>
-              {humanReason(reason)}
+      {view.finished && view.finished.reasons.length > 0 ? (
+        <div className={styles.chips} aria-label="Agent reasons">
+          {view.finished.reasons.map((reason, i) => (
+            <span key={i} className={styles.chip}>
+              {reason.text}
             </span>
           ))}
         </div>
@@ -320,7 +290,7 @@ export function SlipBack({
       <div className={styles.costGrid}>
         <div className={styles.costCell}>
           <div className={styles.costLabel}>Evidence spend</div>
-          <div className={styles.costValue}>{money(artifact.costAccounting.specialistSpendUsd)}</div>
+          <div className={styles.costValue}>{money(record.costAccounting.specialistSpendUsd)}</div>
         </div>
         <div className={styles.costCell}>
           <div className={styles.costLabel}>Model meter</div>
@@ -328,9 +298,9 @@ export function SlipBack({
         </div>
         <div className={styles.costCell}>
           <div className={styles.costLabel}>{totalLabel}</div>
-          <div className={styles.costValue}>{money(artifact.costAccounting.totalMeasuredUsd)}</div>
+          <div className={styles.costValue}>{money(record.costAccounting.totalMeasuredUsd)}</div>
         </div>
-        {!priced ? (
+        {!fullyPriced ? (
           <p className={styles.partial}>
             Some model costs are unknown. The subtotal includes only recorded charges.
           </p>
@@ -338,10 +308,10 @@ export function SlipBack({
       </div>
 
       <div className={styles.proof}>
-        <RecordSeal hash={hash} className={styles.seal} title="Record seal" />
+        <RecordSeal hash={record.evidenceHash} className={styles.seal} title="Record seal" />
         <div>
           <div className={styles.label}>This seal is drawn from the record’s hash</div>
-          <div className={styles.hash}>{hash}</div>
+          <div className={styles.hash}>{record.evidenceHash}</div>
           {attestation ? <p className={styles.note}>{attestation}</p> : null}
           <div className={styles.actionsRow}>
             <button type="button" className={styles.paperButton} onClick={onCopyHash}>
@@ -361,33 +331,18 @@ export function SlipBack({
         What this does not prove
       </div>
       <ul className={styles.boundaries}>
-        {artifact.boundaries.map((boundary, i) => (
+        {record.boundaries.map((boundary, i) => (
           <li key={i}>{boundary}</li>
         ))}
-        {artifact.attestation ? <li>Signer trust level: {artifact.attestation.trustLevel}</li> : null}
+        {record.attestation ? (
+          <li>Signer trust level: {record.attestation.trustLevel}</li>
+        ) : null}
       </ul>
 
       <details className={styles.details}>
-        <summary>Compare rationales</summary>
-        <div className={styles.detailsBody}>
-          <p>
-            <strong>Model alone:</strong>{' '}
-            {artifact.comparison.modelAlone.rationale ??
-              artifact.comparison.modelAlone.error ??
-              'No usable answer recorded.'}
-          </p>
-          <p style={{ marginTop: 8 }}>
-            <strong>With evidence:</strong>{' '}
-            {artifact.comparison.governed.rationale ??
-              artifact.comparison.governed.error ??
-              'No rationale recorded.'}
-          </p>
-        </div>
-      </details>
-      <details className={styles.details}>
         <summary>Inspect artifact JSON</summary>
         <div className={styles.detailsBody}>
-          <JsonTreeViewer data={artifact} />
+          <JsonTreeViewer data={record} />
         </div>
       </details>
     </div>

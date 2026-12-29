@@ -1,19 +1,16 @@
 import type { Request, Response } from 'express';
-import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import {
   SUPPLIER_DILIGENCE_CASES,
   runSupplierAssuranceWorkflow,
-  type JsonObject,
 } from '@backend/services/telegraph/supplierAssuranceRunner.js';
 import { signCreAttestationArtifact } from '@backend/services/telegraph/evidenceSigner.js';
 import { buildErc8004FeedbackFromAssurance } from '@backend/services/telegraph/erc8004AssuranceBridge.js';
-import { SUPPLIER_ASSURANCE_JUDGE_TOKEN_HEADER } from '@backend/middleware/supplierAssuranceJudgeToken.js';
-
-function selfBaseUrl(): string {
-  const configured = process.env.COGNIVERN_SELF_BASE_URL?.replace(/\/$/, '');
-  if (configured) return configured;
-  return `http://127.0.0.1:${process.env.PORT ?? 3001}`;
-}
+import {
+  createCompliantCall,
+  resolveRunnerAccess,
+  selfBaseUrl,
+} from './supplierAssuranceAccess.js';
 
 function publicBaseUrl(req: Request): string {
   const configured = process.env.COGNIVERN_PUBLIC_API_BASE_URL?.replace(/\/$/, '');
@@ -26,41 +23,6 @@ function publicBaseUrl(req: Request): string {
       ? forwardedProto.split(',')[0].trim()
       : req.protocol || 'https';
   return `${proto}://${host}`;
-}
-
-function forwardedAuthHeaders(req: Request): Record<string, string> {
-  const apiKey = req.headers['x-api-key'];
-  if (typeof apiKey === 'string' && apiKey.trim()) {
-    return { 'x-api-key': apiKey.trim() };
-  }
-  const authorization = req.headers.authorization;
-  if (typeof authorization === 'string' && authorization.trim()) {
-    return { authorization };
-  }
-  return {};
-}
-
-function suppliedJudgeToken(req: Request): string | null {
-  const token = req.headers[SUPPLIER_ASSURANCE_JUDGE_TOKEN_HEADER];
-  return typeof token === 'string' && token.trim() ? token.trim() : null;
-}
-
-function secretMatches(supplied: string, expected: string): boolean {
-  const suppliedBuffer = Buffer.from(supplied);
-  const expectedBuffer = Buffer.from(expected);
-  return (
-    suppliedBuffer.length === expectedBuffer.length &&
-    timingSafeEqual(suppliedBuffer, expectedBuffer)
-  );
-}
-
-async function readJsonResponse(response: globalThis.Response): Promise<unknown> {
-  const text = await response.text();
-  try {
-    return text === '' ? {} : JSON.parse(text);
-  } catch {
-    return { rawText: text.slice(0, 500) };
-  }
 }
 
 /**
@@ -94,53 +56,8 @@ export class SupplierAssuranceRunController {
   async run(req: Request, res: Response): Promise<void> {
     res.setHeader('cache-control', 'no-store');
     try {
-      const judgeToken = suppliedJudgeToken(req);
-      const configuredJudgeToken = process.env.SUPPLIER_ASSURANCE_JUDGE_TOKEN?.trim();
-      const usesJudgeToken = Boolean(
-        judgeToken && configuredJudgeToken && secretMatches(judgeToken, configuredJudgeToken),
-      );
-      if (judgeToken && !usesJudgeToken) {
-        res
-          .status(401)
-          .json({ success: false, error: 'Invalid supplier-assurance judge access token' });
-        return;
-      }
-
-      let authHeaders: Record<string, string>;
-      if (usesJudgeToken) {
-        const serviceApiKey =
-          process.env.SUPPLIER_ASSURANCE_SERVICE_API_KEY?.trim() ||
-          process.env.COGNIVERN_SERVICE_API_KEY?.trim();
-        if (!serviceApiKey) {
-          res.status(503).json({
-            success: false,
-            error: 'Supplier-assurance judge access is not fully configured on this deployment',
-          });
-          return;
-        }
-        authHeaders = { 'x-api-key': serviceApiKey };
-      } else {
-        if (!req.workspaceId) {
-          res.status(401).json({ success: false, error: 'Workspace authentication required' });
-          return;
-        }
-        // Enforce the spend scope locally as well as in keyScopes: this endpoint
-        // is a convenience orchestrator over compliant-call, so a read-only key
-        // must not gain purchase authority merely because the runner is new.
-        if (req.apiKeyRecord && !req.apiKeyRecord.scopes.includes('spend:execute')) {
-          res.status(403).json({
-            success: false,
-            error: 'Insufficient scope: this key requires "spend:execute"',
-            required: 'spend:execute',
-          });
-          return;
-        }
-        authHeaders = forwardedAuthHeaders(req);
-        if (Object.keys(authHeaders).length === 0) {
-          res.status(401).json({ success: false, error: 'Workspace credential required' });
-          return;
-        }
-      }
+      const authHeaders = resolveRunnerAccess(req, res);
+      if (!authHeaders) return;
 
       const caseId = typeof req.body?.caseId === 'string' ? req.body.caseId.trim() : '';
       const modelLabel =
@@ -156,29 +73,7 @@ export class SupplierAssuranceRunController {
         return;
       }
 
-      const baseUrl = selfBaseUrl();
-      const runNonce = randomUUID();
-      const compliantCall = async (body: JsonObject, step: number): Promise<unknown> => {
-        const response = await fetch(`${baseUrl}/api/telegraph/compliant-call`, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            'idempotency-key': `supplier-assurance-${runNonce}-step-${step}`,
-            ...authHeaders,
-          },
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(45_000),
-        });
-        const parsed = await readJsonResponse(response);
-        if (!response.ok) {
-          const upstreamError =
-            typeof parsed === 'object' && parsed !== null && 'error' in parsed
-              ? String((parsed as { error?: unknown }).error).slice(0, 300)
-              : `HTTP ${response.status}`;
-          throw new Error(`evidence purchase ${step} failed: ${upstreamError}`);
-        }
-        return parsed;
-      };
+      const compliantCall = createCompliantCall(authHeaders, `supplier-assurance-${randomUUID()}`);
 
       const workflow = await runSupplierAssuranceWorkflow({
         caseId,

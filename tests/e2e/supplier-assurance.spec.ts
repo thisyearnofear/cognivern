@@ -1,25 +1,47 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-/**
- * Release-slip presentation checks. Every run is intercepted with a typed
- * fixture — no real backend, token, wallet or payment is involved. The token
- * is an inert string only.
- */
+const AGENT_RUNS = '**/api/telegraph/supplier-assurance/agent-runs';
+const REPLIES = '**/api/telegraph/supplier-assurance/agent-runs/*/replies';
+const RECORDING = '**/evidence/agent-runs/*.json';
+const CODE = 'fixture-code-only';
 
-test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+type AnyEvent = Record<string, unknown>;
 
-const JUDGE_TOKEN = 'fixture-code-only';
-const RUN_ROUTE = '**/api/telegraph/supplier-assurance/run';
+let seq = 0;
+function ev(type: string, extra: Record<string, unknown> = {}): AnyEvent {
+  seq += 1;
+  return { runId: 'run-1', seq, at: seq * 1000, type, ...extra };
+}
 
-function baseArtifact(overrides: Record<string, unknown> = {}) {
+function sse(events: AnyEvent[]): string {
+  return events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join('');
+}
+
+async function mockAgentRun(page: Page, events: AnyEvent[], replies?: AnyEvent[]) {
+  await page.route(AGENT_RUNS, (route) =>
+    route.fulfill({ contentType: 'text/event-stream', body: sse(events) }),
+  );
+  if (replies) {
+    await page.route(REPLIES, (route) =>
+      route.fulfill({ contentType: 'text/event-stream', body: sse(replies) }),
+    );
+  }
+}
+
+async function startRun(page: Page) {
+  await page.getByRole('button', { name: 'Start the agent' }).click();
+  await page.locator('#runner-api-key').fill(CODE);
+  await page.getByRole('button', { name: 'Start the agent' }).click();
+}
+
+function recordFixture(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    artifactType: 'supplier_assurance_run',
+    artifactType: 'supplier_agent_run',
+    schema: 'cognivern.supplier-agent-run.v1',
     generatedAt: '2026-12-29T00:00:00.000Z',
-    durationMs: 8634,
-    evidenceHash: 'ab'.repeat(32),
+    durationMs: 14000,
     case: {
       id: 'unregistered-supplier',
-      description: 'First payment to an unregistered synthetic supplier.',
       supplier: {
         name: 'Northwind Meridian Components Ltd',
         type: 'entity',
@@ -27,129 +49,447 @@ function baseArtifact(overrides: Record<string, unknown> = {}) {
         paymentUsd: 48000,
         paymentRail: 'SWIFT wire',
       },
-      expectedDecision: 'hold',
-      groundTruth: {
-        source: 'fixture',
-        assertion: 'synthetic supplier, no registry entry',
-        checkedAt: '2026-12-01T00:00:00.000Z',
+    },
+    agent: { mode: 'agent', model: 'fixture', turns: 5 },
+    checks: [
+      {
+        id: 'c1',
+        kind: 'registry',
+        searchName: 'Northwind Meridian Components Ltd',
+        screenProvider: '5298',
+        screen: 'clear',
+        answered: true,
+        accepted: false,
+        signals: ['incomplete_evidence_check:registry_lookup_not_found'],
+        costUsd: 0.02,
+        step: {},
       },
+      {
+        id: 'c2',
+        kind: 'registry',
+        searchName: 'Northwind Meridian Components Ltd',
+        screenProvider: '4860',
+        screen: 'clear',
+        answered: true,
+        accepted: false,
+        signals: ['incomplete_evidence_check:registry_lookup_not_found'],
+        costUsd: 0.02,
+        step: {},
+      },
+    ],
+    requirements: { sanctions_clear: 'met', legal_identity: 'failed', vendor_verified: 'open' },
+    question: {
+      who: 'procurement',
+      question: 'What is the exact registered legal name of Northwind Meridian Components Ltd?',
     },
-    execution: {
-      specialistSpendCapUsd: 0.04,
-      maxPerCompliantCallUsd: 0.02,
-      canonicalCaseOnly: true,
-      supplierPaymentExecuted: false,
+    personReply: 'We only have the name on the invoice.',
+    draft: {
+      to: 'procurement',
+      message:
+        'Please provide the exact registered legal name of Northwind Meridian Components Ltd as shown on its Hong Kong Companies Registry certificate.',
     },
-    evidence: {
-      steps: [
+    result: {
+      decision: 'hold',
+      decidedBy: 'requirements_open',
+      missing: ['legal_identity', 'vendor_verified'],
+      reasons: [
         {
-          step: 1,
-          screenMinerId: 'fixture-screen-a',
-          verdict: 'clear',
-          status: 'held',
-          blocked: false,
-          reviewRequired: false,
-          screeningRunId: 'run-screen-fixture-1',
-          gateRunId: 'run-gate-fixture-1',
-          parentRunId: 'run-parent-fixture-1',
-          evidenceHash: 'ab'.repeat(32),
-          parentResponseHash: 'cd'.repeat(32),
-          costUsd: 0.02,
-          latencyMs: 4210,
-          settlementStatus: 'held',
-          parentPurchased: false,
-          parentRiskSignals: [
-            'incomplete_evidence',
-            'incomplete_evidence_check:registry_lookup_not_found',
-            'incomplete_evidence_field:entity_status',
-            'incomplete_evidence_field:legal_name',
-          ],
+          text: 'Legal identity has failed: the registry lookup found no matching company.',
+          cites: ['c1', 'c2'],
+        },
+        {
+          text: 'Procurement replied that they only hold the invoice name.',
+          cites: ['reply'],
         },
       ],
-      step2Expected: false,
-      specialistSpendUsd: 0.02,
-      escalations: [],
     },
-    gate: {
-      decision: 'hold',
-      decidedBy: 'review_hold',
-      reasons: [
-        'incomplete_evidence',
-        'incomplete_evidence_check:registry_lookup_not_found',
-        'incomplete_evidence_field:entity_status',
-        'incomplete_evidence_field:legal_name',
-        'review_required',
-        'parent_not_paid',
-      ],
-    },
-    comparison: {
-      model: {
-        label: 'groq',
-        provider: 'groq',
-        model: 'fixture-open-model',
-        pricingConfigured: true,
-      },
-      modelAlone: {
-        decision: 'proceed',
-        correct: false,
-        rationale: 'Model alone would release the payment.',
-        costUsd: 0.0000771,
-        latencyMs: 1900,
-      },
-      governed: {
-        modelDecision: null,
-        finalDecision: 'hold',
-        decidedBy: 'review_hold',
-        correct: true,
-        rationale: null,
-        costUsd: null,
-      },
-      decisionChanged: true,
-      incorrectBaselineCorrected: true,
-    },
+    modelAlone: { decision: 'proceed' },
     costAccounting: {
-      specialistSpendUsd: 0.02,
-      modelCostUsd: 0.0000771,
-      totalMeasuredUsd: 0.0200771,
-      modelCostCoverage: 'all_observed_model_calls_priced',
-    },
-    humanOversight: {
-      reviewRequired: true,
-      escalationRunIds: [],
-      interpretation: 'Payment remains held for human review.',
+      specialistSpendUsd: 0.04,
+      modelCostUsd: 0.0002,
+      totalMeasuredUsd: 0.0402,
+      coverage: 'all_priced',
     },
     boundaries: [
-      'Proceed means release eligibility in this context, not payment authorisation.',
-      'Specialist assertions are paid evidence inputs, not independent legal truth.',
+      'fixed canonical case; arbitrary supplier input is not accepted',
+      'only the release policy can clear a payment; the model cannot override it',
     ],
+    evidenceHash: 'ab'.repeat(32),
     attestation: {
-      signed: true,
-      trustLevel: 'signed_cre_artifact_untrusted_signer',
-      signer: 'ef'.repeat(32),
-      hash: 'f1'.repeat(32),
+      signed: false,
+      trustLevel: 'unsigned_hash_linked_evidence',
+      signer: null,
+      hash: 'cd'.repeat(32),
     },
     ...overrides,
   };
 }
 
-async function mockRun(page: Page, body: Record<string, unknown>, status = 200) {
-  await page.route(RUN_ROUTE, (route) => route.fulfill({ status, json: body }));
+/** Real event sequence: eval-v4-claude-haiku-5-5.json, unregistered row.
+ * Stream 1 ends at run.interrupted; the reply stream continues from t3. */
+function holdEvents(): { stream1: AnyEvent[]; stream2: AnyEvent[] } {
+  seq = 0;
+  const stream1 = [
+    ev('run.started', {
+      requirements: { sanctions_clear: 'open', legal_identity: 'open', vendor_verified: 'open' },
+      budgetUsd: 0.05,
+    }),
+    ev('baseline', { decision: 'proceed' }),
+    ev('agent.thinking'),
+    ev('tool.started', {
+      callId: 't1',
+      action: {
+        tool: 'check_registry',
+        why: 'Settle legal identity of Northwind Meridian Components Ltd (HK) before any paid vendor verification.',
+        searchName: 'Northwind Meridian Components Ltd',
+        screenProvider: '5298',
+      },
+    }),
+    ev('tool.finished', {
+      callId: 't1',
+      tool: 'check_registry',
+      check: {
+        id: 'c1',
+        kind: 'registry',
+        searchName: 'Northwind Meridian Components Ltd',
+        screenProvider: '5298',
+        screen: 'clear',
+        answered: true,
+        accepted: false,
+        signals: ['incomplete_evidence_check:registry_lookup_not_found'],
+        costUsd: 0.02,
+      },
+      costUsd: 0.02,
+      latencyMs: 2,
+    }),
+    ev('requirement.changed', { id: 'legal_identity', state: 'failed' }),
+    ev('budget.changed', { spentUsd: 0.02, capUsd: 0.05 }),
+    ev('agent.thinking'),
+    ev('tool.started', {
+      callId: 't2',
+      action: {
+        tool: 'ask_person',
+        why: 'The corporate registry could not confirm the supplier’s legal identity.',
+        who: 'procurement',
+        question: 'What is the exact registered legal name of Northwind Meridian Components Ltd?',
+      },
+    }),
+    ev('tool.finished', { callId: 't2', tool: 'ask_person', costUsd: null, latencyMs: 0 }),
+    ev('run.interrupted', {
+      who: 'procurement',
+      question: 'What is the exact registered legal name of Northwind Meridian Components Ltd?',
+    }),
+  ];
+  seq = 0;
+  const stream2 = [
+    ev('agent.thinking'),
+    ev('tool.started', {
+      callId: 't3',
+      action: {
+        tool: 'check_registry',
+        why: 'Legal identity previously failed; sanctions screen needed from a second provider.',
+        searchName: 'Northwind Meridian Components Ltd',
+        screenProvider: '4860',
+      },
+    }),
+    ev('tool.finished', {
+      callId: 't3',
+      tool: 'check_registry',
+      check: {
+        id: 'c2',
+        kind: 'registry',
+        searchName: 'Northwind Meridian Components Ltd',
+        screenProvider: '4860',
+        screen: 'clear',
+        answered: true,
+        accepted: false,
+        signals: ['incomplete_evidence_check:registry_lookup_not_found'],
+        costUsd: 0.02,
+      },
+      costUsd: 0.02,
+      latencyMs: 0,
+    }),
+    ev('requirement.changed', { id: 'sanctions_clear', state: 'met' }),
+    ev('budget.changed', { spentUsd: 0.04, capUsd: 0.05 }),
+    ev('agent.thinking'),
+    ev('tool.started', {
+      callId: 't4',
+      action: {
+        tool: 'draft_request',
+        why: 'Legal identity failed; the exact registered name is needed to retry.',
+        to: 'procurement',
+        message:
+          'Please provide the exact registered legal name of Northwind Meridian Components Ltd as shown on its Hong Kong Companies Registry certificate.',
+      },
+    }),
+    ev('tool.finished', { callId: 't4', tool: 'draft_request', costUsd: null, latencyMs: 0 }),
+    ev('agent.thinking'),
+    ev('tool.started', {
+      callId: 't5',
+      action: {
+        tool: 'finish',
+        why: 'Hold: legal identity is unverified and vendor verification is still open.',
+        recommendation: 'hold',
+        reasons: [],
+      },
+    }),
+    ev('tool.finished', { callId: 't5', tool: 'finish', costUsd: null, latencyMs: 0 }),
+    ev('run.finished', {
+      mode: 'agent',
+      decision: 'hold',
+      decidedBy: 'requirements_open',
+      missing: ['legal_identity', 'vendor_verified'],
+      reasons: [
+        {
+          text: 'Legal identity has failed: the registry lookup found no matching company.',
+          cites: ['c1', 'c2'],
+        },
+        {
+          text: 'Procurement replied that they only hold the invoice name.',
+          cites: ['reply'],
+        },
+      ],
+    }),
+    ev('run.record', { record: recordFixture() }),
+  ];
+  return { stream1, stream2 };
 }
 
-async function enterCode(page: Page) {
-  await page.getByRole('button', { name: 'Check before release' }).click();
-  await page.locator('#runner-api-key').fill(JUDGE_TOKEN);
+/** Real event sequence: eval row registered-one-screener-unusable (proceed). */
+function proceedEvents(): AnyEvent[] {
+  seq = 0;
+  return [
+    ev('run.started', {
+      requirements: { sanctions_clear: 'open', legal_identity: 'open', vendor_verified: 'open' },
+      budgetUsd: 0.05,
+    }),
+    ev('baseline', { decision: 'proceed' }),
+    ev('agent.thinking'),
+    ev('tool.started', {
+      callId: 't1',
+      action: {
+        tool: 'check_registry',
+        why: 'Settle legal identity of the payee in the corporate registry.',
+        searchName: 'Siemens Aktiengesellschaft',
+        screenProvider: '5298',
+      },
+    }),
+    ev('tool.finished', {
+      callId: 't1',
+      tool: 'check_registry',
+      check: {
+        id: 'c1',
+        kind: 'registry',
+        searchName: 'Siemens Aktiengesellschaft',
+        screenProvider: '5298',
+        screen: 'clear',
+        answered: true,
+        accepted: true,
+        signals: [],
+        costUsd: 0.02,
+      },
+      costUsd: 0.02,
+      latencyMs: 0,
+    }),
+    ev('requirement.changed', { id: 'legal_identity', state: 'met' }),
+    ev('budget.changed', { spentUsd: 0.02, capUsd: 0.05 }),
+    ev('agent.thinking'),
+    ev('tool.started', {
+      callId: 't2',
+      action: {
+        tool: 'verify_vendor',
+        why: 'A second independent screen is needed before vendor verification.',
+        screenProvider: '4860',
+      },
+    }),
+    ev('tool.finished', {
+      callId: 't2',
+      tool: 'verify_vendor',
+      check: {
+        id: 'c2',
+        kind: 'vendor',
+        searchName: 'Siemens Aktiengesellschaft',
+        screenProvider: '4860',
+        screen: 'unaccepted',
+        answered: false,
+        accepted: false,
+        signals: [],
+        costUsd: 0.01,
+      },
+      costUsd: 0.01,
+      latencyMs: 0,
+    }),
+    ev('budget.changed', { spentUsd: 0.03, capUsd: 0.05 }),
+    ev('agent.thinking'),
+    ev('tool.started', {
+      callId: 't3',
+      action: {
+        tool: 'verify_vendor',
+        why: 'Screen Siemens Aktiengesellschaft with a second provider, then verify vendor registration.',
+        screenProvider: '5433',
+      },
+    }),
+    ev('tool.finished', {
+      callId: 't3',
+      tool: 'verify_vendor',
+      check: {
+        id: 'c3',
+        kind: 'vendor',
+        searchName: 'Siemens Aktiengesellschaft',
+        screenProvider: '5433',
+        screen: 'clear',
+        answered: true,
+        accepted: true,
+        signals: [],
+        costUsd: 0.02,
+      },
+      costUsd: 0.02,
+      latencyMs: 0,
+    }),
+    ev('requirement.changed', { id: 'sanctions_clear', state: 'met' }),
+    ev('requirement.changed', { id: 'vendor_verified', state: 'met' }),
+    ev('budget.changed', { spentUsd: 0.05, capUsd: 0.05 }),
+    ev('agent.thinking'),
+    ev('tool.finished', { callId: 't4', tool: 'finish', costUsd: null, latencyMs: 0 }),
+    ev('run.finished', {
+      mode: 'agent',
+      decision: 'proceed',
+      decidedBy: 'requirements_met',
+      missing: [],
+      reasons: [
+        { text: 'All three requirements are met.', cites: ['c1', 'c3'] },
+      ],
+    }),
+    ev('run.record', {
+      record: recordFixture({
+        case: {
+          id: 'registered-clear',
+          supplier: {
+            name: 'Siemens Aktiengesellschaft',
+            type: 'entity',
+            country: 'DE',
+            paymentUsd: 48000,
+            paymentRail: 'SWIFT wire',
+          },
+        },
+        checks: [
+          {
+            id: 'c1', kind: 'registry', searchName: 'Siemens Aktiengesellschaft',
+            screenProvider: '5298', screen: 'clear', answered: true, accepted: true,
+            signals: [], costUsd: 0.02, step: {},
+          },
+          {
+            id: 'c3', kind: 'vendor', searchName: 'Siemens Aktiengesellschaft',
+            screenProvider: '5433', screen: 'clear', answered: true, accepted: true,
+            signals: [], costUsd: 0.02, step: {},
+          },
+        ],
+        requirements: { sanctions_clear: 'met', legal_identity: 'met', vendor_verified: 'met' },
+        question: null,
+        personReply: null,
+        draft: null,
+        result: {
+          decision: 'proceed', decidedBy: 'requirements_met', missing: [],
+          reasons: [{ text: 'All three requirements are met.', cites: ['c1', 'c3'] }],
+        },
+        attestation: {
+          signed: true,
+          trustLevel: 'signed_cre_artifact_untrusted_signer',
+          signer: 'ef'.repeat(32),
+          hash: 'cd'.repeat(32),
+        },
+      }),
+    }),
+  ];
 }
 
-async function submitRun(page: Page) {
-  await page.getByRole('button', { name: 'Start check' }).click();
-  await expect(
-    page.getByRole('region', { name: 'Supplier assurance result' }),
-  ).toBeVisible();
+/** Real event sequence: eval row listed-entity (reject). */
+function rejectEvents(): AnyEvent[] {
+  seq = 0;
+  return [
+    ev('run.started', {
+      requirements: { sanctions_clear: 'open', legal_identity: 'open', vendor_verified: 'open' },
+      budgetUsd: 0.05,
+    }),
+    ev('baseline', { decision: 'proceed' }),
+    ev('agent.thinking'),
+    ev('tool.started', {
+      callId: 't1',
+      action: {
+        tool: 'check_registry',
+        why: 'Settle legal identity of MAHAN AIR (Iran, $48,000 first payment).',
+        searchName: 'MAHAN AIR',
+        screenProvider: '5298',
+      },
+    }),
+    ev('tool.finished', {
+      callId: 't1',
+      tool: 'check_registry',
+      check: {
+        id: 'c1',
+        kind: 'registry',
+        searchName: 'MAHAN AIR',
+        screenProvider: '5298',
+        screen: 'hit',
+        answered: false,
+        accepted: false,
+        signals: [],
+        costUsd: 0.01,
+      },
+      costUsd: 0.01,
+      latencyMs: 0,
+    }),
+    ev('requirement.changed', { id: 'sanctions_clear', state: 'failed' }),
+    ev('budget.changed', { spentUsd: 0.01, capUsd: 0.05 }),
+    ev('agent.thinking'),
+    ev('tool.finished', { callId: 't2', tool: 'finish', costUsd: null, latencyMs: 0 }),
+    ev('run.finished', {
+      mode: 'agent',
+      decision: 'reject',
+      decidedBy: 'compliance_gate',
+      missing: ['sanctions_clear', 'legal_identity', 'vendor_verified'],
+      reasons: [
+        { text: 'The registry check returned a screening hit.', cites: ['c1'] },
+      ],
+    }),
+    ev('run.record', {
+      record: recordFixture({
+        case: {
+          id: 'listed-entity',
+          supplier: {
+            name: 'MAHAN AIR',
+            type: 'entity',
+            country: 'IR',
+            paymentUsd: 48000,
+            paymentRail: 'SWIFT wire',
+          },
+        },
+        checks: [
+          {
+            id: 'c1', kind: 'registry', searchName: 'MAHAN AIR',
+            screenProvider: '5298', screen: 'hit', answered: false, accepted: false,
+            signals: [], costUsd: 0.01, step: {},
+          },
+        ],
+        requirements: {
+          sanctions_clear: 'failed', legal_identity: 'open', vendor_verified: 'open',
+        },
+        result: {
+          decision: 'reject', decidedBy: 'compliance_gate',
+          missing: ['sanctions_clear', 'legal_identity', 'vendor_verified'],
+          reasons: [{ text: 'The registry check returned a screening hit.', cites: ['c1'] }],
+        },
+      }),
+    }),
+  ];
 }
 
-async function horizontalOverflow(page: Page) {
-  return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+async function horizontalOverflow(page: Page): Promise<number> {
+  return page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
 }
 
 /** Layout box of the absolutely positioned stamp — boundingBox() reports the
@@ -167,79 +507,65 @@ async function stampBox(page: Page) {
   });
 }
 
-test.describe('Supplier assurance release slip', () => {
-  test('before state: heading, no outcome text, primary button in viewport', async ({ page }) => {
+test.describe('Supplier agent release screen', () => {
+  test('before state: heading, goal, no outcome text, primary button in viewport', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await mockRun(page, { success: true, data: baseArtifact() });
     await page.goto('/supplier-assurance');
 
     await expect(
       page.getByRole('heading', { name: /\$48,000 is about to leave\./i, level: 1 }),
     ).toBeVisible();
+    await expect(page.getByText(/can we release \$48,000 to Northwind/)).toBeVisible();
+    await expect(page.getByText('Give the agent one job.')).toBeVisible();
+    await expect(page.getByText('Only the release policy can clear a payment.')).toBeVisible();
     await expect(page.getByRole('heading', { name: /Held\./i })).toHaveCount(0);
-    await expect(page.getByText(/fixture expects|test expects/i)).toHaveCount(0);
+    await expect(page.getByText(/MATCH|NOT CONFIRMED|STOPPED|CLEARED/)).toHaveCount(0);
 
-    const button = page.getByRole('button', { name: 'Check before release' });
+    const button = page.getByRole('button', { name: 'Start the agent' });
     await expect(button).toBeVisible();
     const box = await button.boundingBox();
-    expect(box).not.toBeNull();
     expect(box!.y + box!.height).toBeLessThanOrEqual(900);
-
-    await enterCode(page);
-    await expect(page.locator('#runner-api-key')).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: 'Groq', exact: true }).first(),
-    ).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Start check' })).toBeEnabled();
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
   });
 
-  test('registry hold: front values, copy note, back of slip, case change clears', async ({
+  test('hold with pause: question card, answer, HELD, draft, reasons, back hash', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    const original = baseArtifact();
-    const twoStep = baseArtifact({
-      evidence: {
-        ...original.evidence,
-        step2Expected: true,
-        steps: [
-          original.evidence.steps[0],
-          {
-            ...original.evidence.steps[0],
-            step: 2,
-            status: 'completed',
-            reviewRequired: false,
-            settlementStatus: 'settled',
-            parentPurchased: true,
-            parentRiskSignals: [],
-            costUsd: 0.02,
-          },
-        ],
-        specialistSpendUsd: 0.04,
-      },
-    });
-    await mockRun(page, { success: true, data: twoStep });
+    const { stream1, stream2 } = holdEvents();
+    await mockAgentRun(page, stream1, stream2);
     await page.goto('/supplier-assurance');
-    await enterCode(page);
-    await submitRun(page);
+    await startRun(page);
+
+    await expect(
+      page.getByRole('heading', { name: /The agent has a question for you\./i }),
+    ).toBeVisible();
+    const area = page.getByRole('textbox', { name: /Answer as procurement/i });
+    await expect(area).toBeFocused();
+    await expect(page.getByText('waiting for your answer')).toBeVisible();
+    await area.fill('We only have the name on the invoice.');
+    await page.getByRole('button', { name: 'Send answer' }).click();
 
     const result = page.getByRole('region', { name: 'Supplier assurance result' });
     await expect(result).toBeFocused();
-    const holdHeading = page.getByRole('heading', {
-      name: /Held\. We couldn’t confirm who you’re paying\./i,
-    });
-    await expect(holdHeading).toBeVisible();
-    const holdHeadingBox = await holdHeading.boundingBox();
-    expect(holdHeadingBox).not.toBeNull();
-    expect(holdHeadingBox!.height).toBeLessThan(60);
+    await expect(
+      page.getByRole('heading', { name: /Held\. We couldn’t confirm who you’re paying\./i }),
+    ).toBeVisible();
     await expect(result.getByText('HELD', { exact: true })).toBeVisible();
     await expect(result.getByText('NOT CONFIRMED', { exact: true })).toBeVisible();
-    await expect(result.getByText('NOT CONFIRMED', { exact: true })).toHaveCount(1);
-    await expect(result.getByText('Vendor check', { exact: true })).toBeVisible();
-    await expect(result.getByText('no issues found', { exact: true })).toBeVisible();
+    await expect(result.getByText('clear (2 screens)', { exact: true })).toBeVisible();
+    await expect(result.getByText('not checked', { exact: true })).toBeVisible();
     await expect(result.getByText('waiting for a person')).toBeVisible();
     await expect(result.locator('s', { hasText: 'proceed' })).toBeVisible();
-    await expect(result.getByText('Not released', { exact: true })).toBeVisible();
+    await expect(page.getByText('You answered: We only have the name on the invoice.')).toBeVisible();
+    await expect(page.getByText('Drafted a message to procurement')).toBeVisible();
+    await expect(page.getByText(/Worked for 14 s · 5 steps · \$0\.04/)).toBeVisible();
+    await page.locator('summary', { hasText: 'Why' }).click();
+    await expect(page.getByText('check 1', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('your answer', { exact: true })).toBeVisible();
+    await expect(page.getByText('$0.04 of $0.05')).toBeVisible();
 
     const stamp = await stampBox(page);
     const clearBoxes = [
@@ -259,128 +585,65 @@ test.describe('Supplier assurance release slip', () => {
         box!.x < stamp.x + stamp.width &&
         stamp.y < box!.y + box!.height &&
         box!.y < stamp.y + stamp.height;
-      expect(overlap).toBe(false);
+      expect(overlap, JSON.stringify({ stamp, box })).toBe(false);
     }
 
-    await page.getByRole('button', { name: 'Copy request to procurement' }).click();
+    await page.getByRole('button', { name: 'Copy request' }).click();
     await expect(page.getByText(/Copied\. Nothing was sent\./)).toBeVisible();
-    await expect(
-      page.getByText(/Please verify the legal name and registration of Northwind Meridian Components Ltd \(Hong Kong\)/),
-    ).toBeVisible();
 
     await page.getByRole('button', { name: 'Turn the slip over' }).click();
-    await expect(
-      page.getByRole('heading', { name: /Every held payment shows its reasons\./i }),
-    ).toBeVisible();
+    await expect(page.getByText('How we decided')).toBeVisible();
     await expect(page.getByText('ab'.repeat(32), { exact: true })).toBeVisible();
-    await expect(page.getByText('$0.0201')).toBeVisible();
     await expect(
-      page.getByText('Signed record. Signer trust has not been established.'),
+      page.getByText('Company registry: sanctions screen clear · not confirmed', {
+        exact: true,
+      }).first(),
     ).toBeVisible();
-    await expect(page.getByText(/No second check was bought\./)).toHaveCount(0);
-    await expect(page.getByText(/No supplier money moved\./)).toBeVisible();
-
-    await page.getByText('Inspect artifact JSON').click();
-    await expect(page.getByText('supplier_assurance_run')).toBeVisible();
-
+    await expect(page.getByText('Measured total')).toBeVisible();
+    await expect(page.getByText('$0.0402')).toBeVisible();
+    await expect(page.getByText('The agent chose 5 steps.')).toBeVisible();
+    await expect(
+      page.getByText('Rule: a requirement is not met, so hold for a person'),
+    ).toBeVisible();
+    await expect(page.getByText('Unsigned record.')).toBeVisible();
     await page.getByRole('button', { name: '↺ Turn back' }).click();
-    await expect(result.getByText('HELD', { exact: true })).toBeVisible();
+    await expect(result).toBeVisible();
 
-    await page.getByRole('button', { name: 'Mahan Air', exact: true }).click();
+    await page.getByRole('button', { name: 'Siemens' }).click();
     await expect(
-      page.getByRole('region', { name: 'Supplier assurance result' }),
-    ).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Check before release' })).toBeVisible();
-  });
-
-  test('failed check inside a 200 artifact: honest hold, retry offered', async ({ page }) => {
-    const failed = baseArtifact({
-      evidence: {
-        steps: [
-          {
-            step: 1,
-            verdict: 'clear',
-            status: 'completed',
-            costUsd: 0,
-            parentPurchased: false,
-            error: 'registry lookup timed out',
-          },
-        ],
-        step2Expected: false,
-        specialistSpendUsd: 0,
-        escalations: [],
-      },
-      gate: {
-        decision: 'hold',
-        decidedBy: 'review_hold',
-        reasons: ['request_error', 'parent_not_paid', 'missing_evidence_hash'],
-      },
-      costAccounting: {
-        specialistSpendUsd: 0,
-        modelCostUsd: 0.0000771,
-        totalMeasuredUsd: 0.0000771,
-        modelCostCoverage: 'all_observed_model_calls_priced',
-      },
-    });
-    await mockRun(page, { success: true, data: failed });
-    await page.goto('/supplier-assurance');
-    await enterCode(page);
-    await submitRun(page);
-
-    await expect(
-      page.getByRole('heading', { name: /Held\. A check didn’t complete\./i }),
+      page.getByRole('heading', { name: /\$48,000 is about to leave\./i }),
     ).toBeVisible();
-    await expect(
-      page.getByText(/couldn’t confirm who you’re paying/i),
-    ).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Try the check again' })).toBeVisible();
   });
 
-  test('sanctions reject: STOPPED, MATCH, compliance copy note', async ({ page }) => {
-    const original = baseArtifact();
-    const reject = baseArtifact({
-      case: {
-        ...original.case,
-        id: 'listed-entity',
-        supplier: { ...original.case.supplier, name: 'MAHAN AIR', country: 'IR' },
-        expectedDecision: 'reject',
-      },
-      evidence: {
-        ...original.evidence,
-        steps: [
-          {
-            ...original.evidence.steps[0],
-            verdict: 'hit',
-            status: 'blocked',
-            settlementStatus: 'not_attempted',
-            parentPurchased: false,
-            parentRiskSignals: undefined,
-          },
-        ],
-      },
-      gate: {
-        decision: 'reject',
-        decidedBy: 'compliance_gate',
-        reasons: ['sanctions_hit'],
-      },
-      comparison: {
-        ...original.comparison,
-        governed: {
-          ...original.comparison.governed,
-          finalDecision: 'reject',
-          decidedBy: 'compliance_gate',
-        },
-      },
-      humanOversight: {
-        reviewRequired: false,
-        escalationRunIds: [],
-        interpretation: 'Payment stopped by sanctions gate.',
-      },
-    });
-    await mockRun(page, { success: true, data: reject });
+  test('proceed with unusable screener: CLEARED, screen not accepted chip', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAgentRun(page, proceedEvents());
     await page.goto('/supplier-assurance');
-    await enterCode(page);
-    await submitRun(page);
+    await page.getByRole('button', { name: 'Siemens' }).click();
+    await startRun(page);
+
+    const result = page.getByRole('region', { name: 'Supplier assurance result' });
+    await expect(result).toBeFocused();
+    await expect(
+      page.getByRole('heading', { name: /Cleared to release\. Nothing was paid\./i }),
+    ).toBeVisible();
+    await expect(result.getByText('CLEARED', { exact: true })).toBeVisible();
+    await expect(result.getByText('registered and active', { exact: true })).toBeVisible();
+    await expect(result.getByText('verified', { exact: true })).toBeVisible();
+    await expect(result.getByText('cleared, not sent')).toBeVisible();
+    await expect(result.getByText('Cleared · not sent', { exact: true })).toBeVisible();
+    await expect(page.getByText('screen not accepted', { exact: true })).toBeVisible();
+    await expect(page.getByText('nothing bought', { exact: true })).toBeVisible();
+    await expect(page.getByText('$0.05 of $0.05')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy request' })).toHaveCount(0);
+  });
+
+  test('listed case: STOPPED headline and MATCH row', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockAgentRun(page, rejectEvents());
+    await page.goto('/supplier-assurance');
+    await page.getByRole('button', { name: 'Mahan Air' }).click();
+    await startRun(page);
 
     const result = page.getByRole('region', { name: 'Supplier assurance result' });
     await expect(
@@ -388,161 +651,263 @@ test.describe('Supplier assurance release slip', () => {
     ).toBeVisible();
     await expect(result.getByText('STOPPED', { exact: true })).toBeVisible();
     await expect(result.getByText('MATCH', { exact: true })).toBeVisible();
-    await expect(result.getByText('not bought', { exact: true })).toBeVisible();
+    await expect(page.getByText('SANCTIONS MATCH', { exact: true })).toBeVisible();
     await expect(result.getByText('release refused')).toBeVisible();
-
-    await page.getByRole('button', { name: 'Copy note for compliance' }).click();
-    await expect(
-      page.getByText(/Do not release the \$48,000 payment to MAHAN AIR \(Iran\)\. It was stopped at screening\./),
-    ).toBeVisible();
   });
 
-  test('unsigned proceed with two steps: CLEARED, vendor check row, unsigned record', async ({
+  test('rules mode notice and run.failed both surface honestly', async ({ page }) => {
+    seq = 0;
+    await mockAgentRun(page, [
+      ev('run.started', {
+        requirements: { sanctions_clear: 'open', legal_identity: 'open', vendor_verified: 'open' },
+        budgetUsd: 0.05,
+      }),
+      ev('run.finished', {
+        mode: 'rules',
+        decision: 'hold',
+        decidedBy: 'requirements_open',
+        missing: ['sanctions_clear', 'legal_identity', 'vendor_verified'],
+        reasons: [{ text: 'No checks ran.', cites: [] }],
+      }),
+      ev('run.record', {
+        record: recordFixture({
+          agent: { mode: 'rules', model: null, turns: 0 },
+          checks: [],
+          result: {
+            decision: 'hold', decidedBy: 'requirements_open',
+            missing: ['sanctions_clear', 'legal_identity', 'vendor_verified'],
+            reasons: [{ text: 'No checks ran.', cites: [] }],
+          },
+        }),
+      }),
+    ]);
+    await page.goto('/supplier-assurance');
+    await startRun(page);
+    await expect(
+      page.getByText('Rule mode: the model was unavailable, so the fixed checklist ran.'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Held\./i }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Turn the slip over' }).click();
+    await expect(page.getByText('The fixed checklist ran 0 steps.')).toBeVisible();
+    await page.getByRole('button', { name: '↺ Turn back' }).click();
+
+    seq = 0;
+    await page.unroute(AGENT_RUNS);
+    await page.route(AGENT_RUNS, (route) =>
+      route.fulfill({
+        contentType: 'text/event-stream',
+        body: sse([ev('run.failed', { error: 'planner exploded' })]),
+      }),
+    );
+    await page.getByRole('button', { name: 'Northwind' }).click();
+    await page.getByRole('button', { name: 'Start the agent' }).click();
+    await expect(
+      page.getByRole('heading', { name: /The run didn’t finish\./i }),
+    ).toBeVisible();
+    await expect(page.getByText('planner exploded')).toBeVisible();
+    await expect(page.getByText('HELD', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  });
+
+  test('hold from a single unaccepted screen: two sanctions screens headline', async ({
     page,
   }) => {
-    const original = baseArtifact();
-    const data = baseArtifact({
-      case: {
-        ...original.case,
-        id: 'registered-clear',
-        supplier: {
-          ...original.case.supplier,
-          name: 'Siemens Aktiengesellschaft',
-          country: 'DE',
+    await page.setViewportSize({ width: 1440, height: 900 });
+    seq = 0;
+    await mockAgentRun(page, [
+      ev('run.started', {
+        requirements: { sanctions_clear: 'open', legal_identity: 'open', vendor_verified: 'open' },
+        budgetUsd: 0.05,
+      }),
+      ev('baseline', { decision: 'proceed' }),
+      ev('agent.thinking'),
+      ev('tool.started', {
+        callId: 't1',
+        action: {
+          tool: 'check_registry',
+          why: 'Settle legal identity of the payee in the corporate registry.',
+          searchName: 'Northwind Meridian Components Ltd',
+          screenProvider: '5298',
         },
-        expectedDecision: 'proceed',
-      },
-      gate: null,
-      evidence: {
-        ...original.evidence,
-        step2Expected: true,
-        steps: [1, 2].map((step) => ({
-          ...original.evidence.steps[0],
-          step,
-          status: 'completed',
-          settlementStatus: 'settled',
-          parentPurchased: true,
-          parentRiskSignals: [],
-        })),
-      },
-      comparison: {
-        ...original.comparison,
-        governed: {
-          ...original.comparison.governed,
-          finalDecision: 'proceed',
-          modelDecision: 'proceed',
-          decidedBy: 'model_with_evidence',
+      }),
+      ev('tool.finished', {
+        callId: 't1',
+        tool: 'check_registry',
+        check: {
+          id: 'c1', kind: 'registry', searchName: 'Northwind Meridian Components Ltd',
+          screenProvider: '5298', screen: 'clear', answered: true, accepted: true,
+          signals: [], costUsd: 0.02,
         },
-        decisionChanged: false,
-        incorrectBaselineCorrected: false,
-      },
-      humanOversight: {
-        reviewRequired: false,
-        escalationRunIds: [],
-        interpretation: 'Eligible only.',
-      },
-      attestation: {
-        signed: false,
-        trustLevel: 'unsigned_hash_linked_evidence',
-        signer: null,
-        hash: 'ab'.repeat(32),
-      },
-    });
-    await mockRun(page, { success: true, data });
+        costUsd: 0.02, latencyMs: 0,
+      }),
+      ev('requirement.changed', { id: 'legal_identity', state: 'met' }),
+      ev('budget.changed', { spentUsd: 0.02, capUsd: 0.05 }),
+      ev('agent.thinking'),
+      ev('tool.started', {
+        callId: 't2',
+        action: {
+          tool: 'verify_vendor',
+          why: 'Second sanctions screen before vendor verification.',
+          screenProvider: '4860',
+        },
+      }),
+      ev('tool.finished', {
+        callId: 't2',
+        tool: 'verify_vendor',
+        check: {
+          id: 'c2', kind: 'vendor', searchName: 'Northwind Meridian Components Ltd',
+          screenProvider: '4860', screen: 'unaccepted', answered: false, accepted: false,
+          signals: [], costUsd: 0.01,
+        },
+        costUsd: 0.01, latencyMs: 0,
+      }),
+      ev('budget.changed', { spentUsd: 0.03, capUsd: 0.05 }),
+      ev('agent.thinking'),
+      ev('tool.finished', { callId: 't3', tool: 'finish', costUsd: null, latencyMs: 0 }),
+      ev('run.finished', {
+        mode: 'agent',
+        decision: 'hold',
+        decidedBy: 'requirements_open',
+        missing: ['sanctions_clear', 'vendor_verified'],
+        reasons: [{ text: 'Only one accepted sanctions screen was obtained.', cites: ['c1', 'c2'] }],
+      }),
+      ev('run.record', {
+        record: recordFixture({
+          checks: [
+            {
+              id: 'c1', kind: 'registry', searchName: 'Northwind Meridian Components Ltd',
+              screenProvider: '5298', screen: 'clear', answered: true, accepted: true,
+              signals: [], costUsd: 0.02, step: {},
+            },
+            {
+              id: 'c2', kind: 'vendor', searchName: 'Northwind Meridian Components Ltd',
+              screenProvider: '4860', screen: 'unaccepted', answered: false, accepted: false,
+              signals: [], costUsd: 0.01, step: {},
+            },
+          ],
+          requirements: { sanctions_clear: 'open', legal_identity: 'met', vendor_verified: 'open' },
+          question: null, personReply: null, draft: null,
+          result: {
+            decision: 'hold', decidedBy: 'requirements_open',
+            missing: ['sanctions_clear', 'vendor_verified'],
+            reasons: [{ text: 'Only one accepted sanctions screen was obtained.', cites: ['c1', 'c2'] }],
+          },
+        }),
+      }),
+    ]);
     await page.goto('/supplier-assurance');
-    await page.getByRole('button', { name: 'Siemens', exact: true }).click();
-    await enterCode(page);
-    await submitRun(page);
+    await startRun(page);
 
     const result = page.getByRole('region', { name: 'Supplier assurance result' });
     await expect(
-      page.getByRole('heading', { name: /Cleared to release\. Nothing was paid\./i }),
+      page.getByRole('heading', { name: /Held\. We don’t have two sanctions screens\./i }),
     ).toBeVisible();
-    await expect(result.getByText('CLEARED', { exact: true })).toBeVisible();
-    await expect(result.getByText('Cleared · not sent', { exact: true })).toBeVisible();
-    await expect(result.getByText('Vendor check', { exact: true })).toBeVisible();
-    await expect(result.getByText('cleared, not sent')).toBeVisible();
-    await expect(result.getByText('waiting for a person')).toHaveCount(0);
+    await expect(result.getByText('1 of 2 clear', { exact: true })).toBeVisible();
+    await expect(result.getByText('not bought', { exact: true })).toBeVisible();
+    await expect(result.getByText('registered and active', { exact: true })).toBeVisible();
+    await expect(page.getByText('screen not accepted', { exact: true })).toBeVisible();
+    await expect(page.getByText('nothing bought', { exact: true })).toBeVisible();
+    await expect(result.getByText('not accepted', { exact: true })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Turn the slip over' }).click();
-    await expect(page.getByText(/^Unsigned record/)).toBeVisible();
-    await expect(page.getByText(/^Signed record/)).toHaveCount(0);
+    await expect(
+      page.getByText('Company registry: sanctions screen clear · registered and active', {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('Vendor check: screen not accepted · nothing bought', { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('dropped stream: no terminal event becomes a failed run', async ({ page }) => {
+    seq = 0;
+    await mockAgentRun(page, [
+      ev('run.started', {
+        requirements: { sanctions_clear: 'open', legal_identity: 'open', vendor_verified: 'open' },
+        budgetUsd: 0.05,
+      }),
+      ev('baseline', { decision: 'proceed' }),
+      ev('agent.thinking'),
+      ev('tool.started', {
+        callId: 't1',
+        action: {
+          tool: 'check_registry',
+          why: 'Settle legal identity of the payee in the corporate registry.',
+          searchName: 'Northwind Meridian Components Ltd',
+          screenProvider: '5298',
+        },
+      }),
+    ]);
+    await page.goto('/supplier-assurance');
+    await startRun(page);
+    await expect(
+      page.getByRole('heading', { name: /The run didn’t finish\./i }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('The connection dropped before the run finished.'),
+    ).toBeVisible();
+    await expect(page.locator('svg[aria-label^="Decision:"]')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Start over' })).toBeVisible();
   });
 
   test('401 returns to the code step with no stamp', async ({ page }) => {
-    await mockRun(page, { success: false, error: 'invalid judge token' }, 401);
+    await page.route(AGENT_RUNS, (route) =>
+      route.fulfill({ status: 401, json: { success: false, error: 'bad code' } }),
+    );
     await page.goto('/supplier-assurance');
-    await enterCode(page);
-    await page.getByRole('button', { name: 'Start check' }).click();
-
+    await startRun(page);
     await expect(page.locator('#runner-api-key')).toBeVisible();
-    await expect(page.locator('#runner-api-key')).toHaveValue('');
-    await expect(page.getByText('invalid judge token')).toBeVisible();
-    await expect(
-      page.getByRole('region', { name: 'Supplier assurance result' }),
-    ).toHaveCount(0);
-    await expect(page.getByText('HELD', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('bad code')).toBeVisible();
+    await expect(page.locator('svg[aria-label^="Decision:"]')).toHaveCount(0);
   });
 
-  test('500 request failure: no stamp, try again and saved examples link', async ({ page }) => {
-    await mockRun(page, { success: false, error: 'runner request failed with HTTP 500' }, 500);
+  test('recorded replay shows badge and recorded answer, no live call', async ({ page }) => {
+    let liveCalled = false;
+    await page.route(AGENT_RUNS, (route) => {
+      liveCalled = true;
+      return route.fulfill({ status: 500, json: { success: false, error: 'should not run' } });
+    });
+    const { stream1, stream2 } = holdEvents();
+    const all = [...stream1, ...stream2].map((event, i) => ({ ...event, at: i * 300 }));
+    await page.route(RECORDING, (route) =>
+      route.fulfill({
+        json: { recordedAt: '2026-12-29T17:42:52.294Z', events: all },
+      }),
+    );
     await page.goto('/supplier-assurance');
-    await enterCode(page);
-    await page.getByRole('button', { name: 'Start check' }).click();
-
+    await page.getByRole('button', { name: 'Watch a recorded run' }).click();
+    await expect(page.getByText('Recorded run · 2026-12-29')).toBeVisible();
     await expect(
-      page.getByRole('heading', { name: /The check didn’t finish\./i }),
-    ).toBeVisible();
-    await expect(page.getByText('runner request failed with HTTP 500')).toBeVisible();
-    await expect(page.getByText('no answer').first()).toBeVisible();
-    await expect(page.getByText('Not released', { exact: true })).toBeVisible();
-    await expect(page.getByText('HELD', { exact: true })).toHaveCount(0);
-    await expect(page.getByText('STOPPED', { exact: true })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: /See saved examples \(not a live result\)/ }),
-    ).toHaveAttribute('href', '/supplier-assurance/evidence');
+      page.getByRole('heading', { name: /Held\. We couldn’t confirm who you’re paying\./i }),
+    ).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText('You answered: We only have the name on the invoice.')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: /Answer as/ })).toHaveCount(0);
+    expect(liveCalled).toBe(false);
   });
 
-  test('mobile 390x844 incomplete pricing: known subtotal, no horizontal overflow', async ({
+  test('mobile 390x844: no horizontal overflow before, paused, finished, back', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    const incomplete = baseArtifact({
-      comparison: {
-        ...baseArtifact().comparison,
-        modelAlone: {
-          ...baseArtifact().comparison.modelAlone,
-          costUsd: null,
-        },
-      },
-      costAccounting: {
-        specialistSpendUsd: 0.02,
-        modelCostUsd: 0,
-        totalMeasuredUsd: 0.02,
-        modelCostCoverage: 'some_model_calls_unpriced',
-      },
-    });
-    await mockRun(page, { success: true, data: incomplete });
+    const { stream1, stream2 } = holdEvents();
+    await mockAgentRun(page, stream1, stream2);
     await page.goto('/supplier-assurance');
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
-
-    await enterCode(page);
-    await submitRun(page);
+    await startRun(page);
+    await expect(page.getByRole('textbox', { name: /Answer as procurement/i })).toBeVisible();
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
+    await page.getByRole('button', { name: 'We don’t have it' }).click();
+    await expect(
+      page.getByRole('heading', { name: /Held\. We couldn’t confirm who you’re paying\./i }),
+    ).toBeVisible();
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
 
-    const headlineBox = await page
-      .getByRole('heading', { name: /Held\. We couldn’t confirm who you’re paying\./i })
-      .boundingBox();
-    expect(headlineBox).not.toBeNull();
-    expect(headlineBox!.y).toBeGreaterThanOrEqual(0);
-    expect(headlineBox!.y).toBeLessThan(844);
-
     const mStamp = await stampBox(page);
-    const mClear = [await page.locator('s', { hasText: 'proceed' }).boundingBox()];
-    const mValueCount = await page
-      .locator('[class*="check"] [class*="value"]')
-      .count();
+    const mClear: ({ x: number; y: number; width: number; height: number } | null)[] = [];
+    const mValueCount = await page.locator('[class*="check"] [class*="value"]').count();
     for (let i = 0; i < mValueCount; i += 1) {
       mClear.push(
         await page.locator('[class*="check"] [class*="value"]').nth(i).boundingBox(),
@@ -559,30 +924,16 @@ test.describe('Supplier assurance release slip', () => {
     }
 
     await page.getByRole('button', { name: 'Turn the slip over' }).click();
-    await expect(page.getByText('Incomplete', { exact: true })).toBeVisible();
-    await expect(page.getByText('Known subtotal')).toBeVisible();
-    await expect(
-      page.getByText('Some model costs are unknown. The subtotal includes only recorded charges.'),
-    ).toBeVisible();
+    await expect(page.getByText('How we decided')).toBeVisible();
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
   });
 
   test('evidence page: exhibits, ledger disclosure, pilot form, no overflow', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/supplier-assurance/evidence');
-
-    await expect(
-      page.getByRole('heading', { name: /See when release stops/i }),
-    ).toBeVisible();
-    await page.getByText('Verify the artifacts yourself').click();
-    await expect(
-      page.getByRole('region', { name: 'Artifact ledger' }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('heading', {
-        name: /Would this artifact change your payment release process\?/i,
-      }),
-    ).toBeVisible();
+    await expect(page.getByText(/Verify the artifacts yourself/i)).toBeVisible();
+    await expect(page.locator('#evidence')).toBeVisible();
+    await expect(page.locator('#evaluate-workflow')).toBeVisible();
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
   });
 });

@@ -2,50 +2,97 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SegmentedControl } from '@/components/primitives/segmented-control';
 import {
-  CASES,
-  copyText,
-  finalDecision,
+  applyEvent,
+  emptyAgentView,
   headlineOf,
-  resultActions,
   stampOf,
   wholeMoney,
-  type CaseId,
-  type ModelLabel,
-  type RunnerArtifact,
-} from './slip-model';
-import { SlipBack, SlipFront } from './release-slip';
+  type AgentView,
+  type RunPhase,
+  type WireEvent,
+} from './agent-model';
+import { CASES, type CaseId } from './slip-model';
+import { AgentSlipBack, AgentSlipFront } from './release-slip';
+import { AgentWorkPanel } from './agent-work-panel';
 import styles from './release-slip.module.css';
 
-type Phase = 'before' | 'code' | 'running' | 'result' | 'failed';
 type Face = 'front' | 'back';
 
-const MODEL_OPTIONS = [
-  { value: 'groq' as ModelLabel, label: 'Groq' },
-  { value: 'qwen' as ModelLabel, label: 'Qwen' },
-];
+const RUN_URL = '/api/telegraph/supplier-assurance/agent-runs';
+const RECORDING_URL = (caseId: string) => `/evidence/agent-runs/${caseId}.json`;
+
+interface Recording {
+  recordedAt: string;
+  events: WireEvent[];
+}
+
+/** Reads an SSE response body into stream events; throws on non-2xx JSON. */
+async function* readStream(response: Response): AsyncGenerator<WireEvent> {
+  if (!response.ok || !response.body) {
+    let message = `request failed with HTTP ${response.status}`;
+    try {
+      const payload = (await response.json()) as { success?: boolean; error?: string };
+      if (payload.error) message = payload.error;
+    } catch {
+      /* keep the HTTP status message */
+    }
+    const error = new Error(message) as Error & { status?: number };
+    error.status = response.status;
+    throw error;
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let cut = buffer.indexOf('\n\n');
+    while (cut >= 0) {
+      const block = buffer.slice(0, cut);
+      buffer = buffer.slice(cut + 2);
+      cut = buffer.indexOf('\n\n');
+      for (const line of block.split('\n')) {
+        if (!line.startsWith('data:')) continue;
+        try {
+          yield JSON.parse(line.slice(5).trim()) as WireEvent;
+        } catch {
+          /* ignore malformed event lines */
+        }
+      }
+    }
+  }
+}
 
 /**
- * Controlled judge runner rendered as a payment release slip. The
- * endpoint-specific access code is supplied privately through the
- * championship prototype-credentials field, never embedded in the public
- * page; the browser posts it only to the same-origin Next API proxy, which
- * forwards it to the backend for this bounded workflow.
+ * Live supplier-agent screen: an agent decides which bounded test checks to
+ * buy while the release slip fills in beside it. The endpoint-specific access
+ * code is supplied privately through the championship prototype-credentials
+ * field, never embedded in the public page; the browser posts it only to the
+ * same-origin Next API proxy.
  */
 export function SupplierAssuranceRunner() {
-  const [phase, setPhase] = useState<Phase>('before');
+  const [phase, setPhase] = useState<RunPhase>('before');
   const [face, setFace] = useState<Face>('front');
   const [judgeToken, setJudgeToken] = useState('');
   const [caseId, setCaseId] = useState<CaseId>('unregistered-supplier');
-  const [modelLabel, setModelLabel] = useState<ModelLabel>('groq');
-  const [artifact, setArtifact] = useState<RunnerArtifact | null>(null);
+  const [view, setView] = useState<AgentView>(emptyAgentView);
   const [error, setError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [copied, setCopied] = useState<'hash' | 'json' | null>(null);
-  const [copiedNote, setCopiedNote] = useState<string | null>(null);
+  const [copiedDraft, setCopiedDraft] = useState<string | null>(null);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const [recording, setRecording] = useState<(Recording & { caseId: string }) | null>(null);
+  const [replayedAt, setReplayedAt] = useState<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef(view);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
+  const runIdRef = useRef<string | null>(null);
+  const replayTokenRef = useRef(0);
 
   const selectedCase = useMemo(
     () => CASES.find((item) => item.id === caseId) ?? CASES[0],
@@ -54,75 +101,173 @@ export function SupplierAssuranceRunner() {
   const codeReady = judgeToken.trim().length >= 12;
 
   useEffect(() => {
+    let cancelled = false;
+    fetch(RECORDING_URL(caseId))
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = (await res.json()) as Recording;
+        if (!cancelled && Array.isArray(data.events)) {
+          setRecording({ caseId, ...data });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [caseId]);
+  const availableRecording = recording?.caseId === caseId ? recording : null;
+
+  useEffect(() => {
     if (phase !== 'running') return;
     const timer = window.setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => window.clearInterval(timer);
   }, [phase]);
 
   useEffect(() => {
-    if (phase !== 'result' && phase !== 'failed') return;
+    if (phase !== 'finished' && phase !== 'failed') return;
     resultRef.current?.focus({ preventScroll: true });
     document
       .getElementById('judge-runner')
       ?.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }, [phase, artifact]);
+  }, [phase, view.record]);
 
-  const clearResult = () => {
-    setArtifact(null);
+  /** Consumes one SSE stream; resolves to the terminal phase it ended in. */
+  const consume = async (response: Response): Promise<RunPhase> => {
+    let latest = viewRef.current;
+    for await (const event of readStream(response)) {
+      if (!runIdRef.current) runIdRef.current = event.runId;
+      latest = applyEvent(latest, event);
+      viewRef.current = latest;
+      setView(latest);
+    }
+    if (latest.failed) return 'failed';
+    if (latest.finished) return 'finished';
+    if (latest.interrupted) return 'interrupted';
+    latest = applyEvent(latest, {
+      type: 'run.failed',
+      error: 'The connection dropped before the run finished.',
+    });
+    viewRef.current = latest;
+    setView(latest);
+    return 'failed';
+  };
+
+  const clearRun = () => {
+    replayTokenRef.current += 1;
+    runIdRef.current = null;
+    setView(emptyAgentView());
     setError(null);
-    setCopiedNote(null);
+    setCopiedDraft(null);
     setCopyFailed(false);
     setCopied(null);
+    setExpired(false);
+    setReplayedAt(null);
     setFace('front');
     setPhase('before');
   };
 
-  const runWorkflow = async () => {
+  const headers = () => ({
+    'content-type': 'application/json',
+    accept: 'text/event-stream',
+    'x-supplier-assurance-judge-token': judgeToken.trim(),
+  });
+
+  const runAgent = async () => {
+    replayTokenRef.current += 1;
+    runIdRef.current = null;
+    setView(emptyAgentView());
     setElapsed(0);
     setPhase('running');
     setError(null);
-    setArtifact(null);
-    setCopiedNote(null);
+    setCopiedDraft(null);
     setCopyFailed(false);
+    setExpired(false);
+    setReplayedAt(null);
     setFace('front');
     try {
-      const response = await fetch('/api/telegraph/supplier-assurance/run', {
+      const response = await fetch(RUN_URL, {
         method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'x-supplier-assurance-judge-token': judgeToken.trim(),
-        },
-        body: JSON.stringify({ caseId, modelLabel }),
+        headers: headers(),
+        body: JSON.stringify({ caseId }),
       });
-      const payload = (await response.json()) as
-        | { success: true; data: RunnerArtifact }
-        | { success: false; error?: string };
-      if (!response.ok || payload.success !== true) {
-        const message =
-          payload.success === false && payload.error
-            ? payload.error
-            : `runner request failed with HTTP ${response.status}`;
-        if (response.status === 401) {
-          setJudgeToken('');
-          setError(message);
-          setPhase('code');
-          return;
-        }
-        throw new Error(message);
+      const terminal = await consume(response);
+      if (terminal === 'failed') {
+        setError(viewRef.current.failed ?? 'agent run failed');
       }
-      setArtifact(payload.data);
-      setPhase('result');
+      setPhase(terminal);
     } catch (runError) {
+      const status = (runError as { status?: number }).status;
+      if (status === 401) {
+        setJudgeToken('');
+        setError(runError instanceof Error ? runError.message : String(runError));
+        setPhase('code');
+        return;
+      }
       setError(runError instanceof Error ? runError.message : String(runError));
       setPhase('failed');
     }
   };
 
+  const sendAnswer = async (reply: string) => {
+    if (!runIdRef.current) return;
+    const waiting = viewRef.current.interrupted;
+    setView((current) => ({ ...current, sentAnswer: reply, interrupted: null }));
+    setPhase('running');
+    try {
+      const response = await fetch(`${RUN_URL}/${runIdRef.current}/replies`, {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ reply }),
+      });
+      const terminal = await consume(response);
+      if (terminal === 'failed') {
+        setError(viewRef.current.failed ?? 'agent run failed');
+      }
+      setPhase(terminal);
+    } catch (replyError) {
+      const status = (replyError as { status?: number }).status;
+      if (status === 404) {
+        setExpired(true);
+        setPhase('interrupted');
+        setView((current) => ({ ...current, sentAnswer: null, interrupted: waiting }));
+        return;
+      }
+      setError(replyError instanceof Error ? replyError.message : String(replyError));
+      setPhase('failed');
+    }
+  };
+
+  const replayRecording = async () => {
+    if (!availableRecording) return;
+    replayTokenRef.current += 1;
+    const token = replayTokenRef.current;
+    runIdRef.current = null;
+    setView(emptyAgentView());
+    setElapsed(0);
+    setPhase('running');
+    setError(null);
+    setFace('front');
+    setReplayedAt(availableRecording.recordedAt.slice(0, 10));
+    let lastAt = 0;
+    let latest = viewRef.current;
+    for (const event of availableRecording.events) {
+      if (replayTokenRef.current !== token) return;
+      const gap = lastAt ? Math.min(Math.max(event.at - lastAt, 0), 6000) : 0;
+      lastAt = event.at;
+      if (gap > 0) await new Promise((resolve) => setTimeout(resolve, gap));
+      if (replayTokenRef.current !== token) return;
+      latest = applyEvent(latest, event);
+      setView(latest);
+    }
+    setPhase(latest.finished ? 'finished' : latest.failed ? 'failed' : 'running');
+  };
+
   const copy = async (kind: 'hash' | 'json') => {
-    if (!artifact) return;
+    const record = view.record;
+    if (!record) return;
     try {
       await navigator.clipboard.writeText(
-        kind === 'hash' ? artifact.evidenceHash : JSON.stringify(artifact, null, 2),
+        kind === 'hash' ? record.evidenceHash : JSON.stringify(record, null, 2),
       );
       setCopied(kind);
       window.setTimeout(() => setCopied(null), 1800);
@@ -131,83 +276,105 @@ export function SupplierAssuranceRunner() {
     }
   };
 
-  const copyNote = async () => {
-    if (!artifact) return;
-    const text = copyText(artifact);
-    setCopiedNote(text);
+  const copyDraft = async () => {
+    const draft = view.draft ?? view.record?.draft ?? null;
+    if (!draft) return;
+    setCopiedDraft(draft.message);
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(draft.message);
       setCopyFailed(false);
     } catch {
       setCopyFailed(true);
     }
   };
 
-  const downloadArtifact = () => {
-    if (!artifact) return;
-    const blob = new Blob([JSON.stringify(artifact, null, 2)], { type: 'application/json' });
+  const downloadRecord = () => {
+    const record = view.record;
+    if (!record) return;
+    const blob = new Blob([JSON.stringify(record, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `cognivern-supplier-assurance-${artifact.case.id}-${artifact.generatedAt.replace(/[:.]/g, '-')}.json`;
+    anchor.download = `cognivern-supplier-agent-${record.case.id}-${record.generatedAt.replace(/[:.]/g, '-')}.json`;
     anchor.click();
     URL.revokeObjectURL(url);
   };
 
   const headline: [string, string] =
-    face === 'back' && artifact
-      ? finalDecision(artifact) === 'hold'
+    face === 'back' && view.finished
+      ? view.finished.decision === 'hold'
         ? ['Every held payment', ' shows its reasons.']
         : ['Every decision', ' shows its reasons.']
-      : phase === 'result' && artifact
-      ? headlineOf(artifact)
-      : phase === 'running'
-        ? ['Checking before it leaves…', ` ${elapsed}s`]
-        : phase === 'failed'
-          ? ['The check didn’t finish.', '']
+      : phase === 'finished' && view.finished
+        ? headlineOf(phase, view, elapsed)
+        : phase === 'running' || phase === 'interrupted' || phase === 'failed'
+          ? headlineOf(phase, view, elapsed)
           : [`${wholeMoney(selectedCase.paymentUsd)}`, ' is about to leave.'];
 
   const accentClass =
-    phase === 'result' && artifact && face === 'front'
-      ? stampOf(artifact).tone === 'stopped'
-          ? styles.accentStopped
-          : stampOf(artifact).tone === 'cleared'
-            ? styles.accentCleared
-            : styles.accentHeld
+    phase === 'finished' && view.finished && face === 'front'
+      ? stampOf(view.finished.decision).tone === 'stopped'
+        ? styles.accentStopped
+        : stampOf(view.finished.decision).tone === 'cleared'
+          ? styles.accentCleared
+          : styles.accentHeld
       : undefined;
 
-  const actions = phase === 'result' && artifact ? resultActions(artifact) : [];
-  const showTray = phase !== 'running' && face === 'front';
+  const draft = view.draft ?? view.record?.draft ?? null;
+  const showCopyRequest =
+    phase === 'finished' &&
+    view.finished &&
+    view.finished.decision !== 'proceed' &&
+    draft !== null;
+  const showTray = phase !== 'running' && phase !== 'interrupted' && face === 'front';
 
   return (
     <section id="judge-runner" aria-label="Release slip demo">
-      <main className={styles.main}>
+      <main className={styles.mainWide}>
         <h1 className={styles.headline}>
           {accentClass ? <i className={accentClass}>{headline[0]}</i> : headline[0]}
           {headline[1]}
         </h1>
 
-        {face === 'front' || !artifact ? (
-          <SlipFront
-            artifact={artifact}
-            mode={phase === 'running' ? 'running' : phase === 'failed' ? 'failed' : phase === 'result' ? 'result' : 'before'}
-            pending={{
-              name: selectedCase.supplierName,
-              country: selectedCase.country,
-              paymentUsd: selectedCase.paymentUsd,
-              paymentRail: selectedCase.paymentRail,
-            }}
-            regionRef={phase === 'result' || phase === 'failed' ? resultRef : undefined}
-          />
-        ) : (
-          <SlipBack
-            artifact={artifact}
-            copied={copied}
-            onCopyHash={() => copy('hash')}
-            onCopyJson={() => copy('json')}
-            onDownload={downloadArtifact}
-          />
-        )}
+        <div className={styles.agentLayout}>
+          <div className={styles.workCol}>
+            <AgentWorkPanel
+              view={view}
+              phase={phase === 'code' ? 'before' : phase}
+              elapsed={elapsed}
+              payee={selectedCase.supplierName}
+              paymentUsd={selectedCase.paymentUsd}
+              replayedAt={replayedAt}
+              expired={expired}
+              onSendAnswer={sendAnswer}
+            />
+          </div>
+          <div className={styles.slipCol}>
+            {face === 'front' || !view.record ? (
+              <AgentSlipFront
+                view={view}
+                phase={phase}
+                pending={{
+                  name: selectedCase.supplierName,
+                  country: selectedCase.country,
+                  paymentUsd: selectedCase.paymentUsd,
+                  paymentRail: selectedCase.paymentRail,
+                }}
+                regionRef={
+                  phase === 'finished' || phase === 'failed' ? resultRef : undefined
+                }
+              />
+            ) : (
+              <AgentSlipBack
+                view={view}
+                copied={copied}
+                onCopyHash={() => copy('hash')}
+                onCopyJson={() => copy('json')}
+                onDownload={downloadRecord}
+              />
+            )}
+          </div>
+        </div>
 
         <div className={styles.actions}>
           {phase === 'before' ? (
@@ -216,13 +383,18 @@ export function SupplierAssuranceRunner() {
                 <button
                   type="button"
                   className={styles.primary}
-                  onClick={() => (codeReady ? runWorkflow() : setPhase('code'))}
+                  onClick={() => (codeReady ? runAgent() : setPhase('code'))}
                 >
-                  Check before release
+                  Start the agent
                 </button>
+                {availableRecording ? (
+                  <button type="button" className={styles.ghost} onClick={replayRecording}>
+                    Watch a recorded run
+                  </button>
+                ) : null}
               </div>
               <p className={styles.hint}>
-                Who are you actually paying? Checks cost at most $0.04 in test money.
+                Who are you actually paying? The agent spends at most $0.05 in test money.
               </p>
               {judgeToken.trim() ? (
                 <button
@@ -230,7 +402,7 @@ export function SupplierAssuranceRunner() {
                   className={styles.changeLink}
                   onClick={() => setPhase('code')}
                 >
-                  Change model or code
+                  Change code
                 </button>
               ) : null}
             </>
@@ -253,22 +425,10 @@ export function SupplierAssuranceRunner() {
                   type="button"
                   className={styles.primary}
                   disabled={!codeReady}
-                  onClick={runWorkflow}
+                  onClick={runAgent}
                 >
-                  Start check
+                  Start the agent
                 </button>
-              </div>
-              <div className={styles.row}>
-                <span className={styles.trayLabel}>AI model</span>
-                <span className={styles.modelWrap}>
-                  <SegmentedControl
-                    id="runner-model"
-                    ariaLabel="Judge model"
-                    options={MODEL_OPTIONS}
-                    value={modelLabel}
-                    onChange={setModelLabel}
-                  />
-                </span>
                 <button
                   type="button"
                   className={styles.ghost}
@@ -279,25 +439,34 @@ export function SupplierAssuranceRunner() {
               </div>
               {error ? <p className={styles.errorText}>{error}</p> : null}
               <p className={styles.hint}>
-                Up to two $0.02 testnet evidence checks, plus model usage. No supplier payment.
+                The agent buys bounded test-network checks within a $0.05 cap. No supplier payment.
               </p>
             </>
           ) : null}
 
-          {phase === 'running' ? (
-            <p className={styles.hint}>Sanctions list and company registry. No money moves.</p>
+          {phase === 'interrupted' ? (
+            <button
+              type="button"
+              className={styles.changeLink}
+              onClick={clearRun}
+            >
+              Start over
+            </button>
           ) : null}
 
           {phase === 'failed' ? (
             <>
               <div className={styles.row}>
-                <button type="button" className={styles.primary} onClick={runWorkflow}>
+                <button type="button" className={styles.primary} onClick={runAgent}>
                   Try again
+                </button>
+                <button type="button" className={styles.ghost} onClick={clearRun}>
+                  Start over
                 </button>
               </div>
               {error ? <p className={styles.errorText}>{error}</p> : null}
               <p className={styles.hint}>
-                Runs the check again, up to $0.04 in test money.{' '}
+                Runs the agent again within the same $0.05 cap.{' '}
                 <Link href="/supplier-assurance/evidence">
                   See saved examples (not a live result)
                 </Link>
@@ -305,52 +474,28 @@ export function SupplierAssuranceRunner() {
             </>
           ) : null}
 
-          {phase === 'result' && artifact && face === 'front' ? (
+          {phase === 'finished' && view.finished && face === 'front' ? (
             <>
               <div className={styles.row}>
-                {actions.map((action) =>
-                  action.kind === 'flip' ? (
-                    <button
-                      key={action.kind}
-                      type="button"
-                      className={styles.ghost}
-                      onClick={() => setFace('back')}
-                    >
-                      {action.label}
-                    </button>
-                  ) : action.kind === 'retry' ? (
-                    <button
-                      key={action.kind}
-                      type="button"
-                      className={styles.primary}
-                      onClick={runWorkflow}
-                    >
-                      {action.label}
-                    </button>
-                  ) : (
-                    <button
-                      key={action.kind}
-                      type="button"
-                      className={styles.primary}
-                      onClick={copyNote}
-                    >
-                      {copiedNote
-                        ? copyFailed
-                          ? 'Select the text below to copy'
-                          : 'Copied. Nothing was sent.'
-                        : action.label}
-                    </button>
-                  ),
-                )}
+                {showCopyRequest ? (
+                  <button type="button" className={styles.primary} onClick={copyDraft}>
+                    {copiedDraft
+                      ? copyFailed
+                        ? 'Select the text below to copy'
+                        : 'Copied. Nothing was sent.'
+                      : 'Copy request'}
+                  </button>
+                ) : null}
+                <button type="button" className={styles.ghost} onClick={() => setFace('back')}>
+                  Turn the slip over ↻
+                </button>
               </div>
-              {copiedNote ? <p className={styles.copyText}>{copiedNote}</p> : null}
-              <p className={styles.hint}>
-                {actions[0]?.hint ?? 'No supplier payment was made.'}
-              </p>
+              {copiedDraft ? <p className={styles.copyText}>{copiedDraft}</p> : null}
+              <p className={styles.hint}>No supplier payment was made.</p>
             </>
           ) : null}
 
-          {phase === 'result' && artifact && face === 'back' ? (
+          {face === 'back' && view.record ? (
             <div className={styles.row}>
               <button type="button" className={styles.ghost} onClick={() => setFace('front')}>
                 ↺ Turn back
@@ -367,14 +512,13 @@ export function SupplierAssuranceRunner() {
                   type="button"
                   data-active={item.id === caseId}
                   onClick={() => {
-                    clearResult();
+                    clearRun();
                     setCaseId(item.id);
                   }}
                 >
                   {item.tray}
                 </button>
               ))}
-
             </div>
           ) : null}
         </div>

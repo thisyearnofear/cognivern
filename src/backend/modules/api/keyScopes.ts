@@ -32,6 +32,7 @@ export function requiredScopeForRoute(method: string, path: string): string | nu
   // specialist evidence through compliant-call, so it carries the same spend
   // authority requirement even though it never executes the supplier payment.
   if (p === '/api/telegraph/supplier-assurance/run' && !isRead) return 'spend:execute';
+  if (p.startsWith('/api/telegraph/supplier-assurance/agent-runs') && !isRead) return 'spend:execute';
   // Reconciliation flips a journalled intent's state based on chain truth —
   // a settlement-affecting write, so it needs the same authority as spend.
   if (p === '/api/telegraph/settlement/reconcile' && !isRead) return 'spend:execute';
