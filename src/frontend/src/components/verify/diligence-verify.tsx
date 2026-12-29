@@ -1353,7 +1353,7 @@ export function DiligenceVerify({ initialReportId }: { initialReportId: string }
                 Run it yourself <ExternalLink className="h-3 w-3" />
               </a>
               <a
-                href="/supplier-assurance#evaluate-workflow"
+                href="/supplier-assurance/evidence#evaluate-workflow"
                 className="inline-flex items-center gap-1 text-primary underline underline-offset-2"
               >
                 Evaluate this against your own supplier workflow →

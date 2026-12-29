@@ -51,7 +51,7 @@ export function AudienceDoors() {
                   Explore Supplier Assurance <ArrowRight className="h-3.5 w-3.5 ml-1" />
                 </Link>
                 <Link
-                  href="/supplier-assurance#evaluate-workflow"
+                  href="/supplier-assurance/evidence#evaluate-workflow"
                   className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
                 >
                   Evaluate one workflow
