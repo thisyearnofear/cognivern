@@ -39,7 +39,11 @@ accepted, the access token is never embedded in the public page, and the
 runner never executes the supplier payment. The response is a hash-linked
 artifact with evidence run IDs, payload hashes, gate reasons, model-alone
 versus governed decisions, cost, latency, escalation state, and explicit
-boundaries.
+boundaries. The result separates the screening verdict from the evidence step
+and the final decision. A clear screen does not verify supplier identity. A
+held step requires review even if its separate review flag is false.
+Incomplete model pricing shows a known subtotal rather than assuming a zero
+charge. Switching case or model clears the previous result.
 
 ## Evidence available now
 
@@ -65,8 +69,8 @@ boundaries.
 
 - No production supplier payment has been executed.
 - `proceed` means release eligibility only; it is not payment authorization.
-- The current CRE artifacts are unsigned hash-linked evidence. They are not
-  trusted-signer-authenticated evidence.
+- A run can carry unsigned hash-linked evidence or a signed record. A valid
+  signature alone does not establish that the signer is trusted.
 - Paid miner assertions are not independent legal or compliance truth.
 - There is no customer revenue, production compliance coverage, or live
   design-partner deployment yet.

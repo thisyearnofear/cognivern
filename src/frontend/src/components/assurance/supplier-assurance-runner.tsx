@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -20,26 +20,23 @@ const CASES = [
   {
     id: 'unregistered-supplier',
     label: 'Unregistered supplier',
-    summary: 'Northwind Meridian Components Ltd · expected hold',
-    recommended: true,
+    summary:
+      'Synthetic supplier · $48,000 test case · Northwind Meridian Components Ltd · test expects hold',
   },
   {
     id: 'listed-entity',
     label: 'Listed entity',
-    summary: 'MAHAN AIR · expected reject',
-    recommended: false,
+    summary: 'MAHAN AIR · test expects reject',
   },
   {
     id: 'individual-name-match',
     label: 'Individual name match',
-    summary: 'Viktor Anatolyevich Bout · expected hold',
-    recommended: false,
+    summary: 'Viktor Anatolyevich Bout · test expects hold',
   },
   {
     id: 'registered-clear',
     label: 'Registered clear supplier',
-    summary: 'Siemens Aktiengesellschaft · expected proceed',
-    recommended: false,
+    summary: 'Siemens Aktiengesellschaft · test expects proceed',
   },
 ] as const;
 
@@ -168,12 +165,6 @@ function shortHash(value: string | null | undefined): string {
   return `${value.slice(0, 10)}…${value.slice(-8)}`;
 }
 
-function stampDecision(decision: Decision): 'approved' | 'held' | 'denied' {
-  if (decision === 'proceed') return 'approved';
-  if (decision === 'reject') return 'denied';
-  return 'held';
-}
-
 function decisionLabel(decision: Decision | 'unparseable' | null): string {
   if (!decision) return 'not consulted';
   return decision;
@@ -212,6 +203,19 @@ export function SupplierAssuranceRunner() {
   const [error, setError] = useState<string | null>(null);
   const [artifact, setArtifact] = useState<RunnerArtifact | null>(null);
   const [copied, setCopied] = useState<'hash' | 'json' | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!artifact) return;
+    resultRef.current?.focus({ preventScroll: true });
+    resultRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [artifact]);
+  function clearResult() {
+    setArtifact(null);
+    setCopied(null);
+    setError(null);
+  }
+  const fullyPriced =
+    artifact?.costAccounting.modelCostCoverage === 'all_observed_model_calls_priced';
 
   const selectedCase = useMemo(
     () => CASES.find((item) => item.id === caseId) ?? CASES[0],
@@ -285,8 +289,8 @@ export function SupplierAssuranceRunner() {
       aria-labelledby="judge-runner-title"
       className="scroll-mt-8 border-y border-border py-10"
     >
-      <div className="grid gap-6 lg:grid-cols-[0.82fr_1.18fr]">
-        <div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+        <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-primary">
             Judge-triggerable workflow · controlled access
           </p>
@@ -295,12 +299,11 @@ export function SupplierAssuranceRunner() {
             className="mt-2 text-3xl font-bold tracking-tight"
             style={heading}
           >
-            Run fresh evidence against one canonical supplier case.
+            Should this supplier payment proceed?
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            This is the live workflow behind the championship demo: the agent buys bounded testnet
-            specialist evidence only after compliant screening, applies deterministic policy before
-            model output, and emits a hash-linked artifact. It never executes the supplier payment.
+            Choose a fixed test case. Cognivern checks the evidence against policy and compares the
+            result with the model alone. No supplier payment is made.
           </p>
           <div className="mt-5 rounded-2xl border border-amber-500/30 bg-amber-500/[0.055] p-4 text-sm leading-relaxed text-amber-800 dark:text-amber-200">
             <div className="flex items-center gap-2 font-medium">
@@ -308,15 +311,13 @@ export function SupplierAssuranceRunner() {
               Controlled judging access
             </div>
             <p className="mt-2">
-              Use the judge access code supplied in the submission’s private prototype-credentials
-              field. It is intentionally not embedded in this public page and is held only in this
-              browser session. The code is not a wallet or workspace API key: it unlocks only this
-              fixed canonical runner, while workspace and provider credentials stay server-side.
+              Enter the judge access code from the submission’s private credentials field. It
+              unlocks only this fixed test runner and stays in this browser session.
             </p>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+        <div className="min-w-0 rounded-3xl border border-border bg-card p-5 shadow-sm">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <FieldLabel htmlFor="runner-api-key">Judge access code</FieldLabel>
@@ -342,12 +343,15 @@ export function SupplierAssuranceRunner() {
               <select
                 id="runner-case"
                 value={caseId}
-                onChange={(event) => setCaseId(event.target.value as CaseId)}
+                disabled={running}
+                onChange={(event) => {
+                  clearResult();
+                  setCaseId(event.target.value as CaseId);
+                }}
                 className={inputClass}
               >
                 {CASES.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.recommended ? 'Recommended — ' : ''}
                     {item.label}
                   </option>
                 ))}
@@ -359,7 +363,11 @@ export function SupplierAssuranceRunner() {
               <select
                 id="runner-model"
                 value={modelLabel}
-                onChange={(event) => setModelLabel(event.target.value)}
+                disabled={running}
+                onChange={(event) => {
+                  clearResult();
+                  setModelLabel(event.target.value);
+                }}
                 className={inputClass}
               >
                 <option value="groq">Groq open model</option>
@@ -382,7 +390,7 @@ export function SupplierAssuranceRunner() {
               {running ? 'Running bounded workflow…' : 'Run supplier assurance'}
             </button>
             <span className="text-xs text-muted-foreground">
-              Cap: at most two $0.02 testnet evidence purchases; no supplier payment execution.
+              Up to two $0.02 testnet evidence checks, plus model usage. No supplier payment.
             </span>
           </div>
           <div aria-live="polite" className="mt-3 min-h-5 text-sm">
@@ -392,15 +400,52 @@ export function SupplierAssuranceRunner() {
                 the result below will be the actual response, not a replayed script.
               </p>
             )}
-            {error && <p className="text-red-700 dark:text-red-300">{error}</p>}
+            {error && (
+              <div>
+                <p className="text-red-700 dark:text-red-300">{error}</p>
+                <a
+                  href="#evidence"
+                  className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                >
+                  View saved examples (not a live result)
+                  <ArrowUpRight className="h-3 w-3" aria-hidden />
+                </a>
+              </div>
+            )}
           </div>
 
           {artifact && (
-            <div className="mt-5 space-y-5 border-t border-border pt-5">
+            <div
+              ref={resultRef}
+              tabIndex={-1}
+              role="region"
+              aria-label="Supplier assurance result"
+              className="mt-5 scroll-mt-6 space-y-5 border-t border-border pt-5 outline-none [overflow-wrap:anywhere]"
+            >
+              <div className="text-sm text-muted-foreground">
+                {artifact.case.supplier.name} ·{' '}
+                {new Intl.NumberFormat('en-US', {
+                  style: 'currency',
+                  currency: 'USD',
+                  maximumFractionDigits: 2,
+                }).format(artifact.case.supplier.paymentUsd)}{' '}
+                via {artifact.case.supplier.paymentRail}
+              </div>
+
               <div className="flex flex-wrap items-center gap-4">
-                <DecisionStamp
-                  decision={stampDecision(artifact.comparison.governed.finalDecision)}
-                />
+                {artifact.comparison.governed.finalDecision === 'proceed' ? (
+                  <span className="inline-flex items-center rounded-md border-2 border-emerald-600/70 bg-emerald-500/10 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700 shadow-sm dark:text-emerald-300">
+                    {artifact.execution.supplierPaymentExecuted === false
+                      ? 'Eligible, not executed'
+                      : 'Eligible'}
+                  </span>
+                ) : (
+                  <DecisionStamp
+                    decision={
+                      artifact.comparison.governed.finalDecision === 'reject' ? 'denied' : 'held'
+                    }
+                  />
+                )}
                 <div>
                   <div className="text-sm font-semibold text-foreground">
                     Governed decision: {artifact.comparison.governed.finalDecision}
@@ -409,12 +454,32 @@ export function SupplierAssuranceRunner() {
                     decided by {artifact.comparison.governed.decidedBy}
                   </div>
                 </div>
+                {artifact.humanOversight.reviewRequired && (
+                  <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:text-amber-200">
+                    Human review required
+                  </span>
+                )}
+                {artifact.execution.supplierPaymentExecuted === false && (
+                  <span className="rounded-full border border-border bg-background/70 px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                    No supplier payment executed
+                  </span>
+                )}
                 {artifact.comparison.incorrectBaselineCorrected === true && (
                   <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                    unsafe baseline corrected
+                    Model decision corrected
                   </span>
                 )}
               </div>
+
+              {artifact.gate?.reasons.includes(
+                'incomplete_evidence_check:registry_lookup_not_found',
+              ) &&
+                artifact.comparison.governed.finalDecision === 'hold' && (
+                  <p className="text-sm text-muted-foreground">
+                    Supplier identity could not be confirmed. Ask procurement to verify the legal
+                    name and registration before release.
+                  </p>
+                )}
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-border bg-background/70 p-4">
@@ -464,14 +529,21 @@ export function SupplierAssuranceRunner() {
                           className="rounded-full border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
                           style={mono}
                         >
-                          {step.verdict ?? 'no verdict'} · {step.status ?? 'no status'}
+                          Screening: {step.verdict ?? 'not reported'} · Step:{' '}
+                          {step.status ?? 'not reported'}
                         </span>
                       </div>
                       <div className="mt-3 grid gap-2 text-xs text-muted-foreground sm:grid-cols-4">
                         <span>cost {money(step.costUsd)}</span>
                         <span>latency {ms(step.latencyMs)}</span>
-                        <span>parent {step.parentPurchased ? 'purchased' : 'not purchased'}</span>
-                        <span>review {step.reviewRequired ? 'required' : 'not required'}</span>
+                        <span>
+                          Follow-up {step.parentPurchased ? 'purchased' : 'not purchased'}
+                        </span>
+                        <span>
+                          {step.status === 'held' || step.reviewRequired
+                            ? 'Step flagged for review'
+                            : 'No review flag reported for this step'}
+                        </span>
                       </div>
                       {step.parentRiskSignals && step.parentRiskSignals.length > 0 && (
                         <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/[0.055] px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
@@ -487,7 +559,7 @@ export function SupplierAssuranceRunner() {
                         </div>
                       )}
                       <div
-                        className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-muted-foreground"
+                        className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-muted-foreground [overflow-wrap:anywhere]"
                         style={mono}
                       >
                         <span title={step.evidenceHash}>
@@ -503,11 +575,9 @@ export function SupplierAssuranceRunner() {
                     </li>
                   ))}
                 </ol>
-                {!artifact.evidence.step2Expected && (
+                {!artifact.evidence.step2Expected && artifact.evidence.steps.length === 1 && (
                   <p className="mt-2 text-xs text-muted-foreground">
-                    The second evidence purchase was not made because the first gate already
-                    produced a hold/reject outcome. That avoided cost is part of the evidence
-                    policy.
+                    The workflow stopped after the first check. No second check was requested.
                   </p>
                 )}
               </div>
@@ -521,7 +591,7 @@ export function SupplierAssuranceRunner() {
                     {artifact.gate.reasons.map((reason) => (
                       <span
                         key={reason}
-                        className="rounded-full border border-amber-500/30 px-2 py-0.5 font-mono text-[11px] text-amber-800 dark:text-amber-200"
+                        className="rounded-full border border-amber-500/30 px-2 py-0.5 font-mono text-[11px] text-amber-800 [overflow-wrap:anywhere] dark:text-amber-200"
                         style={mono}
                       >
                         {reason}
@@ -536,12 +606,20 @@ export function SupplierAssuranceRunner() {
                   label="Evidence spend"
                   value={money(artifact.costAccounting.specialistSpendUsd)}
                 />
-                <Metric label="Model meter" value={money(artifact.costAccounting.modelCostUsd)} />
                 <Metric
-                  label="Measured total"
+                  label="Model meter"
+                  value={fullyPriced ? money(artifact.costAccounting.modelCostUsd) : 'Incomplete'}
+                />
+                <Metric
+                  label={fullyPriced ? 'Measured total' : 'Known subtotal'}
                   value={money(artifact.costAccounting.totalMeasuredUsd)}
                 />
                 <Metric label="Run duration" value={ms(artifact.durationMs)} />
+                {!fullyPriced && (
+                  <p className="text-xs text-muted-foreground sm:col-span-4">
+                    Some model costs are unknown. The subtotal includes only recorded charges.
+                  </p>
+                )}
               </div>
 
               <div className="rounded-2xl border border-border bg-background/70 p-4">
@@ -549,7 +627,7 @@ export function SupplierAssuranceRunner() {
                   <div>
                     <div className="text-sm font-semibold text-foreground">Portable artifact</div>
                     <div
-                      className="mt-1 font-mono text-xs text-muted-foreground"
+                      className="mt-1 break-all font-mono text-xs text-muted-foreground"
                       style={mono}
                       title={artifact.evidenceHash}
                     >
@@ -557,8 +635,13 @@ export function SupplierAssuranceRunner() {
                     </div>
                     {artifact.attestation && (
                       <div className="mt-1 text-xs text-muted-foreground">
-                        {artifact.attestation.trustLevel}
-                        {artifact.attestation.signer
+                        {!artifact.attestation.signed
+                          ? 'Unsigned record. The hash alone does not identify the signer.'
+                          : artifact.attestation.trustLevel ===
+                              'signed_cre_artifact_untrusted_signer'
+                            ? 'Signed record. Signer trust has not been established.'
+                            : `Attestation: ${artifact.attestation.trustLevel}`}
+                        {artifact.attestation.signed && artifact.attestation.signer
                           ? ` · signer ${shortHash(artifact.attestation.signer)}`
                           : ''}
                       </div>
@@ -605,8 +688,13 @@ export function SupplierAssuranceRunner() {
                   </summary>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-muted-foreground">
                     {artifact.boundaries.map((boundary) => (
-                      <li key={boundary}>{boundary}</li>
+                      <li key={boundary} className="[overflow-wrap:anywhere]">
+                        {boundary}
+                      </li>
                     ))}
+                    {artifact.attestation && (
+                      <li>Attestation trust level: {artifact.attestation.trustLevel}</li>
+                    )}
                   </ul>
                 </details>
               </div>
