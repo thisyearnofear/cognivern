@@ -16,6 +16,7 @@ export const PLANNER_PROMPT = [
   'Only the corporate registry can establish legal identity. Settle identity before paying for vendor verification.',
   'Spend only when the result could change what happens next. A paid tool is offered only when you can afford it.',
   'Do not finish while an offered check could still meet an open requirement.',
+  'When policyNow is proceed the payment is cleared, whatever the vendor record says: finish with proceed.',
   'If a check came back with no usable answer, try another screening provider when one is offered.',
   "If a fact can only come from the business, such as the supplier's exact registered legal name, ask a person.",
   'Before finishing a payment that is held or rejected, draft the request or note that the next person needs.',
@@ -110,6 +111,7 @@ export function plannerView(state: AgentState, config: AgentConfig) {
     amountUsd: state.supplier.paymentUsd,
     requirements: requirementsOf(state.checks),
     policyNow: decide(state.checks).decision,
+    stillNeededToClear: decide(state.checks).missing,
     budgetLeftUsd: Number((config.spendCapUsd - state.committedUsd).toFixed(4)),
     checks: state.checks.map(summarize),
     namesSearched: state.checks

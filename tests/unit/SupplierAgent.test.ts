@@ -350,6 +350,19 @@ describe('agent loop', () => {
     expect(outcome).toMatchObject({ status: 'finished', result: { decision: 'proceed' } });
   });
 
+  it('never shows closing text that argues against the verdict', async () => {
+    const { outcome, events } = await run(
+      { screens: CLEAR, registry: 'accepted', vendor: 'thin' },
+      scripted([
+        registry('5298'),
+        { tool: 'verify_vendor', why: 'second screen', screenProvider: '4860' },
+        { tool: 'finish', why: 'Hold: vendor open.', recommendation: 'hold', reasons: [{ text: 'vendor open', cites: ['c2'] }] },
+      ]),
+    );
+    expect(outcome).toMatchObject({ result: { decision: 'proceed' }, reasons: [] });
+    expect(JSON.stringify(events)).not.toContain('Hold: vendor open.');
+  });
+
   it('never exceeds the turn limit', async () => {
     const stubborn: Planner = {
       next: async () => ({ tool: 'draft_request', why: '', to: 'procurement', message: 'x' }),

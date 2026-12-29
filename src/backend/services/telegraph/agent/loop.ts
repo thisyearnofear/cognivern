@@ -163,6 +163,32 @@ export function citedReasons(state: AgentState, reasons: unknown): Reason[] {
   });
 }
 
+const POLICY_CLOSE = {
+  compliance_gate: 'A sanctions match stops this payment.',
+  requirements_met: 'The release policy clears this payment: identity and two sanctions screens are clear.',
+  requirements_open: 'The release policy holds this payment until what is missing is supplied.',
+  agent_caution: 'A person’s answer raised a concern, so this payment is held.',
+} as const;
+
+/** The model sees only what the policy sees, except a person's reply. Only that can add caution. */
+function verdictFor(state: AgentState, action: AgentAction | null) {
+  const reasons = action?.tool === 'finish' ? citedReasons(state, action.reasons) : [];
+  const informed = reasons.some((reason) => reason.cites.includes('reply'));
+  const result = decide(
+    state.checks,
+    action?.tool === 'finish' && informed ? action.recommendation : undefined,
+  );
+  return { result, reasons };
+}
+
+/** Replaces closing text that argues for another verdict, so the screen never contradicts itself. */
+function alignWithPolicy(state: AgentState, action: AgentAction): AgentAction {
+  if (action.tool !== 'finish') return action;
+  const { result } = verdictFor(state, action);
+  if (action.recommendation === result.decision) return action;
+  return { ...action, why: POLICY_CLOSE[result.decidedBy], recommendation: result.decision, reasons: [] };
+}
+
 /** Deterministic planner: the fallback when the model is unavailable or misbehaves. */
 export const rulePlanner: Planner = {
   async next(state, _config, allowed) {
@@ -202,13 +228,7 @@ export async function runSupplierAgent(options: {
   const startedAt = Date.now();
 
   const finish = (action: AgentAction | null): AgentOutcome => {
-    const reasons = action?.tool === 'finish' ? citedReasons(state, action.reasons) : [];
-    // The model sees only what the policy sees, except a person's reply. Only that can add caution.
-    const informed = reasons.some((reason) => reason.cites.includes('reply'));
-    const result = decide(
-      state.checks,
-      action?.tool === 'finish' && informed ? action.recommendation : undefined,
-    );
+    const { result, reasons } = verdictFor(state, action);
     emit({ type: 'run.finished', mode: state.mode, reasons, ...result });
     return { status: 'finished', state, result, reasons };
   };
@@ -226,8 +246,8 @@ export async function runSupplierAgent(options: {
     if (allowed.tools.length === 0) break;
     emit({ type: 'agent.thinking' });
     const proposed = await planner.next(state, config, allowed).catch(() => null);
-    const action = validateAction(proposed, allowed);
-    if (!action) {
+    const valid = validateAction(proposed, allowed);
+    if (!valid) {
       state.invalidActions += 1;
       if (planner === rulePlanner) break;
       if (state.invalidActions >= 2) {
@@ -237,6 +257,7 @@ export async function runSupplierAgent(options: {
       continue;
     }
 
+    const action = alignWithPolicy(state, valid);
     state.turns += 1;
     const callId = `t${state.turns}`;
     const actionStarted = Date.now();
