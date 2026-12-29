@@ -922,6 +922,76 @@ test.describe('Supplier agent release screen', () => {
     expect(sig!.right).toBeLessThanOrEqual(stamp!.x + 0.5);
   });
 
+  test('1600x900 replay: panel fits with the draft card mid-run and after finish', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    const { stream1, stream2 } = holdEvents();
+    const all = [...stream1, ...stream2];
+    const draftIdx = all.findIndex(
+      (event) => event.type === 'tool.finished' && event.tool === 'draft_request',
+    );
+    const timed = all.map((event, i) => ({
+      ...event,
+      at: i <= draftIdx ? i * 150 : draftIdx * 150 + 4000 + (i - draftIdx) * 150,
+    }));
+    await page.route(RECORDING, (route) =>
+      route.fulfill({
+        json: { recordedAt: '2026-12-29T17:42:52.294Z', events: timed },
+      }),
+    );
+    await page.goto('/supplier-assurance');
+    await page.getByRole('button', { name: 'Watch a recorded run' }).click();
+
+    const panel = page.locator('[class*="workPanel"]');
+    const checkPanelFits = async () => {
+      const viewportH = await page.evaluate(() => window.innerHeight);
+      const pbox = await panel.boundingBox();
+      expect(pbox).not.toBeNull();
+      expect(pbox!.y + pbox!.height).toBeLessThanOrEqual(viewportH + 1);
+      const metrics = await page.evaluate(() => {
+        const list = document.querySelector<HTMLElement>('[class*="workList"]')!;
+        const items = [...document.querySelectorAll<HTMLElement>('[class*="workItem"]')];
+        const lb = list.getBoundingClientRect();
+        const last = items[items.length - 1].getBoundingClientRect();
+        return {
+          scrollTop: list.scrollTop,
+          scrollHeight: list.scrollHeight,
+          clientHeight: list.clientHeight,
+          listBottom: lb.bottom,
+          lastBottom: last.bottom,
+          count: items.length,
+          lastText: items[items.length - 1].textContent?.slice(0, 50),
+        };
+      });
+      const newestBox = await panel.locator('[class*="workItem"]').last().boundingBox();
+      expect(
+        newestBox,
+        JSON.stringify(metrics),
+      ).not.toBeNull();
+      expect(
+        newestBox!.y + newestBox!.height,
+        JSON.stringify(metrics),
+      ).toBeLessThanOrEqual(pbox!.y + pbox!.height + 1);
+      expect(newestBox!.y).toBeGreaterThanOrEqual(pbox!.y - 1);
+    };
+
+    await expect(page.getByText('Drafted a message to procurement')).toBeVisible({
+      timeout: 30000,
+    });
+    await checkPanelFits();
+
+    await expect(
+      page.getByRole('heading', { name: /Held\. We couldn’t confirm who you’re paying\./i }),
+    ).toBeVisible({ timeout: 30000 });
+    await checkPanelFits();
+    const stamp = await stampBox(page);
+    const sig = await sigLineInfo(page);
+    expect(sig).not.toBeNull();
+    expect(sig!.lines).toBe(1);
+    expect(sig!.right).toBeLessThanOrEqual(stamp!.x + 0.5);
+  });
+
   test('recorded replay shows badge and recorded answer, no live call', async ({ page }) => {
     let liveCalled = false;
     await page.route(AGENT_RUNS, (route) => {

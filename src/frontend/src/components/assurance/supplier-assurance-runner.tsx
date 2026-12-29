@@ -382,155 +382,156 @@ export function SupplierAssuranceRunner() {
                 onDownload={downloadRecord}
               />
             )}
-          </div>
-        </div>
 
-        <div className={styles.actions}>
-          {phase === 'before' ? (
-            <>
-              <div className={styles.row}>
-                <button
-                  type="button"
-                  className={styles.primary}
-                  onClick={() => (codeReady ? runAgent() : setPhase('code'))}
-                >
-                  Start the agent
-                </button>
-                {availableRecording ? (
-                  <button type="button" className={styles.ghost} onClick={replayRecording}>
-                    Watch a recorded run
-                  </button>
-                ) : null}
-              </div>
-              <p className={styles.hint}>
-                Who are you actually paying? The agent spends at most $0.05 in test money.
-              </p>
-              {judgeToken.trim() ? (
+            <div className={styles.actions}>
+              {phase === 'before' ? (
+                <>
+                  <div className={styles.row}>
+                    <button
+                      type="button"
+                      className={styles.primary}
+                      onClick={() => (codeReady ? runAgent() : setPhase('code'))}
+                    >
+                      Start the agent
+                    </button>
+                    {availableRecording ? (
+                      <button type="button" className={styles.ghost} onClick={replayRecording}>
+                        Watch a recorded run
+                      </button>
+                    ) : null}
+                  </div>
+                  <p className={styles.hint}>
+                    Who are you actually paying? The agent spends at most $0.05 in test money.
+                  </p>
+                  {judgeToken.trim() ? (
+                    <button
+                      type="button"
+                      className={styles.changeLink}
+                      onClick={() => setPhase('code')}
+                    >
+                      Change code
+                    </button>
+                  ) : null}
+                </>
+              ) : null}
+
+              {phase === 'code' ? (
+                <>
+                  <div className={styles.row}>
+                    <input
+                      id="runner-api-key"
+                      type="password"
+                      className={styles.codeInput}
+                      placeholder="Access code"
+                      autoComplete="off"
+                      value={judgeToken}
+                      onChange={(event) => setJudgeToken(event.target.value)}
+                      aria-label="Access code"
+                    />
+                    <button
+                      type="button"
+                      className={styles.primary}
+                      disabled={!codeReady}
+                      onClick={runAgent}
+                    >
+                      Start the agent
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.ghost}
+                      onClick={() => setPhase('before')}
+                    >
+                      Back
+                    </button>
+                  </div>
+                  {error ? <p className={styles.errorText}>{error}</p> : null}
+                  <p className={styles.hint}>
+                    The agent buys bounded test-network checks within a $0.05 cap. No supplier payment.
+                  </p>
+                </>
+              ) : null}
+
+              {phase === 'interrupted' ? (
                 <button
                   type="button"
                   className={styles.changeLink}
-                  onClick={() => setPhase('code')}
+                  onClick={clearRun}
                 >
-                  Change code
-                </button>
-              ) : null}
-            </>
-          ) : null}
-
-          {phase === 'code' ? (
-            <>
-              <div className={styles.row}>
-                <input
-                  id="runner-api-key"
-                  type="password"
-                  className={styles.codeInput}
-                  placeholder="Access code"
-                  autoComplete="off"
-                  value={judgeToken}
-                  onChange={(event) => setJudgeToken(event.target.value)}
-                  aria-label="Access code"
-                />
-                <button
-                  type="button"
-                  className={styles.primary}
-                  disabled={!codeReady}
-                  onClick={runAgent}
-                >
-                  Start the agent
-                </button>
-                <button
-                  type="button"
-                  className={styles.ghost}
-                  onClick={() => setPhase('before')}
-                >
-                  Back
-                </button>
-              </div>
-              {error ? <p className={styles.errorText}>{error}</p> : null}
-              <p className={styles.hint}>
-                The agent buys bounded test-network checks within a $0.05 cap. No supplier payment.
-              </p>
-            </>
-          ) : null}
-
-          {phase === 'interrupted' ? (
-            <button
-              type="button"
-              className={styles.changeLink}
-              onClick={clearRun}
-            >
-              Start over
-            </button>
-          ) : null}
-
-          {phase === 'failed' ? (
-            <>
-              <div className={styles.row}>
-                <button type="button" className={styles.primary} onClick={runAgent}>
-                  Try again
-                </button>
-                <button type="button" className={styles.ghost} onClick={clearRun}>
                   Start over
                 </button>
-              </div>
-              {error ? <p className={styles.errorText}>{error}</p> : null}
-              <p className={styles.hint}>
-                Runs the agent again within the same $0.05 cap.{' '}
-                <Link href="/supplier-assurance/evidence">
-                  See saved examples (not a live result)
-                </Link>
-              </p>
-            </>
-          ) : null}
+              ) : null}
 
-          {phase === 'finished' && view.finished && face === 'front' ? (
-            <>
-              <div className={styles.row}>
-                {showCopyRequest ? (
-                  <button type="button" className={styles.primary} onClick={copyDraft}>
-                    {copiedDraft
-                      ? copyFailed
-                        ? 'Select the text below to copy'
-                        : 'Copied. Nothing was sent.'
-                      : 'Copy request'}
+              {phase === 'failed' ? (
+                <>
+                  <div className={styles.row}>
+                    <button type="button" className={styles.primary} onClick={runAgent}>
+                      Try again
+                    </button>
+                    <button type="button" className={styles.ghost} onClick={clearRun}>
+                      Start over
+                    </button>
+                  </div>
+                  {error ? <p className={styles.errorText}>{error}</p> : null}
+                  <p className={styles.hint}>
+                    Runs the agent again within the same $0.05 cap.{' '}
+                    <Link href="/supplier-assurance/evidence">
+                      See saved examples (not a live result)
+                    </Link>
+                  </p>
+                </>
+              ) : null}
+
+              {phase === 'finished' && view.finished && face === 'front' ? (
+                <>
+                  <div className={styles.row}>
+                    {showCopyRequest ? (
+                      <button type="button" className={styles.primary} onClick={copyDraft}>
+                        {copiedDraft
+                          ? copyFailed
+                            ? 'Select the text below to copy'
+                            : 'Copied. Nothing was sent.'
+                          : 'Copy request'}
+                      </button>
+                    ) : null}
+                    <button type="button" className={styles.ghost} onClick={() => setFace('back')}>
+                      Turn the slip over ↻
+                    </button>
+                  </div>
+                  {copiedDraft ? <p className={styles.copyText}>{copiedDraft}</p> : null}
+                  <p className={styles.hint}>No supplier payment was made.</p>
+                </>
+              ) : null}
+
+              {face === 'back' && view.record ? (
+                <div className={styles.row}>
+                  <button type="button" className={styles.ghost} onClick={() => setFace('front')}>
+                    ↺ Turn back
                   </button>
-                ) : null}
-                <button type="button" className={styles.ghost} onClick={() => setFace('back')}>
-                  Turn the slip over ↻
-                </button>
-              </div>
-              {copiedDraft ? <p className={styles.copyText}>{copiedDraft}</p> : null}
-              <p className={styles.hint}>No supplier payment was made.</p>
-            </>
-          ) : null}
+                </div>
+              ) : null}
 
-          {face === 'back' && view.record ? (
-            <div className={styles.row}>
-              <button type="button" className={styles.ghost} onClick={() => setFace('front')}>
-                ↺ Turn back
-              </button>
+              {showTray ? (
+                <div className={styles.tray} aria-label="Other sample cases">
+                  <span>Other slips:</span>
+                  {CASES.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      data-active={item.id === caseId}
+                      onClick={() => {
+                        clearRun();
+                        setCaseId(item.id);
+                      }}
+                    >
+                      {item.tray}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
-          ) : null}
-
-          {showTray ? (
-            <div className={styles.tray} aria-label="Other sample cases">
-              <span>Other slips:</span>
-              {CASES.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-active={item.id === caseId}
-                  onClick={() => {
-                    clearRun();
-                    setCaseId(item.id);
-                  }}
-                >
-                  {item.tray}
-                </button>
-              ))}
-            </div>
-          ) : null}
+          </div>
         </div>
+
       </main>
     </section>
   );

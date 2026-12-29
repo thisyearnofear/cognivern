@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   centsMoney,
   checkChips,
@@ -265,15 +265,13 @@ export function AgentWorkPanel({
 }) {
   const listRef = useRef<HTMLUListElement>(null);
   const settled = phase === 'finished' && view.finished !== null;
-  const itemCount =
-    view.tools.length +
-    (view.thinking ? 1 : 0) +
-    (view.finished ? 1 : 0);
-  useEffect(() => {
+  /* Auto-follow on every commit: cards appear on state flags, not only on new
+     tool items, so an item-count dep misses them. */
+  useLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
     list.scrollTop = settled ? 0 : list.scrollHeight;
-  }, [itemCount, settled]);
+  });
 
   const record = view.record;
   const draft = view.draft ?? record?.draft ?? null;
@@ -344,6 +342,34 @@ export function AgentWorkPanel({
               view.sentAnswer !== null ||
               view.record?.personReply;
             if (!show) return null;
+            if (settled) {
+              const who =
+                item.action.tool === 'ask_person' ? item.action.who : 'procurement';
+              const question =
+                view.interrupted?.question ??
+                (item.action.tool === 'ask_person' ? item.action.question : '');
+              const answer = view.record?.personReply ?? view.sentAnswer;
+              const whoLabel = who.charAt(0).toUpperCase() + who.slice(1);
+              return (
+                <li key={item.callId} className={styles.workItem}>
+                  <details className={styles.workDetails}>
+                    <summary className={styles.summaryRow}>
+                      <StepIcon tone="neutral" />
+                      <span className={styles.workTitle}>Asked {who}</span>
+                      {answer ? (
+                        <span className={styles.workMeta}>
+                          {replayedAt !== null ? whoLabel : 'You'} answered: {answer}
+                        </span>
+                      ) : null}
+                    </summary>
+                    <div className={styles.workDetailsBody}>
+                      <p className={styles.workWhy}>“{question}”</p>
+                      {answer ? <div>{answer}</div> : null}
+                    </div>
+                  </details>
+                </li>
+              );
+            }
             return (
               <InterruptCard
                 key={item.callId}
