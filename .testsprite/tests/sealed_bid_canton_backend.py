@@ -33,6 +33,10 @@ TRANSIENT_STATUS = (429, 502, 503)
 RETRY_BUDGET = 45
 
 
+def _future_deadline(days=30):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + days * 86400))
+
+
 def _request(method, url, **kwargs):
     """Send an HTTP request, retrying transient upstream failures.
 
@@ -69,7 +73,7 @@ def _create_canton_round(description="TestSprite Canton lifecycle", max_bids=5):
         json={
             "description": description,
             "serviceCategory": "compute",
-            "deadline": "2026-12-31T23:59:59Z",
+            "deadline": _future_deadline(),
             "maxBids": max_bids,
             "backend": "canton",
             "manager": "Auctioneer",
