@@ -8,7 +8,9 @@
   },
   "scripts": {
     "start": "node index.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "observe:telegraph": "node scripts/telegraph-observe.js",
+    "benchmark:payment-risk": "node scripts/benchmark-payment-risk.js"
   },
   "main": "index.js"
 }

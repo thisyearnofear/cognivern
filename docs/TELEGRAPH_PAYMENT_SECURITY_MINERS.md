@@ -6,7 +6,10 @@
 > catch-up.
 
 Status: **deployed proof of concept; address-poisoning and signing-risk
-registrations active and routable** as of 2 January 2027. Exact public intent
+registrations active and routable; repeatable observation and benchmark harnesses
+now present** as of 2 January 2027. Payment destination verification has been
+reclassified from not-ready to schema-ready/competitive under
+`PAYMENT_DESTINATION_VERIFY_GENERAL`. Exact public intent
 catalog entries, miner validation guidance, paid-demand statistics, active
 competitor manifests and public evidence-source endpoints have been inspected
 through the guarded retrieval boundary. The public payment-risk service is live
@@ -52,10 +55,11 @@ Initial priority after inspecting the live catalog:
    but already has several exact-comparison/history competitors. We should only
    continue if the wallet-history and evidence-quality implementation can be
    meaningfully better.
-3. **Payment Destination Verification** — best conceptual fit, but the live
-   intent currently has **no response format**, zero miners, and
-   `onchain.ready=false`. Treat it as a watchlist item rather than something
-   that can be registered now.
+3. **Payment Destination Verification** — best conceptual fit and now
+   confirmed schema-ready under the canonical intent
+   `PAYMENT_DESTINATION_VERIFY_GENERAL`, but already competitive with five
+   miners. Treat it as an implementation decision, not an automatic
+   registration.
 
 Defer initially:
 
@@ -108,11 +112,11 @@ subsequently allowed and inspected.
 
 | Intent | Catalog state | Miners observed | Note |
 | --- | --- | ---: | --- |
-| `TRANSACTION_SIGNING_RISK_GENERAL` | ready, judgment class | 3 | Inputs: `payload`, `chain`, optional `origin`. Output: `recommendation` (`sign/caution/reject`), `risk_level`, `signals`, `summary`. |
-| `ADDRESS_POISONING_DETECTION_GENERAL` | ready, hybrid class | 5 | Inputs: `address`, optional `intended_address`, optional `wallet`, `chain`. Scored output: `poisoned`; off-chain `matched_address`, `signals`, `summary`. |
-| `BLOCKCHAIN_ADDRESS_RISK_GENERAL` | ready, judgment class | 3 | Inputs: `address`, `chain`. Output: `risk_level`, `risk_score`, `signals`, `summary`. |
+| `TRANSACTION_SIGNING_RISK_GENERAL` | ready, judgment class | 5 | Inputs: `payload`, `chain`, optional `origin`. Output: `recommendation` (`sign/caution/reject`), `risk_level`, `signals`, `summary`. |
+| `ADDRESS_POISONING_DETECTION_GENERAL` | ready, hybrid class | 6 | Inputs: `address`, optional `intended_address`, optional `wallet`, `chain`. Scored output: `poisoned`; off-chain `matched_address`, `signals`, `summary`. |
+| `BLOCKCHAIN_ADDRESS_RISK_GENERAL` | ready, judgment class | 4 | Inputs: `address`, `chain`. Output: `risk_level`, `risk_score`, `signals`, `summary`. |
 | `TRANSACTION_SIMULATION_GENERAL` | ready, hybrid class | 3 | Inputs: `transaction`, `chain`. Scored output: `success`; off-chain revert reason, asset changes, summary. |
-| `PAYMENT_DESTINATION_VERIFICATION_GENERAL` | not ready | 0 | `request=null`, `response=null`, no response format, `onchain.ready=false`. |
+| `PAYMENT_DESTINATION_VERIFY_GENERAL` | ready, hybrid class | 5 | Inputs: `address`, `recipient`, `chain`, optional `asset`. Scored output: `verified`; processed `is_contract`; off-chain `resolved_address`, `summary`. Corrected catalog name: the canonical intent uses `VERIFY`, not `VERIFICATION`. |
 | `TOKEN_SECURITY_VERIFICATION_GENERAL` | not ready | 0 | Same missing-format state. |
 | `STABLECOIN_PEG_VERIFICATION_GENERAL` | not ready | 0 | Same missing-format state. |
 | `SOURCE_OF_FUNDS_TRACING_GENERAL` | not ready | 0 | Same missing-format state. |
@@ -138,15 +142,26 @@ miners inside Supplier Payment Assurance.
 
 ## Demand and validation evidence — 2 January 2027
 
-Paid-demand statistics are weak evidence of organic demand so far. Each ready
-new payment-security intent inspected had exactly one paid-delivery row:
-`TRANSACTION_SIGNING_RISK_GENERAL`, `ADDRESS_POISONING_DETECTION_GENERAL`,
-`BLOCKCHAIN_ADDRESS_RISK_GENERAL`, and `TRANSACTION_SIMULATION_GENERAL` each
-showed 1 delivery and 10,000 micro-USDC (about $0.01), all from the same owner
-address. The four not-ready intents had no rows. This is consistent with initial
-validation or test traffic and should **not** be read as proven commercial
-demand. The current miner leaderboard had no entries for the new payment-
-security intents.
+Paid-demand statistics remain weak evidence of organic demand. A repeatable
+observer script now scans the eight most recent finalized epoch blocks (about
+24 hours) plus registration validation, miner-status, catalog readiness and
+leaderboard state:
+
+```bash
+cd packages/payment-risk-miner
+npm run observe:telegraph -- --epochs 8 --out /tmp/telegraph-observe.json
+```
+
+At the 12:34Z scan on 2 January 2027, the ready payment-security intents still
+had no leaderboard rows. Finalized paid-consumer deliveries in the scanned
+window were very small: signing risk 2 rows/20,000 micro-USDC from two distinct
+payers, address risk 2 rows/20,000 micro-USDC, poisoning 1 row/10,000
+micro-USDC, and transaction simulation 1 row/10,000 micro-USDC. Payment
+destination had no rows. The paid rows were served by incumbent miner ids
+8029/8003, 8030/7999, 8000 and 8002 respectively — none were served by the
+Cognivern registrations. These rows are classified `paid_consumer`, but the
+volume is small enough that they may still be validation, integration or test
+traffic. Do not read them as proven commercial demand.
 
 Validation requirements are now clearer:
 
@@ -323,6 +338,75 @@ samples. A cache smoke test reduced a repeated unlimited-approval signing
 lookup from about 932 ms to about 2 ms in one local sample by reusing GoPlus
 address evidence.
 
+## Expanded direct-endpoint benchmark — 2 January 2027
+
+A repeatable benchmark harness now lives at
+`packages/payment-risk-miner/scripts/benchmark-payment-risk.js`:
+
+```bash
+cd packages/payment-risk-miner
+npm run benchmark:payment-risk -- --suite all --repetitions 2 --delay-ms 150 --out /tmp/payment-risk-benchmark.json
+```
+
+The 12:41Z run used two repetitions over ten signing cases and seven poisoning
+cases against the public direct miner endpoints. It measured scalar output,
+HTTP availability and latency; it did not use paid Telegraph routing and is not
+a validator emulation. Signing expectations encode Cognivern's strict policy
+for dangerous approvals, so the exact signing score is partly a policy-conformance
+measure rather than independent proof. Poisoning cases are more objective:
+exact matches, unrelated recipients, prefix-only/suffix-only controls and the
+official lookalike fixture.
+
+Signing summary:
+
+| Provider | Exact scalar pass | Availability | p50/p95 latency | Directional failure pattern |
+| --- | ---: | ---: | ---: | --- |
+| Cognivern | 20/20 | 100% | 46/478 ms | no failures in this self-authored strict fixture set |
+| False Green | 12/20 | 100% | 193/321 ms | over-warned bounded approvals/sign-in; under-warned the zero-priced order |
+| Truvian | 10/20 | 100% | 342/692 ms | calibrated several critical approval cases as caution/HIGH; bounded approval and unknown calldata were sign/LOW or sign/MEDIUM |
+| Praman | 2/20 | 100% | 189/880 ms | repeated sign/LOW on blind hash, Permit2-style allowance, zero-priced order and secret-material request |
+| Countersign | 0/20 schema-exact | 100% after correcting the harness to its advertised `external_path` | 22/571 ms | available and fast, but returned non-canonical enum values such as `safe_to_sign`/`do_not_sign` and lowercase risk labels; semantically caught several approval cases while missing the blind hash and secret-material request |
+
+Poisoning summary:
+
+| Provider | Exact scalar pass | Availability | p50/p95 latency | Directional failure pattern |
+| --- | ---: | ---: | ---: | --- |
+| Plumbline | 14/14 | 100% | 22/196 ms | strong exact-control performance |
+| Cognivern | 14/14 | 100% | 45/47 ms | strong exact-control performance |
+| Truvian | 12/14 | 86% | 84/123 ms | returned HTTP 400 for missing-comparator input even though comparator fields are optional in the schema |
+| False Green | 10/14 | 100% | 13/120 ms | prefix-only control false positive; missing-comparator response lacked the scored `poisoned` field |
+| Osuwon | 10/14 | 86% | 19/82 ms | prefix-only control false positive; HTTP 400 for missing-comparator input |
+| Praman | 10/14 | 100% | 174/398 ms | prefix-only and suffix-only control false positives |
+
+Interpretation: Cognivern is competitive on schema discipline and deterministic
+controls, but Plumbline is also strong on poisoning, and the perfect Cognivern
+signing score must not be overclaimed because the strict expectations are ours.
+The run does not yet include live wallet-history ground-truth cases or true
+upstream-fault injection. Those remain benchmark gaps.
+
+Payment-destination readiness probe:
+
+The corrected canonical intent `PAYMENT_DESTINATION_VERIFY_GENERAL` is active,
+schema-ready and already served by five miners. A one-repetition five-case probe
+now exists in the same benchmark harness (`--suite destination`): correct
+`vitalik.eth`, dead-address negative control, exact address-as-recipient,
+USDC-to-token-contract negative control, and an unverifiable plain company
+name. Results at about 12:55Z:
+
+| Provider | Exact scalar pass | p50/p95 latency | Read |
+| --- | ---: | ---: | --- |
+| Plumbline | 5/5 | 103/147 ms | fast and correct on this small control set |
+| Osuwon | 5/5 | 307/564 ms | correct on this small control set |
+| Truvian | 5/5 | 390/795 ms | correct but slower |
+| False Green | 5/5 | 1544/3139 ms | correct but materially slower |
+| Praman | 2/5 | 167/390 ms | fast but false-positive on the dead-address control, token-contract control and unverifiable company-name control |
+
+This makes payment destination verification more attractive technically but
+less obviously attractive commercially: strong incumbents already exist. A
+Cognivern entry should only proceed if it adds differentiated payment-context
+evidence, provenance/freshness or Supplier Payment Assurance integration rather
+than duplicating ENS/address/code checks.
+
 
 ## Deployment and registration state — 2 January 2027
 
@@ -459,16 +543,51 @@ direct endpoint quality and any actual demand rather than a validation score:
    sanctions evidence only if validator feedback or demand justifies the work.
 
 Treat both registrations as low-cost market-learning experiments, not as
-evidence of demand. Keep **Payment Destination Verification** as a watchlist
-item until Telegraph publishes a response format. A parallel demand-side
-integration inside Supplier Payment Assurance may be more valuable than
-operating a commoditized supply-side miner.
+evidence of demand. Keep **Payment Destination Verification** as a competitive
+design/implementation decision now that `PAYMENT_DESTINATION_VERIFY_GENERAL`
+is schema-ready; do not treat registration as automatic while validation and
+demand remain weak. A parallel demand-side integration inside Supplier Payment
+Assurance may be more valuable than operating a commoditized supply-side miner.
 
 Current recommendation: continue only as a contained testnet experiment, not as
 a revenue assumption. Do not add more intents merely because registration is
 cheap, do not bundle multiple intents into one registration while every
 declared intent must pass for registration to succeed, and do not buy premium
 evidence sources before validator feedback or real demand exists.
+
+
+## Post-deployment execution plan — next 24–48 hours
+
+This plan keeps the work evidence-led while avoiding unnecessary churn in the
+Dubai judge surface:
+
+1. **Observe before scaling.** Recheck registrations 8026/8031, validation
+   mode, miner-status rows, leaderboard entries and paid-demand statistics.
+   Treat absent/stale status as network evidence to understand, not as proof of
+   either service health or service failure. Do not register more intents while
+   validation remains off and demand is only test traffic.
+2. **Expand quality evidence locally.** Broaden the payment-risk benchmark
+   beyond the initial single-sample comparison: repeated samples, malformed
+   inputs, Permit/Permit2 variants, uncertain signing cases, exact/lookalike
+   poisoning controls, wallet-history cases, p50/p95 latency and upstream
+   failure behavior. Keep this local/testnet-only unless a decision gate is met.
+3. **Keep Supplier Payment Assurance stable.** The production evidence-aware UX
+   is now part of the Dubai judging surface. Do not make nonessential frontend
+   changes while judging is active; any future improvement should be small,
+   tested and separately approved.
+4. **Payment Destination Verification re-check complete.** The correct
+   canonical intent is `PAYMENT_DESTINATION_VERIFY_GENERAL` and it is now
+   schema-ready with five incumbent miners. Do not register automatically;
+   evaluate whether Cognivern can add differentiated recipient/evidence
+   reasoning beyond ENS/address/code/blocklist checks before investing.
+5. **Use explicit investment gates.** Premium evidence sources, persistent
+   quota telemetry, chain RPC/contract context, sanctions-list evidence and
+   simulation/state diffs are justified only after validator feedback, visible
+   demand, or a clear product need inside Supplier Payment Assurance.
+6. **Preserve deployment hygiene.** The unrelated pre-existing Canton replay CI
+   failure should not be treated as payment-risk evidence. Repo hygiene and
+   unrelated dirty files should be resolved separately rather than swept into
+   payment-security work.
 
 ## Operational constraints
 
