@@ -58,8 +58,8 @@ Initial priority after inspecting the live catalog:
 3. **Payment Destination Verification** — best conceptual fit and now
    confirmed schema-ready under the canonical intent
    `PAYMENT_DESTINATION_VERIFY_GENERAL`, but already competitive with five
-   miners. Treat it as an implementation decision, not an automatic
-   registration.
+   miners when probed and six by the later catalog scan. Treat it as an
+   implementation decision, not an automatic registration.
 
 Defer initially:
 
@@ -112,16 +112,18 @@ subsequently allowed and inspected.
 
 | Intent | Catalog state | Miners observed | Note |
 | --- | --- | ---: | --- |
-| `TRANSACTION_SIGNING_RISK_GENERAL` | ready, judgment class | 5 | Inputs: `payload`, `chain`, optional `origin`. Output: `recommendation` (`sign/caution/reject`), `risk_level`, `signals`, `summary`. |
-| `ADDRESS_POISONING_DETECTION_GENERAL` | ready, hybrid class | 6 | Inputs: `address`, optional `intended_address`, optional `wallet`, `chain`. Scored output: `poisoned`; off-chain `matched_address`, `signals`, `summary`. |
-| `BLOCKCHAIN_ADDRESS_RISK_GENERAL` | ready, judgment class | 4 | Inputs: `address`, `chain`. Output: `risk_level`, `risk_score`, `signals`, `summary`. |
-| `TRANSACTION_SIMULATION_GENERAL` | ready, hybrid class | 3 | Inputs: `transaction`, `chain`. Scored output: `success`; off-chain revert reason, asset changes, summary. |
-| `PAYMENT_DESTINATION_VERIFY_GENERAL` | ready, hybrid class | 5 | Inputs: `address`, `recipient`, `chain`, optional `asset`. Scored output: `verified`; processed `is_contract`; off-chain `resolved_address`, `summary`. Corrected catalog name: the canonical intent uses `VERIFY`, not `VERIFICATION`. |
+| `TRANSACTION_SIGNING_RISK_GENERAL` | ready, judgment class | 6 | Inputs: `payload`, `chain`, optional `origin`. Output: `recommendation` (`sign/caution/reject`), `risk_level`, `signals`, `summary`. |
+| `ADDRESS_POISONING_DETECTION_GENERAL` | ready, hybrid class | 7 | Inputs: `address`, optional `intended_address`, optional `wallet`, `chain`. Scored output: `poisoned`; off-chain `matched_address`, `signals`, `summary`. |
+| `BLOCKCHAIN_ADDRESS_RISK_GENERAL` | ready, judgment class | 5 | Inputs: `address`, `chain`. Output: `risk_level`, `risk_score`, `signals`, `summary`. |
+| `TRANSACTION_SIMULATION_GENERAL` | ready, hybrid class | 4 | Inputs: `transaction`, `chain`. Scored output: `success`; off-chain revert reason, asset changes, summary. |
+| `PAYMENT_DESTINATION_VERIFY_GENERAL` | ready, hybrid class | 6 | Inputs: `address`, `recipient`, `chain`, optional `asset`. Scored output: `verified`; processed `is_contract`; off-chain `resolved_address`, `summary`. Corrected catalog name: the canonical intent uses `VERIFY`, not `VERIFICATION`. |
 | `TOKEN_SECURITY_VERIFICATION_GENERAL` | not ready | 0 | Same missing-format state. |
 | `STABLECOIN_PEG_VERIFICATION_GENERAL` | not ready | 0 | Same missing-format state. |
 | `SOURCE_OF_FUNDS_TRACING_GENERAL` | not ready | 0 | Same missing-format state. |
 
-Competition is already real and is increasing quickly. The current signing-risk
+Competition is already real and is increasing quickly: miner counts in the table
+reflect the 12:50Z scan, and `livecert-presign`/`livecert-payee` appeared after
+the first benchmark probe the same hour. The current signing-risk
 miners describe EIP-712 Permit/Permit2 parsing, marketplace-order inspection,
 unlimited-approval detection, raw-hash detection, plain-message screening,
 GoPlus spender/target checks, phishing-site checks and, in one newer miner,
@@ -152,16 +154,17 @@ cd packages/payment-risk-miner
 npm run observe:telegraph -- --epochs 8 --out /tmp/telegraph-observe.json
 ```
 
-At the 12:34Z scan on 2 January 2027, the ready payment-security intents still
+At the 12:50Z scan on 2 January 2027, the ready payment-security intents still
 had no leaderboard rows. Finalized paid-consumer deliveries in the scanned
 window were very small: signing risk 2 rows/20,000 micro-USDC from two distinct
 payers, address risk 2 rows/20,000 micro-USDC, poisoning 1 row/10,000
-micro-USDC, and transaction simulation 1 row/10,000 micro-USDC. Payment
-destination had no rows. The paid rows were served by incumbent miner ids
-8029/8003, 8030/7999, 8000 and 8002 respectively — none were served by the
-Cognivern registrations. These rows are classified `paid_consumer`, but the
-volume is small enough that they may still be validation, integration or test
-traffic. Do not read them as proven commercial demand.
+micro-USDC, transaction simulation 1 row/10,000 micro-USDC, and payment
+destination 1 row/10,000 micro-USDC. The rows were served by incumbent miners
+8029/8003 (signing), 8030/7999 (address risk), 8000 (poisoning), 8002
+(simulation) and 8001 (payment destination); none were served by the Cognivern
+registrations. These rows are classified `paid_consumer`, but the volume is
+small enough that they may still be validation, integration or test traffic. Do
+not read them as proven commercial demand.
 
 Validation requirements are now clearer:
 
@@ -387,7 +390,8 @@ upstream-fault injection. Those remain benchmark gaps.
 Payment-destination readiness probe:
 
 The corrected canonical intent `PAYMENT_DESTINATION_VERIFY_GENERAL` is active,
-schema-ready and already served by five miners. A one-repetition five-case probe
+schema-ready and already served by five miners when probed (six in the later
+catalog scan after `livecert-payee` appeared). A one-repetition five-case probe
 now exists in the same benchmark harness (`--suite destination`): correct
 `vitalik.eth`, dead-address negative control, exact address-as-recipient,
 USDC-to-token-contract negative control, and an unverifiable plain company
@@ -577,9 +581,10 @@ Dubai judge surface:
    tested and separately approved.
 4. **Payment Destination Verification re-check complete.** The correct
    canonical intent is `PAYMENT_DESTINATION_VERIFY_GENERAL` and it is now
-   schema-ready with five incumbent miners. Do not register automatically;
-   evaluate whether Cognivern can add differentiated recipient/evidence
-   reasoning beyond ENS/address/code/blocklist checks before investing.
+   schema-ready with five incumbent miners when probed and six shortly after.
+   Do not register automatically; evaluate whether Cognivern can add
+   differentiated recipient/evidence reasoning beyond ENS/address/code/blocklist
+   checks before investing.
 5. **Use explicit investment gates.** Premium evidence sources, persistent
    quota telemetry, chain RPC/contract context, sanctions-list evidence and
    simulation/state diffs are justified only after validator feedback, visible
