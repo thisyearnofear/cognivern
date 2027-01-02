@@ -1,6 +1,6 @@
 # Hackathon & Program Pipeline — selection doctrine and live evaluation
 
-> Status as of **2026-12-11**. Update when opportunities are evaluated, entered,
+> Status as of **2027-01-02**. Update when opportunities are evaluated, entered,
 > or concluded. Entered programs graduate to the program status table in
 > [`README.md`](./README.md); concluded submission material archives to
 > [`history/`](./history/) per repo convention.
@@ -191,6 +191,47 @@ enter when at least loop advancement and rail permanence are strong passes.
     on Milestone C; treat prizes as noise.
 - **Verdict: enter Track 2** (tools & toolkits). Build only Milestone C scope;
   no track-1 agent, no sponsor-chasing features.
+
+## Live evaluation — 2026-12-30 scan, updated 2027-01-02
+
+### X Layer × Pump.fun Post-Quantum Season — **aligned; primary candidate**
+
+- **What:** online hackathon running Dec 30 2026–Jan 6 2027; registration and
+  submission close **Jan 6 2027 23:59 UTC**. The official event page was
+  re-checked on Jan 2 through the guarded retrieval boundary: 100K USDT prize
+  pool (70k/20k/10k), winners scheduled for Jan 7, demo video recommended but
+  not required. Entries must use X Layer mainnet post-quantum capabilities and
+  provide working verification material. Existing projects are eligible, but
+  only substantial new in-window development is judged.
+- **Best entry shape:** **post-quantum mandate proofs for agentic spend** —
+  sign canonical evidence/policy commitments with ML-DSA and verify them
+  onchain through the X Layer precompile before anchoring the proof. Detailed
+  scope and honesty boundaries live in
+  [`X_LAYER_POST_QUANTUM_SEASON.md`](./X_LAYER_POST_QUANTUM_SEASON.md).
+- **Alignment-filter application:**
+  - **Loop advancement: strong pass.** The work hardens the proof/audit rail
+    at the exact point where authorization evidence enters the immutable
+    record.
+  - **Rail permanence: strong pass.** A PQ-aware proof verifier is a permanent
+    migration-ready rail if built cleanly; the hackathon video and badge are
+    disposable.
+  - **Stack adjacency: strong pass.** X Layer is already in the rail set and
+    `GovernanceProofV2` is live on X Layer mainnet chain 196.
+  - **Eligibility honesty: pass with boundary discipline.** Existing projects
+    are explicitly eligible, but the submission must clearly isolate substantial
+    new in-window work and must not overclaim the pre-existing governance-proof
+    rail.
+  - **Timeline cost: pass only if narrow.** Registration closes Jan 6 and the
+    window collides with other January deadlines. The viable scope is
+    one contract, one SDK signing path, one verifier UI/API path, and a
+    tamper-rejection demo — not a wallet or account migration.
+  - **Distribution value: moderate-to-strong.** X Layer ecosystem visibility
+    is directly relevant to an existing mainnet rail; the Pump.fun consumer
+    framing is less natural, so the entry should lead with business value
+    rather than meme energy.
+- **Verdict: primary candidate, but not yet an entry.** Register only if the
+  accept/reject precompile path can be demonstrated by Jan 5 with time left
+  for polish; eligibility itself is no longer the blocker.
 
 ## Ruled out in this scan (for the record)
 

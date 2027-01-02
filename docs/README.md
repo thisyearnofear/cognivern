@@ -69,6 +69,7 @@ never bake deadlines into `AGENTS.md` or rail docs.
 | ETHGlobal Agentic Markets | Hackathon | Preparing — aligned; application not yet submitted; apply by Dec 2 17:00 UTC; build window Dec 3 17:00 UTC–Dec 6 17:00 UTC; continuity track recommended | [HACKATHON_PIPELINE.md](./HACKATHON_PIPELINE.md) |
 | Celo Agents Open for Business | Hackathon | Evaluating — aligned (Altana/Verified tracks); ends Dec 7 2026; can double-count the Prezenti Celo-mainnet milestone | [HACKATHON_PIPELINE.md](./HACKATHON_PIPELINE.md) |
 | Colosseum Eternal | Ongoing sprint program | Aligned — start 4-week sprint when Solana settlement evidence is ready; feeds Spring 2027 hackathon | [HACKATHON_PIPELINE.md](./HACKATHON_PIPELINE.md) |
+| X Layer × Pump.fun Post-Quantum Season | Hackathon | Evaluating — strongest current fit; registration closes Jan 6 2027 23:59 UTC; existing projects eligible but only substantial in-window work is judged | [assessment](./X_LAYER_POST_QUANTUM_SEASON.md) · [GOVERNANCE_PROOFS.md](./GOVERNANCE_PROOFS.md) |
 | Zapier Build Week | Usage challenge (not a hackathon, no prizes) | Parked — fictional two-pass rehearsal done; no operator or live Zapier run yet; free-call window ends 5 Jan 2027 | [ZAPIER_BUILD_WEEK.md](./ZAPIER_BUILD_WEEK.md) |
 | HackCanton S2 | Hackathon | Concluded | [CANTON.md](./CANTON.md) (rail code remains; ledger infrastructure paused) |
 | Cleanverse Build: Trusted Assets | Hackathon | Concluded Aug 9 2026 | [history submission](./history/HACKATHON_SUBMISSION_CLEANVERSE.md) |
