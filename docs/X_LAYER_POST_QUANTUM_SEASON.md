@@ -170,3 +170,14 @@ work rather than demonstrate a narrow new capability.
 - 2027-01-02 — official event page re-checked through the guarded retrieval
   boundary; existing-project eligibility confirmed, subject to substantial
   in-window development and honest separation of new work.
+- 2027-01-02 — **feasibility spike PASSED.** The ML-DSA-65 precompile at
+  `0x786c617965720000000000000000000000000100` is live on mainnet (activation
+  block 79,227,000; verified past it). Read-only `eth_call` reproduction with
+  `@noble/post-quantum` 0.7.1 (the exact version the official `xlayer-pqc` SDK
+  pins): valid signature → `0x…01`; tampered message → `0x…00`; tampered
+  signature → `0x…00`; wrong key → `0x…00`. Input format confirmed as
+  EIP-8355-style `pubkey(1952) || signature(3309) || message`, empty FIPS 204
+  context. No funds moved; spike artifacts at `~/Dev/xlayer-pq-spike`
+  (uncommitted scratch). The Jan 5 go/no-go technical gate is met early; the
+  remaining decision is whether the full in-window build (contract, backend
+  signing path, UI, submission) is worth the 4-day budget.
