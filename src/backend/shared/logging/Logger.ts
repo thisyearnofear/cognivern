@@ -16,6 +16,8 @@ export interface LogContext {
 }
 
 export class Logger {
+  private static processErrorHandlersInstalled = false;
+
   private winston: winston.Logger;
   private serviceName: string;
 
@@ -28,6 +30,8 @@ export class Logger {
   }
 
   private createWinstonLogger(level: LogLevel): winston.Logger {
+    const installProcessErrorHandlers = !Logger.processErrorHandlersInstalled;
+    Logger.processErrorHandlersInstalled = true;
     const formats = [
       winston.format.timestamp(),
       winston.format.errors({ stack: true }),
@@ -77,17 +81,21 @@ export class Logger {
           : []),
       ],
 
-      // Handle uncaught exceptions and rejections
-      exceptionHandlers: [
-        new winston.transports.File({
-          filename: `logs/${this.serviceName}-exceptions.log`,
-        }),
-      ],
-      rejectionHandlers: [
-        new winston.transports.File({
-          filename: `logs/${this.serviceName}-rejections.log`,
-        }),
-      ],
+      // Handle uncaught exceptions and rejections once per process, not once per service logger.
+      ...(installProcessErrorHandlers
+        ? {
+            exceptionHandlers: [
+              new winston.transports.File({
+                filename: `logs/${this.serviceName}-exceptions.log`,
+              }),
+            ],
+            rejectionHandlers: [
+              new winston.transports.File({
+                filename: `logs/${this.serviceName}-rejections.log`,
+              }),
+            ],
+          }
+        : {}),
     });
   }
 
