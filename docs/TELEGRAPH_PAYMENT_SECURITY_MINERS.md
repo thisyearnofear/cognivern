@@ -251,11 +251,12 @@ Implemented:
 - `GET /health`;
 - Telegraph-compatible response envelopes including exact processed/scored
   fields plus `brief`, `answer` and `as_of` metadata;
-- additive `next_action` guidance in the local runtime responses, tailored to
-  blind signing, standing/unlimited permissions, phishing origins, zero-priced
-  orders, unavailable evidence, poisoning matches, exact matches and
-  insufficient recipient evidence. This is implemented and tested locally but
-  has **not** been redeployed to the live service yet;
+- additive `next_action` guidance in runtime responses, tailored to blind
+  signing, standing/unlimited permissions, phishing origins, zero-priced orders,
+  unavailable evidence, poisoning matches, exact matches and insufficient
+  recipient evidence. The live service was redeployed with this additive field
+  on 2027-01-02; public smoke returned it for both the blind signing hash and
+  exact-address poisoning controls;
 - `next_action` is intentionally additive runtime output only: it is not
   declared in the registered YAML schemas yet, so the registered YAML hashes
   remain unchanged. Declare it in the schema only when a validation-enabled

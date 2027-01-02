@@ -208,11 +208,12 @@ Gaps fixed in this pass:
 - the slip now shows artifact generation time and a point-in-time evidence
   caveat beside the hash;
 - public evidence exhibits now carry explicit next actions;
-- the local payment-risk miner implementation now includes additive
-  `next_action` copy tailored to blind signing, standing/unlimited permissions,
-  phishing origins, zero-priced orders, unavailable evidence, poisoning matches,
-  exact matches and insufficient recipient evidence. The live public miner
-  service has not yet been redeployed with this additive field.
+- the payment-risk miner implementation now includes additive `next_action`
+  copy tailored to blind signing, standing/unlimited permissions, phishing
+  origins, zero-priced orders, unavailable evidence, poisoning matches, exact
+  matches and insufficient recipient evidence. The live public miner service was
+  redeployed with this additive field on 2027-01-02 without changing the
+  registered YAML schemas or hashes.
 
 Remaining gaps:
 
