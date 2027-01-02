@@ -36,6 +36,46 @@ function maxRecommendation(current, candidate) {
   return RECOMMENDATION_ORDER[candidate] > RECOMMENDATION_ORDER[current] ? candidate : current;
 }
 
+function primarySigningNextAction(recommendation, signals) {
+  const codes = new Set(signals.map((item) => item.code));
+  if (codes.has('secret_material_request')) {
+    return 'Never sign or submit seed phrases, private keys, or secret material. Close the request and treat the requester as hostile.';
+  }
+  if (codes.has('blind_hash_signing')) {
+    return 'Do not sign an unreadable hash. Require the wallet or application to decode the transaction or typed data into human-readable fields; reject it if it cannot.';
+  }
+  if (codes.has('goplus_phishing_site_detected')) {
+    return 'Close the requesting site and verify the official URL through an independent channel before considering any signature.';
+  }
+  if (codes.has('token_allowance_grant') || codes.has('approval_for_all_grant') || codes.has('token_permit_allowance') || codes.has('token_permit_typed_data')) {
+    return 'Do not sign standing or unlimited permission unless it is expected and independently verified. Prefer the smallest bounded, time-limited allowance and revoke permissions you no longer use.';
+  }
+  if (codes.has('zero_priced_asset_order') || codes.has('asset_order_signature')) {
+    return 'Do not sign the order until the asset, price, counterparty, marketplace, and expiration match the action you intended.';
+  }
+  if (recommendation === 'reject') {
+    return 'Do not sign. Reject the request unless independent verification proves the decoded effect is exactly what you intended.';
+  }
+  if (recommendation === 'caution') {
+    return 'Pause before signing. Verify recipient, spender, amount, chain, origin, and decoded effect; sign only if every field matches the intended action.';
+  }
+  return 'No critical deterministic signal was found. Confirm the recipient or spender, amount, chain, and origin before signing.';
+}
+
+function signingNextAction(recommendation, signals) {
+  const action = primarySigningNextAction(recommendation, signals);
+  const unavailable = signals.some((item) => item.code.endsWith('source_unavailable'));
+  if (!unavailable || /incomplete/i.test(action)) return action;
+  return `${action} Treat unavailable external evidence as incomplete, not clean.`;
+}
+
+function withNextAction(result) {
+  return {
+    ...result,
+    next_action: signingNextAction(result.recommendation, result.signals ?? []),
+  };
+}
+
 function riskyGoPlusFields(result) {
   const risky = [];
   for (const [key, value] of Object.entries(result ?? {})) {
@@ -50,7 +90,7 @@ function riskyGoPlusFields(result) {
 
 export async function analyzeSigningRiskWithEvidence(input = {}, options = {}) {
   const base = analyzeSigningRisk(input);
-  if (options.useGoPlus === false) return base;
+  if (options.useGoPlus === false) return withNextAction(base);
   const fetchImpl = options.fetchImpl ?? fetch;
   const { addresses } = extractSigningEntities(input.payload);
   const checks = [];
@@ -60,7 +100,7 @@ export async function analyzeSigningRiskWithEvidence(input = {}, options = {}) {
   if (input.origin) {
     checks.push({ kind: 'origin', origin: input.origin, promise: fetchGoPlusPhishingSite({ origin: input.origin, fetchImpl }) });
   }
-  if (!checks.length) return base;
+  if (!checks.length) return withNextAction(base);
 
   const settled = await Promise.all(checks.map(async (check) => ({ ...check, result: await check.promise })));
   const signals = [...base.signals];
@@ -111,12 +151,12 @@ export async function analyzeSigningRiskWithEvidence(input = {}, options = {}) {
     recommendation = maxRecommendation(recommendation, 'caution');
   }
 
-  return {
+  return withNextAction({
     recommendation,
     risk_level: riskLevel,
     signals,
     summary: summarizeWithEvidence(recommendation, riskLevel, signals),
-  };
+  });
 }
 
 function summarizeWithEvidence(recommendation, riskLevel, signals) {

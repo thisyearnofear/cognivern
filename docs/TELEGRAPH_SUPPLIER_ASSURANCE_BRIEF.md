@@ -24,6 +24,13 @@ agent-platform operator who already has a consequential supplier-release
 decision and needs a defensible record of why the payment was released, held,
 or rejected.
 
+
+The outcome and warning interface follows the durable payment-security UX
+contract in [`internals/payment-security-outcome-ux.md`](internals/payment-security-outcome-ux.md):
+the artifact leads with a controlled decision, gives one constructive next
+action, exposes evidence freshness and unavailable evidence explicitly, and
+reserves high-friction intervention for consequential high-confidence states.
+
 ## Interactive bounded runner
 
 `/supplier-assurance` also carries a controlled judge/evaluator runner. A

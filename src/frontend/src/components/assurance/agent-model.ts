@@ -387,6 +387,43 @@ export function headlineOf(phase: RunPhase, view: AgentView, elapsed: number): [
   return ['Cleared to release.', ' Nothing was paid.'];
 }
 
+export function nextActionLine(view: AgentView): string | null {
+  if (!view.finished) return null;
+  const { decision, missing } = view.finished;
+  const checks = finishedChecks(view);
+  const checkFailed = view.record?.checks.some((check) => check.step?.error) ?? false;
+
+  if (decision === 'proceed') {
+    return 'A named operator may authorize release in the payment system. This artifact is eligibility evidence; it does not move money.';
+  }
+  if (checks.some((check) => check.screen === 'hit')) {
+    return 'Do not release or reuse these payment details. Preserve this artifact and escalate the sanctions match to compliance.';
+  }
+  if (checks.some((check) => check.screen === 'review')) {
+    return 'Ask compliance to confirm or dismiss the possible match with independent identifiers such as date of birth, nationality or registration number; keep the payment held meanwhile.';
+  }
+  if (view.requirements.legal_identity === 'failed' || missing.includes('legal_identity')) {
+    return 'Collect authoritative registry or onboarding evidence for the legal identity before any release.';
+  }
+  if (checkFailed) {
+    return 'Rerun the failed check or buy independent evidence. An unavailable check is not a clear result.';
+  }
+  if (missing.includes('sanctions_clear')) {
+    return 'Obtain a second independent sanctions screen before release.';
+  }
+  if (decision === 'reject') {
+    return 'Do not release this payment. Preserve the artifact and route the supplier back through compliance review.';
+  }
+  return 'Route this artifact to the accountable approver. The payment stays held until the missing requirement is resolved.';
+}
+
+export function evidenceFreshnessLine(record: AgentRecord): string {
+  const generated = record.generatedAt
+    ? record.generatedAt.replace('T', ' ').replace(/\.\d+Z$/, 'Z').replace(/Z$/, ' UTC')
+    : 'at an unrecorded time';
+  return `Generated ${generated}. Evidence is point-in-time; recheck if the supplier, approval, chain state or sanctions data changes.`;
+}
+
 /* ---- timeline derivations ------------------------------------------------ */
 
 const SCREEN_NAMES: Record<string, string> = {

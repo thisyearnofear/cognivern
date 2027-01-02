@@ -92,6 +92,14 @@ whether the selected evidence provider is our miner or a better third-party
 Telegraph miner. Demand-side usefulness does not depend on winning every
 supply-side category.
 
+
+The outcome/output and warning-UX contract is now documented in
+[`docs/internals/payment-security-outcome-ux.md`](internals/payment-security-outcome-ux.md).
+It is the controlling design reference for adding payment-risk evidence to
+Supplier Payment Assurance: sparse high-friction intervention, one constructive
+next action, explicit evidence freshness/availability, and no treatment of
+simulation as execution truth.
+
 ## Live catalog reconnaissance — 2 January 2027
 
 Observed through the guarded retrieval boundary; raw catalog data was not
@@ -243,13 +251,22 @@ Implemented:
 - `GET /health`;
 - Telegraph-compatible response envelopes including exact processed/scored
   fields plus `brief`, `answer` and `as_of` metadata;
+- additive `next_action` guidance in the local runtime responses, tailored to
+  blind signing, standing/unlimited permissions, phishing origins, zero-priced
+  orders, unavailable evidence, poisoning matches, exact matches and
+  insufficient recipient evidence. This is implemented and tested locally but
+  has **not** been redeployed to the live service yet;
+- `next_action` is intentionally additive runtime output only: it is not
+  declared in the registered YAML schemas yet, so the registered YAML hashes
+  remain unchanged. Declare it in the schema only when a validation-enabled
+  registration update is actually worthwhile;
 - in-memory positive/negative caching and in-flight request sharing for public
   GoPlus and Routescan evidence, with cache counters exposed by `/health`;
 - separate draft manifests at
   `packages/payment-risk-miner/telegraph/cognivern-signing-risk.yaml` and
   `packages/payment-risk-miner/telegraph/cognivern-address-poisoning.yaml`,
   following the incumbent pattern of independent registrations per intent;
-- 30 passing `node:test` tests, including the official-style poisoning
+- 31 passing `node:test` tests, including the official-style poisoning
   lookalike fixture, exact-address control, processed signing fields, health,
   manifest serving, missing-input behavior, evidence-cache behavior and
   public-endpoint rate limiting.

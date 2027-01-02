@@ -436,6 +436,26 @@
   overflow-wrap: anywhere;
 }
 
+.nextAction {
+  margin-top: 14px;
+  border-left: 3px solid var(--blue);
+  padding: 8px 12px;
+  background: rgb(255 255 255 / 0.28);
+}
+.nextAction span {
+  display: block;
+  font: 700 10px var(--slip-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.nextAction p {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
 .costGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));

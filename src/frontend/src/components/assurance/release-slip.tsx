@@ -6,7 +6,9 @@ import { JsonTreeViewer } from '@/components/primitives/decision-ops';
 import {
   attestationLine,
   backRows,
+  evidenceFreshnessLine,
   modelAloneLine,
+  nextActionLine,
   money,
   serialOf,
   signatureLine,
@@ -256,6 +258,8 @@ export function AgentSlipBack({
   const record = view.record;
   if (!record) return null;
   const attestation = attestationLine(record);
+  const nextAction = nextActionLine(view);
+  const freshness = evidenceFreshnessLine(record);
   const fullyPriced = record.costAccounting.coverage === 'all_priced';
   const modelCost = fullyPriced ? money(record.costAccounting.modelCostUsd) : 'Incomplete';
   const totalLabel = fullyPriced ? 'Measured total' : 'Known subtotal';
@@ -287,6 +291,13 @@ export function AgentSlipBack({
         </div>
       ) : null}
 
+      {nextAction ? (
+        <div className={styles.nextAction}>
+          <span>Next action</span>
+          <p>{nextAction}</p>
+        </div>
+      ) : null}
+
       <div className={styles.costGrid}>
         <div className={styles.costCell}>
           <div className={styles.costLabel}>Evidence spend</div>
@@ -313,6 +324,7 @@ export function AgentSlipBack({
           <div className={styles.label}>This seal is drawn from the record’s hash</div>
           <div className={styles.hash}>{record.evidenceHash}</div>
           {attestation ? <p className={styles.note}>{attestation}</p> : null}
+          <p className={styles.note}>{freshness}</p>
           <div className={styles.actionsRow}>
             <button type="button" className={styles.paperButton} onClick={onCopyHash}>
               {copied === 'hash' ? 'Copied' : 'Copy hash'}

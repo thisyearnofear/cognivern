@@ -76,4 +76,5 @@ test('unavailable GoPlus evidence is explicit and not treated as clean', async (
   assert.equal(result.risk_level, 'HIGH');
   assert.ok(result.signals.some((item) => item.code === 'goplus_address_source_unavailable'));
   assert.match(result.summary, /not treated as clean/i);
+  assert.match(result.next_action, /evidence as incomplete/i);
 });

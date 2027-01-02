@@ -154,6 +154,11 @@ export function EvidenceCaseExplorer() {
           </div>
         </dl>
 
+        <div className="mt-3 rounded-xl border border-primary/25 bg-primary/[0.05] px-3 py-2.5">
+          <div className="text-[10px] font-medium uppercase tracking-wide text-primary">Next action</div>
+          <p className="mt-1 text-xs leading-relaxed text-foreground">{selected.nextAction}</p>
+        </div>
+
         <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.05] px-3 py-2.5 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
           {selected.boundary}
         </div>

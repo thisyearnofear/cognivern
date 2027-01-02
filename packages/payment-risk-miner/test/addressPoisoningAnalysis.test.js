@@ -64,4 +64,12 @@ test('wallet history unavailable is explicit rather than clean', async () => {
   assert.equal(result.poisoned, false);
   assert.ok(result.signals.some((item) => item.code === 'wallet_history_unavailable'));
   assert.match(result.summary, /not treated as a clean result/i);
+  assert.match(result.next_action, /do not treat the result as clean/i);
+});
+
+test('invalid subject address is a do-not-pay action rather than a clean negative', async () => {
+  const result = await analyzeAddressPoisoning({ address: 'not-an-address', chain: 'ethereum' });
+  assert.equal(result.poisoned, false);
+  assert.match(result.summary, /insufficient evidence/i);
+  assert.match(result.next_action, /do not pay/i);
 });

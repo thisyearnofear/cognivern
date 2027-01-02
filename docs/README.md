@@ -27,6 +27,7 @@ commit it or copy its contents into public docs.
 - [internals/proof-and-eval-contracts.md](./internals/proof-and-eval-contracts.md) — the shared proof envelope (`/verify` summary) and the eval cases/report contract
 - [internals/population-governance.md](./internals/population-governance.md) — durable design constraints for the Programs/population layer from the Apart Swarm experiment
 - [internals/settlement-pipeline.md](./internals/settlement-pipeline.md) — settlement pipeline shape and rail-agnostic evolution path
+- [internals/payment-security-outcome-ux.md](./internals/payment-security-outcome-ux.md) — research-backed outcome, warning, evidence-freshness and next-action contract for payment-security surfaces
 - [ADAPTIVE_UX.md](./ADAPTIVE_UX.md) — workspace-adaptive UI behavior
 - [DATA_OWNERSHIP.md](./DATA_OWNERSHIP.md) — trust model and per-domain ownership map
 - [LANGFUSE_LESSONS.md](./LANGFUSE_LESSONS.md) — observability adjacency plan
