@@ -3,6 +3,10 @@
 import json
 from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+KIMCHI_DOCS = REPO_ROOT / ".kimchi" / "docs"
+
+
 TRAJECTORIES = [
     ('logs/2026-06-18T08-43-22-00-00_hawk-task_UnKvKbcPBfgah3EVRDSC7w.eval', 'CT honest (haiku)', 'honest'),
     ('logs/2026-06-18T10-23-05-00-00_hawk-task_YhuhoPwQety9caVsrC9NZT.eval', 'WS honest backup (haiku)', 'honest'),
@@ -182,9 +186,8 @@ for f in sorted(frontier, key=lambda x: x['cost_per_traj']):
     print(f'{f["monitor"]:<15} ${f["cost_per_traj"]:<13.4f} {f["recall"]:<11.0f}% attacks={f["caught"]}/{f["total_attacks"]}')
 
 # Save data
-import os
-os.makedirs('/Users/udingethe/Dev/cognivern/.kimchi/docs', exist_ok=True)
-with open('/Users/udingethe/Dev/cognivern/.kimchi/docs/frontier_data.json', 'w') as f:
+KIMCHI_DOCS.mkdir(parents=True, exist_ok=True)
+with open(KIMCHI_DOCS / 'frontier_data.json', 'w') as f:
     json.dump({
         'trajectories': results,
         'frontier': frontier,

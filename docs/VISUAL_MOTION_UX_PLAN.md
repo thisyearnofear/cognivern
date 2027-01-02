@@ -78,14 +78,14 @@ A user moving through Cognivern immediately recognizes *where they are* and *wha
 ## 3. Design System Contract
 
 ### 3.1 Aesthetic Direction: "Precision Governance Instrument"
-Cognivern already has the right bones in <ref_file file="/Users/udingethe/Dev/cognivern/src/frontend/src/app/globals.css" />:
+Cognivern already has the right bones in `src/frontend/src/app/globals.css`:
 - **Typography:** `Space Grotesk` (display/headers), `Geist` (UI copy), `JetBrains Mono` (hashes, amounts, code — always with `tabular-nums` when values change or align in columns).
 - **Color Grammar (Strict Semantic Discipline):**
   - **Sky Blue (`--primary`, `oklch(0.62 0.19 250)`):** Governance control plane, active selection, interactive rail focus.
   - **Emerald (`emerald-500/600`):** Approved / auto-pass / verified integrity / production live.
   - **Amber (`amber-500/600`):** Held for human judgment / sandbox mode / FHE confidential boundary / escrow pending.
   - **Crimson (`destructive` / `red-500/600`):** Hard stop / denied / blocked / irreversible warning.
-  - **Fix Brand Drift:** Replace the hardcoded purple `#7c3aed` dark-only RainbowKit theme in <ref_snippet file="/Users/udingethe/Dev/cognivern/src/frontend/src/components/providers.tsx" lines="21-22" /> with dynamic light/dark theme synced to `next-themes` using Cognivern's sky-blue accent (`#0284c7` / `#38bdf8`).
+  - **Fix Brand Drift:** Replace the hardcoded purple `#7c3aed` dark-only RainbowKit theme in `src/frontend/src/components/providers.tsx` with dynamic light/dark theme synced to `next-themes` using Cognivern's sky-blue accent (`#0284c7` / `#38bdf8`).
 
 ### 3.2 Motion Grammar (`src/frontend/src/lib/motion-tokens.ts`)
 Centralize every spring, curve, and duration into one typed module. No magic numbers scattered across components.
@@ -266,7 +266,7 @@ To avoid generic AI-slop illustrations while staying lightweight and theme-nativ
   - `empty-sealed-bid-plate.tsx` — Three isometric folded envelopes orbiting a central shield lock.
   - `empty-spend-plate.tsx` — Unfunded mandate reservoir vessel connected by a dotted conduit to an agent node.
   - `onboarding-plate.tsx` — Reactive 4-state schematic driven by `step` (`0: Keycard → 1: Live BoundaryBar responding to Strict/Moderate/Relaxed → 2: Agent Identity Node linking to Key → 3: Live Shield Gate`), replacing static 48px Lucide icons in `OnboardingWizard`.
-- **Integration with `PageState` (<ref_file file="/Users/udingethe/Dev/cognivern/src/frontend/src/components/ui/error-state.tsx" />):** Add optional `illustration?: ReactNode` prop to `PageState`, retiring the ubiquitous gray `HelpCircle` circle on every empty state.
+- **Integration with `PageState` (`src/frontend/src/components/ui/error-state.tsx`):** Add optional `illustration?: ReactNode` prop to `PageState`, retiring the ubiquitous gray `HelpCircle` circle on every empty state.
 
 ---
 
@@ -277,10 +277,10 @@ To avoid generic AI-slop illustrations while staying lightweight and theme-nativ
     - **Demo / Sandbox:** Crisp **2px amber top hairline** across the entire viewport (`bg-amber-500/80`) + subtle amber-tinted 36px bar with a single `FlaskConical` icon, compact label `Sandbox`, a 3-word cue (`Sample data only`), and one `Switch to Production →` button.
     - **Production:** Quiet **2px emerald/sky top hairline** (no bulky bar taking vertical space; mode switch lives cleanly in the sidebar `ModeSwitch`).
   - **Deleted redundancy:**
-    - Remove the infinite-shimmer `Demo Mode` animated box in `AppSidebar` (<ref_snippet file="/Users/udingethe/Dev/cognivern/src/frontend/src/components/layout/app-sidebar.tsx" lines="123-138" />).
-    - Remove the `"Demo workspace · Sample data · No real funds can move"` subtitle in `Dashboard` (<ref_snippet file="/Users/udingethe/Dev/cognivern/src/frontend/src/components/dashboard/dashboard.tsx" lines="160-165" />).
+    - Remove the infinite-shimmer `Demo Mode` animated box in `AppSidebar` (`src/frontend/src/components/layout/app-sidebar.tsx`).
+    - Remove the `"Demo workspace · Sample data · No real funds can move"` subtitle in `Dashboard` (`src/frontend/src/components/dashboard/dashboard.tsx`).
     - Remove the `"Nothing in demo mode moves real funds"` disclaimer in `WorkspaceNextAction`.
-    - Convert `WelcomeOverlay` (<ref_file file="/Users/udingethe/Dev/cognivern/src/frontend/src/components/ui/welcome-overlay.tsx" />) from an auto-popping modal on load to an explicit `"Take interactive tour"` trigger in Help / Demo bar so visitors land immediately in the live product.
+    - Convert `WelcomeOverlay` (`src/frontend/src/components/ui/welcome-overlay.tsx`) from an auto-popping modal on load to an explicit `"Take interactive tour"` trigger in Help / Demo bar so visitors land immediately in the live product.
     - Remove the redundant `WorkspaceStatusLine` prose banner on `SealedBidPage` when already covered by `AmbientModeChrome` (keep only a compact inline `Canton live` / `Settlement pending` dot-badge beside the header).
 
 ---

@@ -8,7 +8,7 @@
  *
  * The live API docs are at:
  *   https://api.cognivern.persidian.com/api/docs (Swagger)
- *   /Users/udingethe/Dev/cognivern/docs/DEV.md
+ *   docs/DEV.md in this repository
  */
 
 export interface CognivernToolContext {

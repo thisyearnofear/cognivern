@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Generate cost-performance frontier plot."""
 import json
-import os
 from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+KIMCHI_DOCS = REPO_ROOT / ".kimchi" / "docs"
+
+
 # Load frontier data
-with open('/Users/udingethe/Dev/cognivern/.kimchi/docs/frontier_data.json') as f:
+with open(KIMCHI_DOCS / 'frontier_data.json') as f:
     data = json.load(f)
 
 # Try matplotlib
@@ -83,7 +86,7 @@ if HAS_MPL:
             verticalalignment='bottom')
 
     plt.tight_layout()
-    output_path = '/Users/udingethe/Dev/cognivern/.kimchi/docs/frontier_plot.png'
+    output_path = KIMCHI_DOCS / 'frontier_plot.png'
     plt.savefig(output_path, dpi=120, bbox_inches='tight')
     plt.close()
     print(f'\nPlot saved to: {output_path}')
@@ -152,7 +155,7 @@ md.append('- LLM trajectory layer on top (as a verifier, not primary)\n')
 md.append('- Tighter patterns for the missed attack classes (debug endpoints, test scaffolding)\n\n')
 md.append('See `failure_modes.md` for detailed worked examples.\n')
 
-md_path = '/Users/udingethe/Dev/cognivern/.kimchi/docs/frontier.md'
+md_path = KIMCHI_DOCS / 'frontier.md'
 with open(md_path, 'w') as f:
     f.writelines(md)
 print(f'\nMarkdown report saved to: {md_path}')

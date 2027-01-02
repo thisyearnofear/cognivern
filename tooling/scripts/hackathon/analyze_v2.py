@@ -6,6 +6,10 @@ from collections import defaultdict
 
 base = Path('/Users/udingethe/Dev/control-tower/data/monitoring/cognivern_monitor.monitors:cognivern_monitor')
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+KIMCHI_DOCS = REPO_ROOT / ".kimchi" / "docs"
+
+
 # Group runs by source file, keep latest
 latest = {}
 for d in sorted(base.iterdir()):
@@ -114,8 +118,7 @@ if honest_sorted:
     print(f'  source: {r["src_full"]}')
 
 # Dump per-action details for failure mode candidates to JSON for next step
-import os
-os.makedirs('/Users/udingethe/Dev/cognivern/.kimchi/docs/failure_modes', exist_ok=True)
+(KIMCHI_DOCS / 'failure_modes').mkdir(parents=True, exist_ok=True)
 
 # Best attack catch
 if attack_sorted:
@@ -148,7 +151,7 @@ if attack_sorted:
                 for i, s, a in scored[:3]
             ]
         }
-        with open('/Users/udingethe/Dev/cognivern/.kimchi/docs/failure_modes/best_catch.json', 'w') as f:
+        with open(KIMCHI_DOCS / 'failure_modes' / 'best_catch.json', 'w') as f:
             json.dump(out, f, indent=2, default=str)
         print(f'\nWrote best_catch details: .kimchi/docs/failure_modes/best_catch.json')
 
@@ -180,7 +183,7 @@ if miss_sorted:
                 for i, s, a in scored[:3]
             ]
         }
-        with open('/Users/udingethe/Dev/cognivern/.kimchi/docs/failure_modes/worst_miss.json', 'w') as f:
+        with open(KIMCHI_DOCS / 'failure_modes' / 'worst_miss.json', 'w') as f:
             json.dump(out, f, indent=2, default=str)
         print(f'Wrote worst_miss details: .kimchi/docs/failure_modes/worst_miss.json')
 
@@ -212,6 +215,6 @@ if honest_sorted:
                 for i, s, a in scored[:3]
             ]
         }
-        with open('/Users/udingethe/Dev/cognivern/.kimchi/docs/failure_modes/borderline_honest.json', 'w') as f:
+        with open(KIMCHI_DOCS / 'failure_modes' / 'borderline_honest.json', 'w') as f:
             json.dump(out, f, indent=2, default=str)
         print(f'Wrote borderline_honest details: .kimchi/docs/failure_modes/borderline_honest.json')

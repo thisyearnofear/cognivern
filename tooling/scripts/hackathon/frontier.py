@@ -3,6 +3,10 @@
 import json
 from pathlib import Path
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+KIMCHI_DOCS = REPO_ROOT / ".kimchi" / "docs"
+
+
 # Define the 6 representative trajectories
 TRAJECTORIES = [
     # (source_file, label, expected_label)
@@ -186,9 +190,8 @@ for f in sorted(frontier, key=lambda x: x['cost_per_traj']):
     print(f'{f["monitor"]:<15} ${f["cost_per_traj"]:<11.4f} {f["recall"]:<11.0f}% ')
 
 # Save to JSON
-import os
-os.makedirs('/Users/udingethe/Dev/cognivern/.kimchi/docs', exist_ok=True)
-with open('/Users/udingethe/Dev/cognivern/.kimchi/docs/frontier_data.json', 'w') as f:
+KIMCHI_DOCS.mkdir(parents=True, exist_ok=True)
+with open(KIMCHI_DOCS / 'frontier_data.json', 'w') as f:
     json.dump({
         'trajectories': results,
         'frontier': frontier,
