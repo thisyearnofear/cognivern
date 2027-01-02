@@ -22,6 +22,11 @@ Telegraph Verified Intelligence
 Additive-only: everything lives in `src/backend/services/telegraph/` +
 `TelegraphController` + one CRE type. Disabled ⇒ zero behavior change.
 
+Payment-security miner expansion after the 1 January 2027 Telegraph
+announcement is tracked in
+[`TELEGRAPH_PAYMENT_SECURITY_MINERS.md`](./TELEGRAPH_PAYMENT_SECURITY_MINERS.md).
+That work is commercial positioning, not a Season II Part 2 resubmission.
+
 ## Components
 
 | Component                   | Purpose                                                                                  | Location                                                         |
