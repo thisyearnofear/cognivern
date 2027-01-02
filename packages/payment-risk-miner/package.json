@@ -1,0 +1,14 @@
+{
+  "name": "@cognivern/payment-risk-miner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "main": "index.js"
+}

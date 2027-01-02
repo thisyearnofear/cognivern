@@ -1,0 +1,138 @@
+---
+version: '1'
+kind: miner
+slug: cognivern-address-poisoning
+protocol: generic
+name: Cognivern Address Poisoning Evidence
+base_url: https://api.cognivern.persidian.com/payment-risk
+description: Evidence-first recipient lookalike checks. Compares exact intended addresses,
+  detects display-prefix/suffix collisions, and examines wallet history for zero-value
+  lookalike counterparties through public Routescan/Etherscan-compatible token-transfer
+  evidence. Missing or unavailable evidence is explicit and never treated as clean.
+  Built for ADDRESS_POISONING_DETECTION_GENERAL.
+docs:
+  website: https://cognivern.persidian.com
+  repository: https://github.com/thisyearnofear/cognivern
+auth:
+  type: none
+rate_limit_per_sec: 2
+cache_ttl_sec: 15
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+limitations:
+- code: PUBLIC_EVIDENCE_SCOPE
+  message: Public GoPlus and Routescan/Etherscan-compatible evidence is reconciled,
+    but absence of a flag is not proof that an address, contract or origin is safe.
+- code: CHAIN_COVERAGE
+  message: Wallet-history evidence uses public Routescan/Etherscan-compatible token-transfer
+    history for supported EVM mainnets; unsupported or test chains receive deterministic
+    comparison plus explicit insufficient-evidence signals.
+- code: SOURCE_AVAILABILITY
+  message: If an upstream evidence source cannot be read, its status is reported as
+    unavailable rather than silently treated as clean.
+errors:
+  message_path: message
+  code_path: error
+endpoints:
+- path: "/address-poisoning"
+  external_path: "/address-poisoning"
+  method: GET
+  intents:
+  - ADDRESS_POISONING_DETECTION_GENERAL
+  description: 'ADDRESS_POISONING_DETECTION_GENERAL. Check whether an address is an
+    exact intended recipient or a display-prefix/suffix lookalike, and optionally
+    reconcile recent wallet token-transfer history for zero-value lookalike counterparties.
+    Returns the scored Boolean poisoned plus evidence signals.
+
+'
+  params:
+    query:
+      required:
+      - name: address
+        type: string
+        intents:
+        - ADDRESS_POISONING_DETECTION_GENERAL
+        description: Address to check.
+      - name: chain
+        type: string
+        intents:
+        - ADDRESS_POISONING_DETECTION_GENERAL
+        description: Chain, for example ethereum or base.
+      optional:
+      - name: intended_address
+        type: string
+        intents:
+        - ADDRESS_POISONING_DETECTION_GENERAL
+        description: The address it should be.
+      - name: wallet
+        type: string
+        intents:
+        - ADDRESS_POISONING_DETECTION_GENERAL
+        description: Wallet whose recent token-transfer history should be searched.
+input_schema:
+  type: object
+  required:
+  - address
+  - chain
+  properties:
+    address:
+      type: string
+      description: Address to check.
+    chain:
+      type: string
+      description: Chain, for example ethereum or base.
+    intended_address:
+      type: string
+      description: The address it should be.
+    wallet:
+      type: string
+      description: Wallet whose recent token-transfer history should be searched.
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: The verdict first, followed by evidence and source availability.
+    brief:
+      type: string
+    poisoned:
+      type: boolean
+    matched_address:
+      type: string
+    signals:
+      type: array
+    summary:
+      type: string
+    as_of:
+      type: string
+semantics:
+  signal_mapping:
+    label_field: brief
+    reason_field: answer
+  supported_intents:
+  - ADDRESS_POISONING_DETECTION_GENERAL
+intent_mapping:
+  ADDRESS_POISONING_DETECTION_GENERAL:
+    endpoint: "/address-poisoning"
+    input:
+      address:
+        from: address
+        how: Pass the subject address exactly as supplied, preserving case.
+      intended_address:
+        from: intended_address
+        how: Pass the intended recipient exactly as supplied when available.
+      wallet:
+        from: wallet
+        how: Pass the wallet whose history should be searched when available.
+      chain:
+        from: chain
+        how: Use the chain named by the request; preserve testnet names when supplied.
+    output:
+      poisoned:
+        path: poisoned
+      matched_address:
+        path: matched_address
+      signals:
+        path: signals
+      summary:
+        path: summary

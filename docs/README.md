@@ -43,6 +43,7 @@ commit it or copy its contents into public docs.
 - [MCP.md](./MCP.md) — spec-compliant MCP server rail; tool-agnostic sponsor integration doctrine
 - [TELEGRAPH.md](./TELEGRAPH.md) — verified AI intelligence, confidence-gated, x402-paid
 - [TELEGRAPH_COMMERCIALIZATION.md](./TELEGRAPH_COMMERCIALIZATION.md) — plan for turning Telegraph decision assurance into paid commercial evidence
+- [TELEGRAPH_PAYMENT_SECURITY_MINERS.md](./TELEGRAPH_PAYMENT_SECURITY_MINERS.md) — payment-security miner portfolio: signing-risk and address-poisoning canaries live on Telegraph testnet, payment-destination verification on watchlist
 - [TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md](./TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md) — buyer-facing Supplier Payment Assurance evidence brief and design-partner evaluation frame
 - [HYDRADB.md](./HYDRADB.md) — derived evidence/context graph
 - [GOVERNANCE_PROOFS.md](./GOVERNANCE_PROOFS.md) — append-only proof anchors on 0G and X Layer
@@ -53,7 +54,7 @@ commit it or copy its contents into public docs.
 
 ## Program status
 
-Status as of **2027-01-01**. Update this table when a program changes state;
+Status as of **2027-01-02**. Update this table when a program changes state;
 never bake deadlines into `AGENTS.md` or rail docs.
 
 | Program | Type | Status | Reference |
@@ -74,6 +75,7 @@ never bake deadlines into `AGENTS.md` or rail docs.
 | Flare Summer Signal | Hackathon | Concluded Aug 14 2026 | [history submission](./history/FLARE_SUMMER_SIGNAL.md) |
 | Lexsi AI Safety & Alignment | Hackathon | Concluded — submission window closed Nov 15 2026; v7 adapter/results documented; no outcome recorded | [experiment log](./history/LEXSI_HACKATHON.md) · [product translation](./LEXSI_PRODUCT.md) |
 | Apart Swarm Alignment | Hackathon | Concluded Nov 8 2026 — Kernel v8 results final | [archived doc](./history/APART_SWARM_2026.md) · [durable constraints](./internals/population-governance.md) |
+| Telegraph payment-security miner portfolio | Commercial build | Isolated public proof of concept deployed Jan 2 2027; address-poisoning canary active/routable as id 8026 and signing-risk active/routable as id 8031; validation is off network-side so no answer-quality approval is claimed; demand evidence remains weak | [TELEGRAPH_PAYMENT_SECURITY_MINERS.md](./TELEGRAPH_PAYMENT_SECURITY_MINERS.md) |
 | Telegraph Protocol S2 Part 2 / Cascade | Hackathon/commercial build | Final submission completed Jan 1 2027 — miner 6898 entry `d95ec4fd-1445-4667-bdc4-49542f7d3108` corrected before the deadline; miner active/routable, validation mode off network-side, no separate validation approval claimed; final public `/submit` comments posted in missions 10, 05, 16 and 14 | [TELEGRAPH.md](./TELEGRAPH.md#part-2-final-state-1-january-2027) · [submission addendum](./HACKATHON_SUBMISSION_TELEGRAPH_S2.md#season-ii-part-2-addendum--local-miner-implementation-december-22-2026) |
 | Telegraph Protocol S2 | Hackathon | Development deadline Dec 3 23:59 UTC; early Anjoman submission `57548219-d7dd-4e58-a2f4-48dc89013485` exists, but the official final submission window is Dec 4 08:00–Dec 8 08:00 UTC and must still be checked/completed. Final evidence now includes the model-agnostic supplier-diligence report, fresh Siemens evidence chain, Monad x402 approved/fail-closed assurance artifacts, exact 0.01 USDC Solana devnet rehearsal at signature `41cvagX8…DfDX`, replay/held controls, worker teardown, final evidence manifest `/evidence/telegraph-s2-final-manifest.json`, and rebuilt unlisted demo <https://youtu.be/rGnSpgInzsw>. Evidence remains devnet/testnet rehearsal only, not production-grade compliance or a commercial payment | [submission](./HACKATHON_SUBMISSION_TELEGRAPH_S2.md) · [TELEGRAPH.md](./TELEGRAPH.md) · [SPONSORED_CREDITS.md](./SPONSORED_CREDITS.md) · [assurance brief](./TELEGRAPH_SUPPLIER_ASSURANCE_BRIEF.md) |
 | Telegraph Protocol S1 Track 3 | Hackathon | Concluded Sep 7 2026 — no placement; [retrospective](./TELEGRAPH.md#season-i-retrospective) | [history submission](./history/HACKATHON_SUBMISSION_TELEGRAPH.md) |

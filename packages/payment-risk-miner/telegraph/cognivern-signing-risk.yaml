@@ -1,0 +1,139 @@
+---
+version: '1'
+kind: miner
+slug: cognivern-signing-risk
+protocol: generic
+name: Cognivern Signing Risk Evidence
+base_url: https://api.cognivern.persidian.com/payment-risk
+description: Evidence-first transaction-signing risk checks. Parses raw hashes, transactions,
+  ERC-20 approval calldata, EIP-712-style typed data, Permit2-style nested allowances,
+  marketplace order components and plaintext secret requests, then reconciles involved
+  spenders/operators and the requesting origin against public GoPlus evidence. Missing
+  or unavailable evidence is explicit and never treated as clean. Built for TRANSACTION_SIGNING_RISK_GENERAL.
+docs:
+  website: https://cognivern.persidian.com
+  repository: https://github.com/thisyearnofear/cognivern
+auth:
+  type: none
+rate_limit_per_sec: 2
+cache_ttl_sec: 15
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+limitations:
+- code: PUBLIC_EVIDENCE_SCOPE
+  message: Public GoPlus and Routescan/Etherscan-compatible evidence is reconciled,
+    but absence of a flag is not proof that an address, contract or origin is safe.
+- code: CHAIN_COVERAGE
+  message: Wallet-history evidence uses public Routescan/Etherscan-compatible token-transfer
+    history for supported EVM mainnets; unsupported or test chains receive deterministic
+    comparison plus explicit insufficient-evidence signals.
+- code: SOURCE_AVAILABILITY
+  message: If an upstream evidence source cannot be read, its status is reported as
+    unavailable rather than silently treated as clean.
+errors:
+  message_path: message
+  code_path: error
+endpoints:
+- path: "/signing-risk"
+  external_path: "/signing-risk"
+  method: GET
+  intents:
+  - TRANSACTION_SIGNING_RISK_GENERAL
+  description: 'TRANSACTION_SIGNING_RISK_GENERAL. Assess a transaction, typed-data
+    payload, raw hash or plaintext message before it is signed. Returns recommendation
+    sign/caution/reject, risk level LOW/MEDIUM/HIGH/CRITICAL, deterministic payload
+    signals, and explicit public-evidence availability. HTTP 400 for unusable input;
+    upstream evidence failures are represented in signals.
+
+'
+  params:
+    query:
+      required:
+      - name: payload
+        type: string
+        intents:
+        - TRANSACTION_SIGNING_RISK_GENERAL
+        description: The transaction, typed data or message to be signed, in full.
+      - name: chain
+        type: string
+        intents:
+        - TRANSACTION_SIGNING_RISK_GENERAL
+        description: Chain, for example ethereum, base, arbitrum, optimism, polygon,
+          bsc or avalanche.
+      optional:
+      - name: origin
+        type: string
+        intents:
+        - TRANSACTION_SIGNING_RISK_GENERAL
+        description: Site or app asking for the signature.
+input_schema:
+  type: object
+  required:
+  - payload
+  - chain
+  properties:
+    payload:
+      type: string
+      description: The transaction, typed data or message to be signed, in full.
+    chain:
+      type: string
+      description: Chain, for example ethereum or base.
+    origin:
+      type: string
+      description: Site or app asking for the signature.
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: The verdict first, followed by evidence and source availability.
+    brief:
+      type: string
+    recommendation:
+      type: string
+      enum:
+      - sign
+      - caution
+      - reject
+    risk_level:
+      type: string
+      enum:
+      - LOW
+      - MEDIUM
+      - HIGH
+      - CRITICAL
+    signals:
+      type: array
+    summary:
+      type: string
+    as_of:
+      type: string
+semantics:
+  signal_mapping:
+    label_field: brief
+    reason_field: answer
+  supported_intents:
+  - TRANSACTION_SIGNING_RISK_GENERAL
+intent_mapping:
+  TRANSACTION_SIGNING_RISK_GENERAL:
+    endpoint: "/signing-risk"
+    input:
+      payload:
+        from: payload
+        how: Pass the complete transaction, typed data or message verbatim; do not
+          summarize or truncate it.
+      chain:
+        from: chain
+        how: Use the chain named by the request; preserve testnet names when supplied.
+      origin:
+        from: origin
+        how: Pass the requesting site or app when supplied.
+    output:
+      recommendation:
+        path: recommendation
+      risk_level:
+        path: risk_level
+      signals:
+        path: signals
+      summary:
+        path: summary
